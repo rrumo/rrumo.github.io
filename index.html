@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="assets/balguldan-logo.webp" type="image/webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="발굴단 GOTY 2026">
+<meta property="og:description" content="12월 26일 토요일 20:00 유튜브 라이브 · 시청자가 뽑고, 발굴단이 시상합니다">
+<meta property="og:image" content="https://rrumo.github.io/balguldan-goty/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>발굴단 GOTY 2026</title>
+<meta name="description" content="게임발굴단 GOTY 2026 시상식 · 12월 26일 토요일 20:00 유튜브 라이브 · 파트너 문의">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: a black-tie gala. Gold-lit stage with a turning trophy, hairline gold rules, Didone numerals,
+   the cast lit on the same dark stage, then the cue sheet and the partner pitch. */
+:root {
+  --ink: #070605;          /* stage black, warm */
+  --ink-2: #0f0c09;        /* raised band */
+  --gold: #d9a93c;         /* channel gold ("SINCE 2017") */
+  --gold-hi: #f4d68c;
+  --gold-lo: #8a6420;
+  --ivory: #f4efe6;
+  --smoke: #9d9285;        /* secondary type */
+  --line: rgba(217, 169, 60, .2);
+  --gold-metal: linear-gradient(100deg, #a77a2a 0%, #f6dc93 18%, #fff4cf 26%, #f0cf7c 34%, #b8862f 52%, #f6dc93 70%, #a77a2a 100%);
+  --didone: "Bodoni Moda", "Didot", "Song Myung", serif;
+  --wide: "Archivo", "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;   /* Hangul falls to Plex, not Malgun */
+  --ks: "Song Myung", "Nanum Myeongjo", "Batang", serif;                      /* matches the banner's sharp myeongjo */
+  --body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --nav-h: 72px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--ivory); font: 400 1rem/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--ink); }
+/* film grain keeps big dark fields from looking flat */
+body::after { content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: .055; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+::selection { background: var(--gold); color: #1a1206; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.caps { font-family: var(--wide); font-stretch: 112%; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+/* metallic text with a slow light sweep */
+.gold { background: var(--gold-metal); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 9s linear infinite; }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+/* nav + countdown strip, both pinned */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 12; background: rgba(7, 6, 5, .82); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 40px; height: var(--nav-h); }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.brand img { height: 34px; width: auto; }
+.brand span { font: 800 1rem/1 var(--wide); font-stretch: 118%; letter-spacing: .06em; padding-left: 14px; border-left: 1px solid var(--line); }
+.nav ul { display: flex; gap: 32px; list-style: none; margin: 0 0 0 auto; padding: 0; }
+.nav ul a { position: relative; display: block; padding-block: 8px; text-decoration: none; color: var(--ivory); opacity: .78; transition: opacity .25s; }
+.nav ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; background: var(--gold); transform: scaleX(0); transition: transform .35s var(--ease); }
+.nav ul a:hover { opacity: 1; }
+.nav ul a:hover::after { transform: scaleX(1); }
+@media (max-width: 760px) { .nav ul { display: none; } :root { --nav-h: 62px; } }
+.strip { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-h)); z-index: 11; overflow: hidden; background: linear-gradient(100deg, #b8862f, #f0cf7c 40%, #f6dc93 55%, #c99a3e); color: #1a1206; text-align: center; padding-block: 11px; font: 500 clamp(.82rem, 1.4vw, 1.02rem)/1.3 var(--wide); font-stretch: 108%; letter-spacing: .08em; text-transform: uppercase; }
+.strip::after { content: ""; position: absolute; inset: 0 auto 0 -30%; width: 22%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-20deg); animation: glint 6s var(--ease) infinite; }
+@keyframes glint { 0%, 60% { left: -30%; } 100% { left: 130%; } }
+.strip b { font: 800 1.15em/1 var(--didone); letter-spacing: 0; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 30% 70% at 30% -10%, rgba(255, 226, 160, .22), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 30% 100%, rgba(217, 169, 60, .28), transparent 70%),
+    radial-gradient(ellipse 70% 90% at 85% 40%, #15100a, transparent 70%),
+    var(--ink); }
+.beam { position: absolute; top: -20%; left: 30%; width: 46vw; max-width: 640px; height: 130%; transform: translateX(-50%); pointer-events: none;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(255, 232, 180, .13) 176deg, rgba(255, 232, 180, .2) 180deg, rgba(255, 232, 180, .13) 184deg, transparent 192deg); filter: blur(8px); animation: breathe 7s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .65; } }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 24px; padding-block: 40px 64px; }
+.stage { position: relative; height: clamp(440px, 62vh, 680px); cursor: grab; touch-action: pan-y; }
+.stage:active { cursor: grabbing; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, #000 52%, transparent 94%); mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, #000 52%, transparent 94%); }
+.stage .hint { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); color: var(--smoke); white-space: nowrap; font-size: .62rem; }
+.stage .fallback { position: absolute; inset: 12% 14%; display: none; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(217, 169, 60, .25), transparent 65%); }
+.stage.nogl .fallback { display: grid; }
+.stage.nogl .hint { display: none; }
+.lockup { display: grid; gap: 22px; justify-items: start; }
+.lockup > * { animation: rise .9s var(--ease) both; }
+.lockup > :nth-child(2) { animation-delay: .08s; } .lockup > :nth-child(3) { animation-delay: .16s; } .lockup > :nth-child(4) { animation-delay: .24s; } .lockup > :nth-child(5) { animation-delay: .32s; }
+@keyframes rise { from { opacity: .2; transform: translateY(18px); } }
+.lockup .org { display: flex; align-items: center; gap: 14px; }
+.lockup .org img { height: 54px; width: auto; }
+.lockup .org span { color: var(--smoke); }
+.title { font: 900 clamp(5rem, 12vw, 10rem)/.82 var(--didone); letter-spacing: -.035em; margin-left: -.04em; }
+.sub { font: 600 clamp(.9rem, 1.5vw, 1.1rem)/1.3 var(--wide); font-stretch: 118%; letter-spacing: .32em; text-transform: uppercase; }
+.date { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; padding-top: 20px; border-top: 1px solid var(--line); width: 100%; }
+.date b { font: italic 500 clamp(2rem, 4vw, 3.2rem)/1 var(--didone); color: var(--gold-hi); }
+.date .day { font: 400 1.25rem/1 var(--ks); color: var(--ivory); }
+.yt { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 9px; border-radius: 999px; text-decoration: none; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); transition: background .25s, transform .25s var(--ease); }
+.yt svg { width: 30px; height: 21px; display: block; }
+.yt span { font-size: .62rem; color: var(--ivory); opacity: .8; }
+.yt:hover { background: rgba(255, 255, 255, .12); transform: translateY(-2px); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* buttons: metal plate with a passing glint */
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 17px 30px; border: 0; border-radius: 2px; cursor: pointer; text-decoration: none; font: 700 .92rem/1 var(--wide); font-stretch: 108%; letter-spacing: .04em; text-transform: uppercase; background: var(--gold-metal); background-size: 200% 100%; color: #1a1206; box-shadow: 0 10px 30px -12px rgba(217, 169, 60, .6); transition: background-position .6s var(--ease), transform .25s var(--ease), box-shadow .25s; }
+.btn::after { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent); transform: skewX(-20deg); transition: left .7s var(--ease); }
+.btn:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: 0 16px 36px -14px rgba(217, 169, 60, .75); }
+.btn:hover::after { left: 120%; }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn .arr { transition: transform .3s var(--ease); }
+.btn:hover .arr { transform: translateX(4px); }
+.btn.ghost { background: transparent; color: var(--ivory); box-shadow: inset 0 0 0 1px rgba(244, 239, 230, .45); }
+.btn.ghost::after { background: linear-gradient(100deg, transparent, rgba(244, 214, 140, .25), transparent); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold-hi); }
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; padding-block: 8px 56px; }
+  .stage { height: 420px; }
+  .beam { left: 50%; width: 90vw; }
+}
+
+/* tagline */
+.tagline { padding-block: 44px; background: var(--ink-2); border-bottom: 1px solid var(--line); text-align: center; }
+.tagline p:first-child { font: italic 500 clamp(1.5rem, 3.4vw, 2.6rem)/1.15 var(--didone); }
+.tagline p:last-child { margin-top: 10px; font: 400 clamp(1rem, 1.8vw, 1.3rem)/1.4 var(--ks); color: var(--gold); }
+
+/* section scaffolding */
+section { padding-block: clamp(76px, 10vw, 124px); border-bottom: 1px solid var(--line); scroll-margin-top: 130px; }
+.headrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 52px; }
+.head { display: grid; gap: 16px; max-width: 50rem; }
+.head .k { color: var(--gold); }
+.head h2 { font: 900 clamp(2.4rem, 5.2vw, 4.2rem)/1 var(--didone); letter-spacing: -.02em; text-wrap: balance; }
+.head h2 i { font-weight: 500; color: var(--gold-hi); }
+.head .ko { font: 400 clamp(1.25rem, 2.3vw, 1.7rem)/1.45 var(--ks); }
+.head .meta { font: italic 500 clamp(1.1rem, 2vw, 1.45rem)/1.3 var(--didone); color: var(--gold-hi); }
+.pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold-hi); }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 rgba(217, 169, 60, .6); animation: ping 2s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(217, 169, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(217, 169, 60, 0); } }
+
+/* scroll reveal: elements rest visible; the script only adds the lift for ones below the fold */
+.rv { transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.rv.pre { opacity: .35; transform: translateY(26px); }
+
+/* pointer spotlight on cards */
+.glow { position: relative; isolation: isolate; }
+.glow::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(244, 214, 140, .14), transparent 60%); }
+.glow:hover::before { opacity: 1; }
+
+/* explore */
+.explore { padding-block: 72px; }
+.ex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.ex a { position: relative; overflow: hidden; aspect-ratio: 16 / 7.5; max-width: 100%; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; text-decoration: none; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .35s; }
+.ex a .art { position: absolute; inset: -8%; z-index: -2; background: var(--art); transition: transform .8s var(--ease); }
+.ex a .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(7, 6, 5, .65), rgba(7, 6, 5, .2)); }
+.ex a:hover { box-shadow: inset 0 0 0 1px var(--gold); }
+.ex a:hover .art { transform: scale(1.06) rotate(-.5deg); }
+.ex b { font: 900 clamp(1.9rem, 3.8vw, 3rem)/1 var(--didone); }
+.ex small { display: block; margin-top: 10px; font: 400 1.1rem/1.3 var(--ks); color: var(--gold-hi); }
+.ex .btn { padding: 12px 20px; font-size: .74rem; }
+.ex a:nth-child(1) { --art: radial-gradient(circle at 30% 120%, rgba(244, 214, 140, .55), transparent 55%), repeating-linear-gradient(115deg, #120d07 0 26px, #1b140b 26px 27px), #0d0a06; }
+.ex a:nth-child(2) { --art: radial-gradient(circle at 75% -10%, rgba(244, 214, 140, .5), transparent 55%), repeating-linear-gradient(65deg, #0f0b07 0 30px, #19130a 30px 31px), #0b0805; }
+@media (max-width: 760px) { .ex { grid-template-columns: 1fr; } .ex a { aspect-ratio: 16 / 9; } }
+
+/* ballot */
+.ballot { background: linear-gradient(180deg, #17120c, #0f0c08); box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -40px rgba(0, 0, 0, .8); }
+.bbar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.bbar button { font: 700 .95rem/1 var(--didone); color: var(--ivory); background: transparent; border: 1px solid rgba(244, 239, 230, .28); border-radius: 2px; cursor: pointer; transition: border-color .25s, color .25s, transform .25s var(--ease); }
+.bbar button:hover { border-color: var(--gold); color: var(--gold-hi); }
+.bbar .arrow { width: 44px; height: 36px; font: 400 1.25rem/1 var(--body); }
+.bbar .arrow.l:hover { transform: translateX(-3px); }
+.bbar .arrow.r:hover { transform: translateX(3px); }
+.btabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.btabs button { width: 34px; height: 34px; }
+.btabs button[aria-current="true"] { background: var(--gold-metal); background-size: 200% 100%; border-color: transparent; color: #1a1206; }
+.bbody { padding: clamp(26px, 4.4vw, 52px); display: grid; gap: 32px; min-height: 440px; align-content: start; }
+.bbody.swap > * { animation: rise .6s var(--ease) both; }
+.bbody.swap > :nth-child(2) { animation-delay: .07s; }
+.btitle { display: grid; gap: 14px; max-width: 46rem; }
+.btitle .k { color: var(--gold); letter-spacing: .12em; text-transform: none; font-size: .9rem; }
+.btitle h3 { font: 400 clamp(2rem, 4vw, 3.1rem)/1.15 var(--ks); }
+.btitle h3.en { font: 900 clamp(2.6rem, 6vw, 4.6rem)/.95 var(--didone); letter-spacing: -.02em; }
+.btitle p { color: var(--ivory); opacity: .78; font-size: 1.05rem; }
+/* a category name kept under wraps */
+.veil { display: inline-block; position: relative; padding: 6px 20px; border: 1px solid var(--line); background: rgba(217, 169, 60, .06); overflow: hidden; }
+.veil span { display: inline-block; filter: blur(10px); opacity: .8; user-select: none; }
+.veil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(244, 214, 140, .16) 50%, transparent 70%); background-size: 250% 100%; animation: sheen 3.5s linear infinite; }
+.noms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.noms.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nom { overflow: hidden; aspect-ratio: 16 / 10; max-width: 100%; padding: 16px; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s, transform .3s var(--ease);
+  background: radial-gradient(circle at 50% 0%, rgba(217, 169, 60, .14), transparent 60%), repeating-linear-gradient(135deg, rgba(217, 169, 60, .04) 0 10px, transparent 10px 20px), #110d09; }
+.nom:hover { box-shadow: inset 0 0 0 1px rgba(217, 169, 60, .6); transform: translateY(-3px); }
+.nom .seal { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fbe7b0, #c99a3e 55%, #7a5418); box-shadow: 0 3px 10px rgba(0, 0, 0, .6), inset 0 0 0 3px rgba(122, 84, 24, .35); animation: bob 3.2s ease-in-out infinite; }
+.nom:nth-child(2n) .seal { animation-delay: -1.6s; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+.nom span { font: 400 1.05rem/1.3 var(--ks); color: var(--ivory); opacity: .85; }
+.noms.five .nom { aspect-ratio: 3 / 4; }
+.noms.five .nom b { font: 400 clamp(1.3rem, 2.2vw, 1.8rem)/1.2 var(--ks); }
+.envelope { position: relative; aspect-ratio: 21 / 8; max-width: 100%; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(217, 169, 60, .45);
+  background: radial-gradient(ellipse 60% 90% at 50% 0%, rgba(244, 214, 140, .18), transparent 70%), linear-gradient(160deg, #1d1610, #0f0b07); }
+.envelope::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px)), linear-gradient(to bottom left, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px)); background-size: 50% 100%; background-repeat: no-repeat; background-position: left, right; }
+.envelope .seal { position: relative; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; font: 900 1.6rem/1 var(--didone); color: #5b3c10; background: radial-gradient(circle at 35% 30%, #fbe7b0, #c99a3e 55%, #7a5418); box-shadow: 0 8px 26px rgba(0, 0, 0, .7), 0 0 40px rgba(217, 169, 60, .35); animation: bob 3.2s ease-in-out infinite; }
+@media (max-width: 900px) { .noms.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .noms { grid-template-columns: repeat(2, minmax(0, 1fr)); } .envelope { aspect-ratio: 16 / 9; } }
+.ritual { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 56px; }
+.ritual div { border-top: 1px solid var(--gold); padding-top: 16px; display: flex; align-items: baseline; gap: 14px; }
+.ritual .n { font: italic 500 1.7rem/1 var(--didone); color: var(--gold-hi); }
+.ritual b { font: 400 1.25rem/1.4 var(--ks); }
+@media (max-width: 800px) { .ritual { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; } }
+
+/* cast on the dark stage */
+.cast { background: radial-gradient(ellipse 50% 60% at 50% 70%, rgba(217, 169, 60, .16), transparent 70%), var(--ink); }
+.cast figure { position: relative; margin: 0 auto; max-width: 860px; }
+.cast figure::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: 2%; height: 30%; background: radial-gradient(ellipse at 50% 100%, rgba(217, 169, 60, .35), transparent 70%); filter: blur(20px); z-index: -1; }
+/* side falloff hides the cut edges where the dropped members stood */
+.cast figure img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 89%, transparent 97%); mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 89%, transparent 97%); filter: drop-shadow(0 0 1px rgba(244, 214, 140, .5)) drop-shadow(0 30px 40px rgba(0, 0, 0, .6)); }
+.cast figure::after { content: ""; display: block; height: 1px; margin-top: -1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.credits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 44px; text-align: center; }
+.credits div { display: grid; gap: 8px; }
+.credits .k { color: var(--gold); }
+.credits .names { font: 400 clamp(1.5rem, 2.6vw, 2rem)/1.3 var(--ks); }
+.credits .names.en { font: italic 500 clamp(1.5rem, 2.6vw, 2rem)/1.3 var(--didone); color: var(--gold-hi); }
+@media (max-width: 700px) { .credits { grid-template-columns: 1fr; gap: 28px; } }
+
+/* rundown */
+.scroll-x { overflow-x: auto; }
+.cue { width: 100%; border-collapse: collapse; }
+.cue th { text-align: left; color: var(--smoke); padding: 0 16px 14px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.cue td { padding: 22px 16px 22px 0; border-bottom: 1px solid rgba(217, 169, 60, .1); vertical-align: middle; transition: background .3s; }
+.cue tbody tr:hover td { background: linear-gradient(90deg, rgba(217, 169, 60, .1), transparent 70%); }
+.cue .tc { width: 8.5rem; font: italic 500 clamp(1.6rem, 2.6vw, 2.1rem)/1 var(--didone); color: var(--gold); }
+.cue .seg { font: 400 clamp(1.4rem, 2.4vw, 1.9rem)/1.3 var(--ks); }
+.cue .len { width: 5rem; text-align: right; padding-right: 0; color: var(--smoke); }
+.cue tr.peak .seg, .cue tr.peak .tc { color: var(--gold-hi); }
+.cue tr.peak .seg::after { content: "★"; margin-left: 12px; font-size: .7em; color: var(--gold); vertical-align: .2em; }
+
+/* partner */
+#partner { background: radial-gradient(ellipse 50% 40% at 100% 0%, rgba(217, 169, 60, .12), transparent 70%), var(--ink); }
+.label { color: var(--gold); margin-bottom: 20px; }
+.label em { font-style: normal; color: var(--smoke); letter-spacing: .04em; }
+.placements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 72px; }
+.placement { margin: 0; display: grid; gap: 14px; }
+.screen { position: relative; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -30px rgba(0, 0, 0, .9); transition: transform .5s var(--ease);
+  background: radial-gradient(ellipse 30% 70% at 28% 0%, rgba(255, 226, 160, .25), transparent 70%), radial-gradient(ellipse 50% 40% at 28% 100%, rgba(217, 169, 60, .4), transparent 70%), #0b0805; }
+.placement:hover .screen { transform: translateY(-4px); }
+.screen .live { position: absolute; top: 6%; left: 4%; display: flex; align-items: center; gap: 6px; font: 800 .56rem/1 var(--wide); letter-spacing: .14em; padding: 5px 8px; background: #c0222e; color: #fff; }
+.screen .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.screen .lg { position: absolute; top: 6%; right: 4%; height: 14%; width: auto; }
+.screen .big { position: absolute; left: 7%; top: 26%; height: 42%; width: auto; filter: drop-shadow(0 6px 18px rgba(217, 169, 60, .35)); }
+.screen .st { position: absolute; right: 7%; top: 30%; font: 900 clamp(2rem, 5vw, 3.4rem)/.85 var(--didone); }
+.screen .sd { position: absolute; right: 7%; top: 62%; font: italic 500 clamp(.8rem, 2vw, 1.3rem)/1 var(--didone); color: var(--gold-hi); }
+.screen .logo { position: absolute; left: 4%; bottom: 7%; padding: 6px 12px; font: 400 clamp(.6rem, 1.3vw, .85rem)/1 var(--ks); color: var(--gold-hi); background: rgba(7, 6, 5, .7); box-shadow: inset 0 0 0 1px var(--line); }
+.screen .logo i { font: 700 .8em/1 var(--wide); font-style: normal; letter-spacing: .14em; color: var(--smoke); margin-right: 6px; }
+.screen .draw { position: absolute; left: 0; right: 0; top: 22%; text-align: center; }
+.screen .draw p:first-child { font: 700 clamp(.5rem, 1.1vw, .7rem)/1 var(--wide); letter-spacing: .34em; color: var(--gold); }
+.screen .draw p:last-child { margin-top: 10px; font: italic 500 clamp(1.4rem, 3.8vw, 2.5rem)/1 var(--didone); }
+.screen .prize { position: absolute; left: 4%; right: 4%; bottom: 7%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: rgba(7, 6, 5, .75); box-shadow: inset 0 0 0 1px var(--line); }
+.screen .prize b { font: 400 clamp(.7rem, 1.6vw, 1rem)/1.3 var(--ks); }
+.screen .prize span { font: 600 clamp(.5rem, 1.1vw, .7rem)/1.3 var(--wide); color: var(--gold-hi); letter-spacing: .08em; }
+.placement figcaption { display: grid; gap: 2px; }
+.placement figcaption b { font: 400 1.2rem/1.4 var(--ks); }
+.placement figcaption span { color: var(--smoke); font-size: .9rem; }
+@media (max-width: 800px) { .placements { grid-template-columns: 1fr; } }
+.terms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1px; background: var(--line); box-shadow: 0 0 0 1px var(--line); }
+.terms > div { padding: 44px 40px; background: var(--ink); min-width: 0; }
+.terms .ask { display: flex; flex-direction: column; }
+.terms .give { background: linear-gradient(160deg, rgba(217, 169, 60, .1), transparent 55%), var(--ink); }
+.terms .k { color: var(--smoke); }
+.terms .give .k { color: var(--gold); }
+.terms h3 { font: 900 2.1rem/1.05 var(--didone); margin: 10px 0 4px; }
+.terms h3 + p { font: 400 1.15rem/1.4 var(--ks); color: var(--gold-hi); margin-bottom: 26px; }
+.terms ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.terms li { padding-left: 24px; position: relative; font-size: 1.05rem; }
+.terms li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+.terms li small { display: block; color: var(--smoke); font-size: .88rem; }
+.gift { margin-top: auto; padding-top: 32px; width: 130px; color: var(--gold); }
+.gift svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gift .lid { transform-origin: 50% 100%; transform-box: fill-box; transition: transform .6s var(--ease); }
+.ask:hover .gift .lid { transform: translateY(-8px) rotate(-6deg); }
+@media (max-width: 800px) { .terms { grid-template-columns: 1fr; } .terms > div { padding: 32px 22px; } .gift { width: 96px; } }
+
+/* inquiry */
+.finale { border-bottom: 1px solid var(--gold); padding-block: 96px;
+  background: radial-gradient(ellipse 50% 90% at 20% 120%, rgba(217, 169, 60, .35), transparent 70%), radial-gradient(ellipse 40% 70% at 85% -20%, rgba(255, 226, 160, .18), transparent 70%), var(--ink-2); }
+.finale .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; }
+.finale .k { color: var(--gold); margin-bottom: 14px; }
+.finale h2 { font: 900 clamp(2.8rem, 6.4vw, 5rem)/.95 var(--didone); letter-spacing: -.02em; }
+.finale h2 i { display: block; font-weight: 500; }
+.mail { display: grid; gap: 14px; }
+.mail output { display: block; padding: 18px 20px; background: rgba(244, 239, 230, .04); box-shadow: inset 0 0 0 1px var(--line); font: italic 500 clamp(1.3rem, 2.6vw, 1.9rem)/1.2 var(--didone); color: var(--gold-hi); word-break: break-all; }
+.mail .btn { justify-self: start; }
+.mail .btn.done { background-position: 100% 0; }
+@media (max-width: 800px) { .finale .wrap { grid-template-columns: 1fr; } }
+footer { padding-block: 56px 40px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
+footer img { height: 64px; width: auto; }
+.fmeta { display: grid; gap: 6px; justify-items: end; text-align: right; color: var(--smoke); }
+.fmeta b { color: var(--ivory); }
+@media (max-width: 640px) { .fmeta { justify-items: start; text-align: left; } }
+/* ---- scroll-linked motion; the script feeds --sp/--hp/--cp/--rp ---- */
+.strip::before { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--sp, 0) * 100%); background: #1a1206; opacity: .55; }
+.hero .stage { transform: translateY(calc(var(--hp, 0) * 80px)) scale(calc(1 - var(--hp, 0) * .1)); opacity: calc(1 - var(--hp, 0) * .75); }
+.hero .lockup { transform: translateY(calc(var(--hp, 0) * -50px)); }
+.head h2 .w { display: inline-block; transition: transform .9s var(--ease), opacity .9s var(--ease); transition-delay: calc(var(--i) * 70ms); }
+.rv.pre h2 .w { transform: translateY(.55em) rotate(3deg); opacity: .15; }
+.cast figure { transform: scale(calc(.9 + var(--cp, 1) * .1)); transform-origin: 50% 80%; }
+.cast figure::before { opacity: var(--cp, 1); }
+.rail { position: relative; }
+.rail::before, .rail::after { content: ""; position: absolute; left: -14px; top: 44px; width: 1px; }
+.rail::before { bottom: 0; background: var(--line); }
+.rail::after { height: calc(var(--rp, 0) * (100% - 44px)); background: linear-gradient(var(--gold-hi), var(--gold)); box-shadow: 0 0 10px rgba(217, 169, 60, .8); }
+.cue .tc, .cue .seg { transition: color .4s, transform .5s var(--ease); }
+.cue tr.on .tc, .cue tr.on .seg { color: var(--gold-hi); }
+.cue tr.on .seg { transform: translateX(10px); }
+.ex { perspective: 1100px; }
+.ex a { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease), box-shadow .35s; }
+
+/* marquee bands: drift on their own, run faster and flip with the scroll */
+.band { overflow: hidden; padding-block: 28px; border-bottom: 1px solid var(--line); background: var(--ink-2); }
+.band .track { display: flex; width: max-content; will-change: transform; }
+.band span { font: italic 500 clamp(2.4rem, 6vw, 5rem)/1.1 var(--didone); white-space: nowrap; padding-right: .5em; }
+.band span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px rgba(217, 169, 60, .75); }
+.band span::after { content: "✦"; display: inline-block; margin-left: .5em; font-style: normal; font-size: .35em; vertical-align: .6em; color: var(--gold); -webkit-text-stroke: 0; }
+
+/* click sparks */
+.spark { position: fixed; z-index: 40; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff4cf 0 35%, #d9a93c 60%, transparent 72%); animation: fly .75s var(--ease) forwards; }
+@keyframes fly { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+/* dock: back-to-top and motion switch */
+.dock { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); z-index: 25; display: flex; gap: 10px; align-items: center; }
+.dock button { position: relative; width: 52px; height: 52px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: var(--gold-hi); background: rgba(21, 17, 12, .75); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line), 0 12px 30px -10px rgba(0, 0, 0, .85); transition: transform .3s var(--ease), opacity .3s, box-shadow .3s; }
+.dock button:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--gold), 0 14px 34px -10px rgba(0, 0, 0, .9); }
+.totop { opacity: 0; transform: translateY(12px); pointer-events: none; font: 400 1.2rem/1 var(--body); }
+.totop.show { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 640px) { .dock { gap: 8px; } .dock button { width: 44px; height: 44px; } }
+
+/* motion switch in the dock (the OS reduce-motion flag is often on by accident on Windows, so the page asks instead) */
+html.calm { scroll-behavior: auto; }
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+.mo { font: 400 1.1rem/1 var(--body); }
+html.calm .mo { color: var(--smoke); }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="페이지 메뉴">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/balguldan-logo.webp" alt="게임발굴단" width="57" height="34"><span>GOTY</span></a>
+    <ul class="caps">
+      <li><a href="#categories">Categories</a></li>
+      <li><a href="#cast">Cast</a></li>
+      <li><a href="#rundown">Rundown</a></li>
+      <li><a href="#partner">Partners</a></li>
+    </ul>
+  </div>
+</nav>
+
+<p class="strip"><b class="num" id="dday">28</b>&nbsp; days until live show · 12.26 SAT</p>
+
+<header class="hero" id="top">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="stage" id="stage" role="img" aria-label="게임발굴단 G 로고 모양의 금빛 트로피가 회전하는 3D 장면">
+      <div class="fallback"><img src="assets/balguldan-logo.webp" alt="" width="300" height="177"></div>
+      <p class="hint caps">Drag to turn</p>
+    </div>
+    <div class="lockup">
+      <div class="org"><img src="assets/balguldan-logo.webp" alt="게임발굴단" width="92" height="54"><span class="caps">Year-End Awards</span></div>
+      <h1 class="title gold">GOTY</h1>
+      <p class="sub">The 2026 Ceremony</p>
+      <div class="date">
+        <b>December 26</b><span class="day">토요일</span>
+        <a class="yt" href="https://www.youtube.com/@%EA%B2%8C%EC%9E%84%EB%B0%9C%EA%B5%B4%EB%8B%A8_official" target="_blank" rel="noopener" aria-label="게임발굴단 유튜브 채널에서 라이브 보기">
+          <svg viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5.5" fill="#FF0033"/><path d="M12 6v9l8-4.5z" fill="#fff"/></svg><span class="caps">Live</span>
+        </a>
+      </div>
+      <div class="ctas">
+        <a class="btn ghost" href="#rundown">방송 순서</a>
+        <a class="btn" href="#contact">파트너 문의 <span class="arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="tagline">
+  <div class="wrap"><p>Voted by viewers. Presented by Balguldan.</p><p>시청자가 뽑고, 발굴단이 시상합니다</p></div>
+</div>
+
+<main>
+  <section class="explore" aria-label="바로가기">
+    <div class="wrap">
+      <div class="ex rv">
+        <a href="#categories"><span class="art"></span><span class="shade"></span><b>Categories<small>부문과 대상</small></b><span class="btn">See Categories <span class="arr">→</span></span></a>
+        <a href="#partner"><span class="art"></span><span class="shade"></span><b>Partner Program<small>파트너 문의</small></b><span class="btn">Become a Partner <span class="arr">→</span></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="categories">
+    <div class="wrap">
+      <div class="headrow rv">
+        <div class="head">
+          <p class="k caps">Categories</p>
+          <h2>The Nominees <i>Are Sealed</i></h2>
+          <p class="ko">발굴단이 직접 만든 부문에 투표하세요.</p>
+        </div>
+        <span class="pill caps"><i></i>Voting Soon</span>
+      </div>
+
+      <div class="ballot rv" id="ballot">
+        <div class="bbar">
+          <button type="button" class="arrow l" id="prev" aria-label="이전 부문">←</button>
+          <div class="btabs" id="tabs" role="group" aria-label="부문 선택"></div>
+          <button type="button" class="arrow r" id="next" aria-label="다음 부문">→</button>
+        </div>
+        <div class="bbody" id="bbody" aria-live="polite"></div>
+      </div>
+
+      <div class="ritual rv" aria-label="시상 진행 순서">
+        <div><span class="n">i.</span><b>부문 소개</b></div>
+        <div><span class="n">ii.</span><b>후보 공개</b></div>
+        <div><span class="n">iii.</span><b>봉투 개봉</b></div>
+        <div><span class="n">iv.</span><b>수상 발표</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true"><div class="track"><span>Game of the Year</span><span>Voted by Viewers</span><span>December 26</span><span>Presented by Balguldan</span><span>Game of the Year</span><span>Voted by Viewers</span><span>December 26</span><span>Presented by Balguldan</span></div></div>
+
+  <section class="cast" id="cast">
+    <div class="wrap">
+      <div class="headrow rv">
+        <div class="head">
+          <p class="k caps">The Cast</p>
+          <h2>On <i>Stage</i></h2>
+        </div>
+      </div>
+      <figure class="rv"><img src="assets/balguldan-cast.webp" alt="게임발굴단 멤버 다섯 명" width="994" height="634" decoding="async"></figure>
+      <div class="credits rv">
+        <div><p class="k caps">Hosts</p><p class="names">루모 · 노피디</p></div>
+        <div><p class="k caps">Attendees</p><p class="names">이솝 · 위즐로 · 손야희</p></div>
+        <div><p class="k caps">And more</p><p class="names en">···?</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rundown">
+    <div class="wrap">
+      <div class="headrow rv">
+        <div class="head">
+          <p class="k caps">Rundown</p>
+          <h2>The <i>Show</i></h2>
+          <p class="ko">식순</p>
+          <p class="meta num">2026. 12. 26. SAT 20:00 ~ 23:00</p>
+        </div>
+      </div>
+      <div class="rail rv"><div class="scroll-x">
+        <table class="cue">
+          <thead class="caps"><tr><th scope="col">Time</th><th scope="col">Segment</th><th scope="col" style="text-align:right">Length</th></tr></thead>
+          <tbody>
+            <tr><td class="tc num">20:00</td><td class="seg">오프닝</td><td class="len">10분</td></tr>
+            <tr><td class="tc num">20:10</td><td class="seg">리캡</td><td class="len">25분</td></tr>
+            <tr><td class="tc num">20:35</td><td class="seg">시상 1부</td><td class="len">30분</td></tr>
+            <tr><td class="tc num">21:05</td><td class="seg">축하 공연</td><td class="len">5분</td></tr>
+            <tr><td class="tc num">21:10</td><td class="seg">시상 2부</td><td class="len">30분</td></tr>
+            <tr><td class="tc num">21:40</td><td class="seg">월드 프리미어</td><td class="len">5분</td></tr>
+            <tr class="peak"><td class="tc num">21:45</td><td class="seg">GOTY 발표</td><td class="len">15분</td></tr>
+            <tr><td class="tc num">22:00</td><td class="seg">럭키드로우</td><td class="len">10분</td></tr>
+            <tr><td class="tc num">22:10</td><td class="seg">애프터파티</td><td class="len">50분</td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="partner">
+    <div class="wrap">
+      <div class="headrow rv">
+        <div class="head">
+          <p class="k caps">Partner Program</p>
+          <h2>Become the <i>Presenting Partner</i></h2>
+          <p class="ko">시상식의 파트너가 되어 주세요</p>
+        </div>
+        <a class="btn sm" href="#contact">Contact <span class="arr">→</span></a>
+      </div>
+
+      <p class="label caps rv">Where your brand airs <em>(예시)</em></p>
+      <div class="placements rv">
+        <figure class="placement">
+          <div class="screen" role="img" aria-label="라이브 썸네일 예시: 왼쪽 아래에 파트너 로고">
+            <span class="live">LIVE</span>
+            <img class="big" src="assets/balguldan-logo.webp" alt="" width="200" height="118">
+            <p class="st gold">GOTY</p>
+            <p class="sd">December 26</p>
+            <span class="logo"><i>PRESENTED BY</i>귀사 로고</span>
+          </div>
+          <figcaption><b>라이브 대기 화면 · 썸네일</b><span>방송 전부터 다시보기까지 남는 로고 자리</span></figcaption>
+        </figure>
+        <figure class="placement">
+          <div class="screen" role="img" aria-label="럭키드로우 화면 예시: 하단에 경품 제공 파트너 표시">
+            <span class="live">LIVE</span>
+            <img class="lg" src="assets/balguldan-logo.webp" alt="" width="57" height="34">
+            <div class="draw"><p>LUCKY DRAW</p><p>Stay till the end</p></div>
+            <div class="prize"><b>경품 제공 · 귀사 이름</b><span>굿즈 세트 × 수량</span></div>
+          </div>
+          <figcaption><b>럭키드로우 · 22:00</b><span>시청자가 가장 많이 보는 구간</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="terms rv">
+        <div class="ask glow">
+          <p class="k caps">We ask</p>
+          <h3>Prizes</h3><p>럭키드로우 경품</p>
+          <ul>
+            <li>게임키, 굿즈 등 게임 관련 경품<small>품목과 수량은 협의해 결정</small></li>
+          </ul>
+          <div class="gift" aria-hidden="true">
+            <svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+              <rect x="14" y="48" width="92" height="58"/><path d="M60 48v58"/>
+              <g class="lid"><rect x="8" y="32" width="104" height="16"/><path d="M60 32v16M60 32c-6-14-26-22-30-12s18 12 30 12zM60 32c6-14 26-22 30-12s-18 12-30 12z"/></g>
+            </svg>
+          </div>
+        </div>
+        <div class="give glow">
+          <p class="k caps">You get</p>
+          <h3>On-Air Exposure</h3><p>방송 내 노출</p>
+          <ul>
+            <li>방송 배너와 썸네일에 파트너 로고<small>썸네일과 라이브 송출 화면 중 노출</small></li>
+            <li>브랜드 홍보 멘트와 럭키드로우 중 소개<small>진행 중 자연스럽게 노출 및 긍정적 홍보 효과</small></li>
+            <li>방송 중간광고 슬롯<small>영상을 제공해 주시는 경우</small></li>
+            <li>협찬 크레딧<small>영상 설명란에 작성</small></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true"><div class="track"><span>Become a Partner</span><span>12.26 SAT 20:00</span><span>Live on YouTube</span><span>GOTY 2026</span><span>Become a Partner</span><span>12.26 SAT 20:00</span><span>Live on YouTube</span><span>GOTY 2026</span></div></div>
+
+  <section class="finale" id="contact">
+    <div class="wrap">
+      <div class="rv">
+        <p class="k caps">Partner Inquiry</p>
+        <h2 class="gold">Presented <i>by You</i></h2>
+      </div>
+      <div class="mail rv">
+        <output id="mail">nohpd7@gmail.com</output>
+        <button class="btn" type="button" id="copy">이메일 복사</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="108" height="64">
+    <div class="fmeta caps"><b>GOTY 2026 · Live on YouTube · 12.26 Sat 20:00</b><span>게임발굴단 시상식 &amp; 송년회</span></div>
+  </div>
+</footer>
+
+<div class="dock">
+  <button type="button" class="totop" id="totop" aria-label="맨 위로">↑</button>
+  <button type="button" class="mo" id="moBtn" aria-pressed="true" aria-label="움직임 효과 켜기/끄기" title="움직임 효과">✦</button>
+</div>
+
+<script>
+// Motion is on unless this viewer switched it off with the dock button.
+const CALM = (() => { try { return localStorage.getItem('goty-motion') === 'off'; } catch (e) { return false; } })();
+if (CALM) document.documentElement.classList.add('calm');
+
+// D-day counted in Korea time so it flips at KST midnight for every viewer; counts up once on load.
+(function () {
+  const k = new Date(Date.now() + 9 * 3600e3);
+  const d = Math.round((Date.UTC(2026, 11, 26) - Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate())) / 864e5);
+  const el = document.getElementById('dday');
+  if (d <= 0) { el.parentNode.textContent = d === 0 ? 'Live today · 12.26 SAT 20:00' : 'Thank you for watching'; return; }
+  el.textContent = d;
+  if (CALM) return;
+  const t0 = performance.now();
+  (function step(t) { const p = Math.min(1, (t - t0) / 1100); el.textContent = Math.round(d * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
+})();
+
+// Ballot preview: one category at a time.
+(function () {
+  const MEMBERS = ['노피디', '이솝', '루모', '위즐로', '손야희'];
+  const CATS = MEMBERS.map((m) => ({ k: m + "'s Pick", hidden: true, d: '후보가 곧 공개됩니다.' }))
+    .concat([
+      { k: 'Member of the Year', t: '올해의 멤버', d: '올해 가장 활약한 멤버는?', members: MEMBERS },
+      { k: 'GOTY', t: 'Game of the Year', en: true, d: '유명하지 않아도 괜찮습니다. 여러분의 올해의 게임을 적어주세요. (주관식 투표)', envelope: true },
+    ]);
+  const $ = (id) => document.getElementById(id), esc = (s) => s.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  const body = $('bbody');
+  let i = 0;
+  $('tabs').innerHTML = CATS.map((c, n) => `<button type="button" aria-label="${esc(c.t || c.k)}">${n + 1}</button>`).join('');
+  const tabs = [...$('tabs').children];
+  tabs.forEach((b, n) => b.addEventListener('click', () => show(n)));
+  function show(n) {
+    i = (n + CATS.length) % CATS.length;
+    const c = CATS[i];
+    const title = c.hidden ? '<h3><span class="veil" aria-label="부문 이름 비공개"><span>부문 이름 비공개</span></span></h3>'
+      : `<h3${c.en ? ' class="en gold"' : ''}>${esc(c.t)}</h3>`;
+    let rest;
+    if (c.envelope) rest = '<div class="envelope" aria-hidden="true"><span class="seal">G</span></div>';
+    else if (c.members) rest = '<div class="noms five">' + c.members.map((m) => `<div class="nom glow"><b>${esc(m)}</b></div>`).join('') + '</div>';
+    else rest = '<div class="noms">' + '<div class="nom glow"><i class="seal"></i><span>곧 공개됩니다</span></div>'.repeat(6) + '</div>';
+    body.classList.remove('swap'); void body.offsetWidth; // restart the entrance animation
+    body.innerHTML = `<div class="btitle"><p class="k caps">${esc(c.k)}</p>${title}<p>${esc(c.d)}</p></div>` + rest;
+    body.classList.add('swap');
+    tabs.forEach((b, n) => b.setAttribute('aria-current', n === i ? 'true' : 'false'));
+  }
+  $('prev').addEventListener('click', () => show(i - 1));
+  $('next').addEventListener('click', () => show(i + 1));
+  // arrow keys and a horizontal swipe also flip categories
+  $('ballot').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+  let sx = null;
+  body.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+  body.addEventListener('pointerup', (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 50) show(i + (e.clientX < sx ? 1 : -1)); sx = null; });
+  show(CATS.length - 1); // open on GOTY, the category viewers came for
+  console.assert(body.querySelector('.envelope') && tabs[6].getAttribute('aria-current') === 'true', 'ballot should open on GOTY');
+})();
+
+// Copy the contact address; falls back to selecting it when the clipboard is refused.
+document.getElementById('copy').addEventListener('click', function () {
+  const out = document.getElementById('mail'), btn = this;
+  navigator.clipboard.writeText(out.textContent.trim()).then(
+    () => { btn.textContent = '복사됨 ✓'; btn.classList.add('done'); setTimeout(() => { btn.textContent = '이메일 복사'; btn.classList.remove('done'); }, 1800); },
+    () => { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Ctrl+C로 복사하세요'; }
+  );
+});
+
+
+// Section headings rise word by word.
+document.querySelectorAll('.head h2').forEach((h) => {
+  let n = 0;
+  (function wrap(node) {
+    [...node.childNodes].forEach((c) => {
+      if (c.nodeType === 1) return wrap(c);
+      if (c.nodeType !== 3) return;
+      const f = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach((p) => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) return f.append(p);
+        const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', n++); s.textContent = p; f.append(s);
+      });
+      c.replaceWith(f);
+    });
+  })(h);
+});
+
+// Reveal, both ways: below-the-fold blocks lift in, and drop back when you scroll above them, so they replay.
+(function () {
+  if (!('IntersectionObserver' in window) || CALM) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) e.target.classList.remove('pre');
+    else if (e.boundingClientRect.top > 0) e.target.classList.add('pre');
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) el.classList.add('pre'); io.observe(el); });
+})();
+
+// One scroll engine: progress bar, hero parallax, cast spotlight, rundown rail and active row, marquee speed, trophy spin.
+(function () {
+  const $ = (q) => document.querySelector(q);
+  const strip = $('.strip'), hero = $('#top'), cast = $('#cast'), rail = $('.rail'), totop = $('#totop');
+  const rows = [...document.querySelectorAll('.cue tbody tr')];
+  const bands = [...document.querySelectorAll('.band .track')].map((el, i) => ({ el, x: 0, dir: i % 2 ? 1 : -1, vis: false }));
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  let lastY = scrollY, push = 0, sign = 1, queued = false;
+
+  function onScroll() {
+    queued = false;
+    const y = scrollY, vh = innerHeight, dy = y - lastY; lastY = y;
+    if (dy) sign = Math.sign(dy);
+    push = Math.min(30, push + Math.abs(dy) * .12);
+    strip.style.setProperty('--sp', clamp(y / (document.documentElement.scrollHeight - vh)));
+    totop.classList.toggle('show', y > vh * .9);
+    if (CALM) return;
+    hero.style.setProperty('--hp', clamp(y / hero.offsetHeight));
+    cast.style.setProperty('--cp', clamp((vh - cast.getBoundingClientRect().top) / (vh * .8)));
+    const r = rail.getBoundingClientRect();
+    rail.style.setProperty('--rp', clamp((vh * .55 - r.top) / r.height));
+    let best = null, bd = 1e9;
+    if (r.top < vh && r.bottom > 0) rows.forEach((row) => { const b = row.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - vh * .5); if (d < bd) { bd = d; best = row; } });
+    rows.forEach((row) => row.classList.toggle('on', row === best && bd < vh * .3));
+    window.__spin = (window.__spin || 0) + dy * .004; // read by the trophy loop: scrolling gives it a spin
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+  totop.addEventListener('click', () => scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }));
+
+  if (CALM) return;
+  // marquee loop runs only while a band is on screen
+  let looping = false;
+  function drift() {
+    let any = false;
+    bands.forEach((b) => {
+      if (!b.vis) return; any = true;
+      const w = b.el.scrollWidth / 2;
+      b.x += b.dir * sign * (.6 + push * .35);
+      if (b.x <= -w) b.x += w; if (b.x > 0) b.x -= w;
+      b.el.style.transform = `translate3d(${b.x}px,0,0)`;
+    });
+    push *= .92;
+    if (any) requestAnimationFrame(drift); else looping = false;
+  }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const b = bands.find((v) => v.el.parentNode === e.target); b.vis = e.isIntersecting;
+    if (b.vis && !looping) { looping = true; requestAnimationFrame(drift); }
+  }));
+  bands.forEach((b) => { if (b.dir > 0) b.x = -b.el.scrollWidth / 4; io.observe(b.el.parentNode); });
+})();
+
+// Explore cards tilt toward the pointer.
+document.querySelectorAll('.ex a').forEach((a) => {
+  if (CALM) return;
+  a.addEventListener('pointermove', (e) => { const r = a.getBoundingClientRect(); a.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 8 + 'deg'); a.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 8 + 'deg'); });
+  a.addEventListener('pointerleave', () => { a.style.setProperty('--rx', '0deg'); a.style.setProperty('--ry', '0deg'); });
+});
+
+// Gold sparks wherever you click.
+if (!CALM) addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#stage')) return;
+  for (let k = 0; k < 9; k++) {
+    const s = document.createElement('i'), a = k / 9 * 6.283 + Math.random() * .4, r = 24 + Math.random() * 34;
+    s.className = 'spark';
+    s.style.cssText = `left:${e.clientX - 3}px;top:${e.clientY - 3}px;--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px`;
+    s.addEventListener('animationend', () => s.remove());
+    document.body.append(s);
+  }
+}, { passive: true });
+
+// Motion switch: saved per viewer, applied by reloading.
+(function () {
+  const b = document.getElementById('moBtn'); b.setAttribute('aria-pressed', String(!CALM));
+  b.addEventListener('click', () => { try { localStorage.setItem('goty-motion', CALM ? 'on' : 'off'); } catch (e) {} location.reload(); });
+})();
+
+
+
+// Card spotlight follows the pointer (one listener for the whole page).
+document.addEventListener('pointermove', (e) => {
+  const g = e.target.closest && e.target.closest('.glow'); if (!g) return;
+  const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script>
+// Hero: the channel's G, traced from the logo, cast as a gold trophy on a black lacquer plinth.
+addEventListener('DOMContentLoaded', function () {
+  const stage = document.getElementById('stage');
+  const G = {"outer":[[0.4712,1.9458],[0.2475,2.0],[0.0305,2.0],[-0.0915,1.9797],[-0.2136,1.939],[-0.322,1.878],[-0.4576,1.7559],[-0.5051,1.6746],[-0.5458,1.5322],[-0.5797,1.3356],[-0.6746,0.5424],[-0.6746,0.3593],[-0.6475,0.2644],[-0.6068,0.1898],[-0.5254,0.1085],[-0.4237,0.0475],[-0.2881,0.0068],[-0.1119,0.0068],[0.0441,0.061],[0.139,0.1356],[0.1864,0.1356],[0.2068,0.0678],[0.2407,0.0475],[0.5322,0.0475],[0.5661,0.0678],[0.6407,0.7119],[0.6678,0.7186],[0.6678,0.8814],[0.6,0.8814],[0.5593,0.8271],[0.5186,0.8271],[0.4847,0.8475],[0.478,0.8949],[0.5458,0.9627],[0.5322,1.0034],[0.4712,1.0102],[0.4305,1.0373],[0.1051,1.0034],[0.0983,1.0508],[0.0644,1.0712],[0.0305,1.0508],[0.0102,0.8068],[0.0441,0.7864],[0.1051,0.7797],[0.1051,0.6915],[0.0712,0.4542],[0.0508,0.3864],[-0.0034,0.3322],[-0.078,0.3254],[-0.1254,0.3797],[-0.1254,0.5085],[0.0102,1.5729],[0.0373,1.6475],[0.0712,1.6746],[0.1322,1.6814],[0.1864,1.6407],[0.1864,1.5051],[0.1593,1.2814],[0.1729,1.2678],[0.4305,1.261],[0.4712,1.2949],[0.5119,1.2949],[0.5661,1.261],[0.6678,1.261],[0.6678,1.8237],[0.6475,1.8237],[0.5864,1.878]],"holes":[],"w":1.3492};  // outline traced from the channel logo, 2 units tall
+  let renderer;
+  try {
+    if (!window.THREE) throw new Error('three.js did not load');
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) { stage.classList.add('nogl'); return; }
+  const calm = document.documentElement.classList.contains('calm');  // the trophy still turns; dust and bob stop
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.75));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28, 1, .1, 100);
+
+  // studio reflections: a dark room with a warm softbox, a top strip and a cool rim panel
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({ color: 0x0a0806, side: THREE.BackSide })));
+  [[0xffd9a0, 7, 9, 4, [-7, 5, 6]], [0xfff1d8, 3, 14, 1.4, [0, 10, 0]], [0xa8c8ff, 2.2, 3, 10, [9, 1, -4]], [0xffb060, 2.5, 8, 1.2, [5, -3, 7]], [0xffe6b8, 3, 2, 6, [-9, 0, -6]]]
+    .forEach(([c, k, w, h, p]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); env.add(m); });
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, .03).texture;
+  pmrem.dispose();
+
+  const gold = new THREE.MeshPhysicalMaterial({ color: 0xe2a948, metalness: 1, roughness: .2, clearcoat: .5, clearcoatRoughness: .12 });
+  const goldSoft = new THREE.MeshPhysicalMaterial({ color: 0xd9a93c, metalness: 1, roughness: .38 });
+  const lacquer = new THREE.MeshPhysicalMaterial({ color: 0x030202, metalness: 0, roughness: .5, clearcoat: .7, clearcoatRoughness: .1, envMapIntensity: .12 });
+  const spark = new THREE.MeshPhysicalMaterial({ color: 0xfff0c8, metalness: 1, roughness: .1, emissive: 0x8a5a14, emissiveIntensity: .5 });
+
+  const rounded = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+  // a plinth block lying flat: rounded footprint w×d, height h
+  const block = (w, d, h, r, mat) => { const g = new THREE.ExtrudeGeometry(rounded(w, d, r), { depth: h, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 3, curveSegments: 6 });
+    g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, mat); };
+
+  const trophy = new THREE.Group();
+  trophy.add(block(2.0, 1.3, .52, .1, lacquer));
+  const trim = block(2.06, 1.36, .045, .12, goldSoft); trim.position.y = .52; trophy.add(trim);
+  const step = block(1.45, .92, .24, .08, lacquer); step.position.y = .6; trophy.add(step);
+  const trim2 = block(1.5, .97, .035, .09, goldSoft); trim2.position.y = .84; trophy.add(trim2);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.16, .24, .28, 48), gold); neck.position.y = 1.02; trophy.add(neck);
+
+  // front plaque, lettered once the web fonts are ready
+  const plate = document.createElement('canvas'); plate.width = 1024; plate.height = 200;
+  const tex = new THREE.CanvasTexture(plate); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .29), new THREE.MeshPhysicalMaterial({ map: tex, metalness: .9, roughness: .3 }));
+  plaque.position.set(0, .26, .675); trophy.add(plaque);
+  const letter = () => { const c = plate.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 200);
+    gr.addColorStop(0, '#f6dc93'); gr.addColorStop(.5, '#c99a3e'); gr.addColorStop(1, '#8a6420');
+    c.fillStyle = gr; c.fillRect(0, 0, 1024, 200); c.fillStyle = '#1a1206'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '900 86px "Archivo", sans-serif'; c.fillText('GOTY 2026', 512, 88);
+    c.font = '700 30px "Archivo", sans-serif'; c.fillText('G A M E   B A L G U L D A N', 512, 162); tex.needsUpdate = true; };
+  letter(); (document.fonts && document.fonts.ready || Promise.resolve()).then(letter);
+
+  // the G, extruded with a soft bevel
+  const gShape = new THREE.Shape(G.outer.map(([x, y]) => new THREE.Vector2(x, y)));
+  G.holes.forEach((h) => gShape.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))));
+  const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: .36, bevelEnabled: true, bevelThickness: .07, bevelSize: .05, bevelSegments: 6, curveSegments: 4 });
+  gGeo.translate(0, 0, -.18);
+  const gMesh = new THREE.Mesh(gGeo, gold); gMesh.position.y = 1.14; trophy.add(gMesh);
+
+  // the logo's spark, at the mouth of the G
+  const star = new THREE.Shape(); for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4, r = n % 2 ? .055 : .26; star[n ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
+  const sparkMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(star, { depth: .04, bevelEnabled: true, bevelThickness: .02, bevelSize: .015, bevelSegments: 2 }), spark);
+  sparkMesh.position.set(G.w * .42, 1.14 + 1.15, .3); trophy.add(sparkMesh);
+
+  const glowTex = (inner, outer) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,236,190,.9)', 'rgba(255,200,120,0)'), blending: THREE.AdditiveBlending, depthWrite: false }));
+  flare.scale.set(1.2, 1.2, 1); flare.position.copy(sparkMesh.position); trophy.add(flare);
+  scene.add(trophy);
+
+  // floor: warm pool of light plus a contact shadow, both fixed while the trophy turns
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.MeshBasicMaterial({ map: glowTex('rgba(217,169,60,.55)', 'rgba(217,169,60,0)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = -.01; scene.add(pool);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.4), new THREE.MeshBasicMaterial({ map: glowTex('rgba(0,0,0,.85)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+
+  // gold dust drifting up through the light
+  const N = innerWidth < 700 ? 140 : 240, pos = new Float32Array(N * 3), spd = new Float32Array(N);
+  for (let n = 0; n < N; n++) { const r = 1 + Math.random() * 3.2, a = Math.random() * 6.283; pos.set([Math.cos(a) * r, Math.random() * 5, Math.sin(a) * r - 1], n * 3); spd[n] = .15 + Math.random() * .35; }
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: .05, map: glowTex('rgba(255,230,170,1)', 'rgba(255,200,120,0)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .8 })));
+
+  const key = new THREE.SpotLight(0xffe2b0, 30, 20, .5, .6); key.position.set(-1.5, 7, 4); key.target.position.set(0, 1.5, 0); scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight(0x3a2a18, 0x000000, .6));
+
+  function fit() {
+    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const need = Math.max(3.9 / 2 / t, 2.6 / 2 / (t * camera.aspect));
+    camera.position.set(0, 2.2, need * 1.08); camera.lookAt(0, 1.62, 0); camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(fit).observe(stage); fit();
+
+  // always turning; a drag spins it by hand and it eases back to the steady turn
+  const SPIN = .5;
+  let angle = -.55, vel = SPIN, dragging = false, lastX = 0, running = true, looping = false, last = performance.now();
+  stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', (e) => { if (!dragging) return; const dx = (e.clientX - lastX) * .01; angle += dx; vel = dx * 30; lastX = e.clientX; });
+  addEventListener('pointerup', () => { dragging = false; });
+  const start = () => { if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(tick); } };
+  new IntersectionObserver(([e]) => { running = e.isIntersecting; if (running) start(); }).observe(stage);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (window.__spin) { vel = Math.max(-9, Math.min(9, vel + window.__spin)); window.__spin = 0; }
+    if (!dragging) { vel += (SPIN - vel) * Math.min(1, dt * 1.5); angle += vel * dt; }
+    trophy.rotation.y = angle;
+    if (!calm) {
+      trophy.position.y = Math.sin(now / 1400) * .04;
+      const p = dustGeo.attributes.position; for (let n = 0; n < N; n++) { p.array[n * 3 + 1] += spd[n] * dt; if (p.array[n * 3 + 1] > 5) p.array[n * 3 + 1] = 0; } p.needsUpdate = true;
+    }
+    sparkMesh.rotation.z = now / 900; flare.material.opacity = .65 + Math.sin(now / 300) * .25;
+    renderer.render(scene, camera);
+    if (running && !document.hidden) requestAnimationFrame(tick); else looping = false;
+  }
+  start();
+});
+</script>
+</body>
+</html>

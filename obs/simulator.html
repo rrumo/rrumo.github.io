@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>발굴단 GOTY 2026 — 실제 방송 화면 시뮬레이터</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Song+Myung&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #070605;
+      --ink-2: #0f0c09;
+      --panel: #15110c;
+      --panel-2: #1c160f;
+      --gold: #d9a93c;
+      --gold-hi: #f4d68c;
+      --gold-dim: rgba(217, 169, 60, 0.3);
+      --ivory: #f4efe6;
+      --smoke: #a89d8f;
+      --line: rgba(244, 214, 140, 0.22);
+      --ok: #3cd070;
+      --live: #d62828;
+      --layer3: #f4d68c;
+      --layer2: #60a5fa;
+      --layer1: #34d399;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 65% 40% at 50% 0%, rgba(217, 169, 60, 0.1), transparent 65%),
+        var(--ink);
+      color: var(--ivory);
+      font-family: "IBM Plex Sans KR", sans-serif;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 22px;
+      background: rgba(15, 12, 9, 0.92);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img { height: 30px; width: auto; }
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-title strong {
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-title span {
+      font-size: 0.78rem;
+      color: var(--smoke);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.78rem;
+      color: var(--smoke);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #666;
+    }
+    .dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #1a1510;
+      color: var(--ivory);
+      font: 600 0.84rem/1.2 "IBM Plex Sans KR", sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.16s, background-color 0.16s, color 0.16s, transform 0.12s;
+    }
+    .btn:hover {
+      border-color: var(--gold);
+      background: #251e15;
+    }
+    .btn:focus-visible {
+      outline: 3px solid var(--gold-hi);
+      outline-offset: 2px;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #f4d68c, #d9a93c);
+      color: #191206;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .btn.primary:hover {
+      filter: brightness(1.06);
+    }
+    .btn.active {
+      border-color: var(--gold-hi);
+      background: rgba(217, 169, 60, 0.2);
+      color: var(--gold-hi);
+    }
+
+    /* SHELL */
+    .shell {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 18px 22px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* GUIDED STORYBOARD BAR */
+    .tour-bar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tour-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tour-head h1 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold-hi);
+    }
+    .tour-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #100d0a;
+      color: var(--smoke);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.16s, background-color 0.16s, color 0.16s;
+    }
+    .step-btn:hover {
+      border-color: var(--gold-dim);
+      color: var(--ivory);
+    }
+    .step-btn:focus-visible {
+      outline: 3px solid var(--gold-hi);
+      outline-offset: 2px;
+    }
+    .step-btn.active {
+      border-color: var(--gold-hi);
+      background: rgba(217, 169, 60, 0.16);
+      color: var(--ivory);
+    }
+    .step-num {
+      font: 800 0.72rem/1 "Archivo", sans-serif;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+    .step-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* MAIN 2-COLUMN WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* MONITOR COLUMN */
+    .monitor-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .monitor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .monitor-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .onair-tag {
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--live);
+      color: #fff;
+      font: 800 0.72rem/1.2 "Archivo", sans-serif;
+      letter-spacing: 0.08em;
+    }
+    .scene-chip {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: rgba(217, 169, 60, 0.1);
+      color: var(--gold-hi);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* 16:9 SIMULATED OBS CANVAS */
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 214, 140, 0.28);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(217, 169, 60, 0.09), transparent 65%),
+        repeating-conic-gradient(#12100d 0% 25%, #0c0a08 0% 50%) 50% / 26px 26px;
+      overflow: hidden;
+      perspective: 2200px;
+    }
+
+    .stage-scaler {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: top left;
+      transform-style: preserve-3d;
+    }
+
+    .obs-stack {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      transform-style: preserve-3d;
+      transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .obs-stack {
+        transition: transform 0.65s var(--ease);
+      }
+      .obs-layer {
+        transition: transform 0.65s var(--ease), opacity 0.28s ease, box-shadow 0.45s ease;
+      }
+    }
+
+    .obs-stack.exploded {
+      transform: translate3d(0px, 12px, 0) rotateX(27deg) rotateY(-20deg) scale(0.67);
+    }
+
+    .obs-layer {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-style: preserve-3d;
+    }
+
+    .obs-layer.hidden-layer {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .layer-1 { z-index: 1; }
+    .layer-2 { z-index: 2; pointer-events: none; }
+    .layer-3 { z-index: 3; pointer-events: none; }
+
+    .obs-stack.exploded .layer-1 {
+      transform: translate3d(-125px, 155px, -170px);
+      outline: 5px solid var(--layer1);
+      box-shadow: 0 36px 80px rgba(0, 0, 0, 0.72);
+    }
+    .obs-stack.exploded .layer-2 {
+      transform: translate3d(0px, 0px, 0px);
+      outline: 5px solid var(--layer2);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+    .obs-stack.exploded .layer-3 {
+      transform: translate3d(125px, -145px, 170px);
+      outline: 5px solid var(--layer3);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+    }
+
+    /* FLOATING 3D LAYER CALLOUT TAGS (ONLY SHOWN IN EXPLODED VIEW) */
+    .layer-tag {
+      position: absolute;
+      right: 26px;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font: 700 30px/1.2 "IBM Plex Sans KR", sans-serif;
+      color: #090806;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    .obs-stack.exploded .layer-tag {
+      opacity: 1;
+    }
+    .layer-1 .layer-tag { bottom: 26px; left: 26px; right: auto; background: var(--layer1); }
+    .layer-2 .layer-tag { bottom: 26px; right: 26px; background: var(--layer2); }
+    .layer-3 .layer-tag { top: 26px; left: 26px; right: auto; background: var(--layer3); }
+
+    /* SIMULATED WEBCAM LAYER (1920x1080 exact coordinates) */
+    .cam-stage {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 45%, #1b150e 0%, #090706 72%, #050403 100%);
+    }
+
+    .stage-bg-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: rgba(244, 239, 230, 0.45);
+      text-align: center;
+    }
+    .stage-bg-hint strong {
+      font-size: 38px;
+      color: rgba(244, 214, 140, 0.65);
+    }
+    .stage-bg-hint span {
+      font-size: 26px;
+    }
+
+    .mock-cam {
+      position: absolute;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(217, 169, 60, 0.2), transparent 58%),
+        radial-gradient(circle at 20% 80%, rgba(74, 118, 178, 0.16), transparent 55%),
+        linear-gradient(160deg, #211c17 0%, #110e0b 100%);
+    }
+
+    .mock-cam::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 20%, rgba(244, 214, 140, 0.12), transparent 32%);
+    }
+
+    .cam-badge {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(7, 6, 5, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font: 600 18px/1 "IBM Plex Sans KR", sans-serif;
+      color: rgba(244, 239, 230, 0.85);
+    }
+    .cam-rec {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3cd070;
+    }
+
+    .cam-avatar-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: rgba(10, 8, 6, 0.6);
+      border: 3px solid rgba(217, 169, 60, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .mock-cam.compact .cam-avatar-wrap {
+      width: 148px;
+      height: 148px;
+    }
+
+    .mock-cam.speaking .cam-avatar-wrap {
+      border-color: var(--gold-hi);
+      box-shadow: 0 0 0 10px rgba(217, 169, 60, 0.18), 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .cam-avatar-wrap img {
+      width: 72%;
+      height: 72%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .cam-sublabel {
+      margin-top: 18px;
+      font: 600 22px/1.2 "IBM Plex Sans KR", sans-serif;
+      color: rgba(244, 239, 230, 0.72);
+    }
+    .mock-cam.compact .cam-sublabel {
+      margin-top: 12px;
+      font-size: 18px;
+    }
+
+    /* AUDIO WAVE INDICATOR */
+    .cam-wave {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 22px;
+    }
+    .cam-wave i {
+      display: block;
+      width: 5px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--gold-hi);
+    }
+    .cam-wave i:nth-child(2) { height: 18px; }
+    .cam-wave i:nth-child(3) { height: 12px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .mock-cam.speaking .cam-wave i:nth-child(1) { animation: eq 0.7s ease-in-out infinite alternate; }
+      .mock-cam.speaking .cam-wave i:nth-child(2) { animation: eq 0.55s ease-in-out infinite alternate-reverse; }
+      .mock-cam.speaking .cam-wave i:nth-child(3) { animation: eq 0.85s ease-in-out infinite alternate; }
+    }
+    @keyframes eq {
+      from { transform: scaleY(0.35); }
+      to { transform: scaleY(1); }
+    }
+
+    /* FRAME PNG & LIVE OVERLAY IFRAME */
+    .frame-img {
+      width: 1920px;
+      height: 1080px;
+      display: block;
+      user-select: none;
+    }
+
+    .overlay-iframe {
+      width: 1920px;
+      height: 1080px;
+      border: 0;
+      background: transparent;
+      display: block;
+    }
+
+    /* MONITOR FOOTER BAR */
+    .monitor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--smoke);
+    }
+
+    .formula-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #100d0a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--ivory);
+      font-weight: 600;
+    }
+    .formula-pill.off {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* RIGHT INSPECTOR COLUMN */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold-hi);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .story-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ivory);
+    }
+
+    .story-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.58;
+      color: #d9d0c3;
+    }
+
+    .action-callout {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(217, 169, 60, 0.1);
+      border-left: 3px solid var(--gold);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--ivory);
+    }
+    .action-callout strong {
+      color: var(--gold-hi);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* LAYER SWITCH LIST */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #100d0a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+    .layer-row:hover {
+      border-color: var(--gold-dim);
+    }
+
+    .layer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .layer-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .layer-sub {
+      font-size: 0.77rem;
+      color: var(--smoke);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ACCESSIBLE SWITCH WITH FALLBACK STYLING */
+    .layer-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: #332c24;
+      border: 1px solid rgba(244, 214, 140, 0.25);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      accent-color: var(--gold);
+      transition: background-color 0.2s;
+    }
+    .layer-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ivory);
+      transition: transform 0.2s var(--ease);
+    }
+    .layer-switch:checked {
+      background: var(--gold);
+      border-color: var(--gold-hi);
+    }
+    .layer-switch:checked::after {
+      transform: translateX(20px);
+      background: #161006;
+    }
+    .layer-switch:focus-visible {
+      outline: 3px solid var(--gold-hi);
+      outline-offset: 3px;
+    }
+
+    /* SANDBOX CONTROLS */
+    .mini-label {
+      font-size: 0.76rem;
+      color: var(--smoke);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #100d0a;
+      color: var(--smoke);
+      font: 600 0.78rem/1.2 "IBM Plex Sans KR", sans-serif;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+    }
+    .chip-btn:hover {
+      border-color: var(--gold-dim);
+      color: var(--ivory);
+    }
+    .chip-btn:focus-visible {
+      outline: 3px solid var(--gold-hi);
+      outline-offset: 2px;
+    }
+    .chip-btn.active {
+      border-color: var(--gold-hi);
+      background: rgba(217, 169, 60, 0.2);
+      color: var(--gold-hi);
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 2px 0;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .step-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .step-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/balguldan-logo.webp" alt="게임발굴단" />
+      <div class="brand-title">
+        <strong>발굴단 GOTY 2026 · 실제 방송 화면 시뮬레이터</strong>
+        <span>OBS 장면(JSON) + 투명 PNG 프레임 + 실시간 오버레이(overlay.html)가 합쳐져 송출되는 모습</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill"><i class="dot" id="sseDot"></i><span id="sseLabel">서버 연결 중…</span></span>
+      <a class="btn" href="remote.html" target="_blank">진행자 리모컨 새 창에서 열기 ↗</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- 1. GUIDED STORYBOARD -->
+    <section class="tour-bar" aria-label="방송 순서별 체험">
+      <div class="tour-head">
+        <h1>방송 순서대로 눌러보기 — 버튼 1번이면 실제 방송 화면이 이렇게 바뀝니다</h1>
+        <div class="tour-nav">
+          <button type="button" class="btn" id="prevStepBtn">← 이전 단계</button>
+          <button type="button" class="btn primary" id="nextStepBtn">다음 단계 →</button>
+        </div>
+      </div>
+      <div class="step-strip" id="stepStrip"></div>
+    </section>
+
+    <!-- 2. MONITOR + INSPECTOR -->
+    <div class="workspace">
+      <section class="monitor-card" aria-label="가상 유튜브 송출 모니터">
+        <div class="monitor-meta">
+          <div class="monitor-title">
+            <span class="onair-tag">YOUTUBE LIVE 미리보기</span>
+            <span>시청자에게 보이는 실제 16:9 방송 화면</span>
+          </div>
+          <span class="scene-chip" id="sceneChip">OBS 장면: 01_오프닝_대기</span>
+        </div>
+
+        <div class="stage-viewport" id="stageViewport">
+          <div class="stage-scaler" id="stageScaler">
+            <div class="obs-stack" id="obsStack">
+              <!-- LAYER 1: SIMULATED WEBCAMS / STAGE BACKGROUND -->
+              <div class="obs-layer layer-1" id="layer1">
+                <div class="cam-stage" id="camStage"></div>
+                <div class="layer-tag">LAYER 1 (맨 아래) · 웹캠 / 디스코드 / 배경</div>
+              </div>
+
+              <!-- LAYER 2: REAL TRANSPARENT PNG FRAME -->
+              <div class="obs-layer layer-2" id="layer2">
+                <img class="frame-img" id="frameImg" src="frames/frame_stage_main.png" alt="OBS 투명 PNG 프레임" />
+                <div class="layer-tag" id="frameTag">LAYER 2 (중간) · frame_stage_main.png</div>
+              </div>
+
+              <!-- LAYER 3: REAL LIVE OVERLAY.HTML -->
+              <div class="obs-layer layer-3" id="layer3">
+                <iframe class="overlay-iframe" id="overlayIframe" src="overlay.html" title="실시간 OBS 오버레이"></iframe>
+                <div class="layer-tag" id="overlayTag">LAYER 3 (맨 위) · overlay.html (실시간 자막·그래프)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="monitor-footer">
+          <div class="formula-bar" id="formulaBar">
+            <span class="formula-pill" id="fp1"><i class="swatch" style="background:var(--layer1)"></i><span id="fp1Txt">배경</span></span>
+            <span>+</span>
+            <span class="formula-pill" id="fp2"><i class="swatch" style="background:var(--layer2)"></i><span id="fp2Txt">frame_stage_main.png</span></span>
+            <span>+</span>
+            <span class="formula-pill" id="fp3"><i class="swatch" style="background:var(--layer3)"></i><span id="fp3Txt">overlay.html</span></span>
+          </div>
+          <button type="button" class="btn primary" id="explodeBtn" aria-pressed="false">3D 레이어 분해해서 보기</button>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <!-- EXPLANATION CARD -->
+        <section class="card">
+          <h2>
+            <span>지금 화면 설명</span>
+            <span id="stepCounter" style="font-size:0.78rem; color:var(--smoke);">STEP 1 / 8</span>
+          </h2>
+          <h3 class="story-title" id="storyTitle">방송 시작 전 오프닝 대기 화면</h3>
+          <p class="story-desc" id="storyDesc"></p>
+          <div class="action-callout">
+            <strong>방송 당일 조작 방법</strong>
+            <span id="storyAction"></span>
+          </div>
+        </section>
+
+        <!-- 3-LAYER TOGGLE CARD -->
+        <section class="card">
+          <h2>
+            <span>OBS 3단 레이어 직접 껐다 켜보기</span>
+            <button type="button" class="chip-btn" id="resetLayersBtn">모두 켜기</button>
+          </h2>
+          <div class="layer-list">
+            <label class="layer-row" for="toggleL3">
+              <span class="layer-info">
+                <span class="layer-name"><i class="swatch" style="background:var(--layer3)"></i>3층 (맨 위) · 실시간 오버레이</span>
+                <span class="layer-sub" id="subL3">overlay.html · 현재 STANDBY</span>
+              </span>
+              <input id="toggleL3" class="layer-switch" type="checkbox" role="switch" switch checked />
+            </label>
+
+            <label class="layer-row" for="toggleL2">
+              <span class="layer-info">
+                <span class="layer-name"><i class="swatch" style="background:var(--layer2)"></i>2층 (중간) · 투명 PNG 프레임</span>
+                <span class="layer-sub" id="subL2">frames/frame_stage_main.png</span>
+              </span>
+              <input id="toggleL2" class="layer-switch" type="checkbox" role="switch" switch checked />
+            </label>
+
+            <label class="layer-row" for="toggleL1">
+              <span class="layer-info">
+                <span class="layer-name"><i class="swatch" style="background:var(--layer1)"></i>1층 (맨 아래) · 웹캠 / 배경</span>
+                <span class="layer-sub" id="subL1">스테이지 블랙 배경</span>
+              </span>
+              <input id="toggleL1" class="layer-switch" type="checkbox" role="switch" switch checked />
+            </label>
+          </div>
+        </section>
+
+        <!-- MINI SANDBOX -->
+        <section class="card">
+          <h2><span>직접 조합해보기 (실제 서버 연동)</span></h2>
+
+          <div>
+            <span class="mini-label">OBS 장면 바꾸기 (json 파일에 미리 저장된 5개 장면)</span>
+            <div class="chip-grid" id="sceneChips"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <span class="mini-label">시상 부문 바꾸기 (후보·그래프·수상작 화면에서 바로 반영)</span>
+            <div class="chip-grid" id="catChips"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="toggleLtBtn" style="flex:1;">하단 자막 켜기</button>
+            <button type="button" class="btn" id="cycleQaBtn" style="flex:1;">다른 시청자 Q&amp;A 보기</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="sync.js"></script>
+  <script>
+    const SCENES = {
+      "01_오프닝_대기": {
+        short: "01 오프닝",
+        frame: "frames/frame_stage_main.png",
+        frameName: "frame_stage_main.png",
+        camDesc: "어두운 스테이지 배경 (배경_스테이지블랙)",
+        camType: "stage"
+      },
+      "02_메인_토크_2인": {
+        short: "02 2인 토크",
+        frame: "frames/frame_talk_2cam.png",
+        frameName: "frame_talk_2cam.png",
+        camDesc: "루모 · 노피디 2인 웹캠 (구멍에 딱 맞춤)",
+        camType: "2cam"
+      },
+      "03_멤버_단체_5인": {
+        short: "03 5인 단체",
+        frame: "frames/frame_talk_5cam.png",
+        frameName: "frame_talk_5cam.png",
+        camDesc: "멤버 5명 전원 웹캠/디스코드 화면",
+        camType: "5cam"
+      },
+      "04_시상식_발표": {
+        short: "04 시상식 발표",
+        frame: "frames/frame_stage_main.png",
+        frameName: "frame_stage_main.png",
+        camDesc: "어두운 스테이지 배경 (배경_스테이지블랙)",
+        camType: "stage"
+      },
+      "05_럭키드로우_엔딩": {
+        short: "05 럭키드로우",
+        frame: "frames/frame_watermark_live.png",
+        frameName: "frame_watermark_live.png",
+        camDesc: "라이브 스튜디오 배경 + 우상단 로고",
+        camType: "ending"
+      }
+    };
+
+    const STEPS = [
+      {
+        num: "01",
+        label: "오프닝 대기",
+        scene: "01_오프닝_대기",
+        patch: { mode: "STANDBY", showLowerThird: false, standbyCountdown: "20:00 시작 예정" },
+        title: "방송 시작 전 오프닝 대기 화면",
+        desc: "방송 켜자마자 시청자가 보게 되는 대기 화면입니다. 2층의 금빛 테두리(frame_stage_main.png) 안에 3층의 로고와 시작 안내 문구(overlay.html)가 자동으로 겹쳐져 나옵니다.",
+        action: "OBS에서 '01_오프닝_대기' 장면을 켜고, 리모컨에서 [오프닝 대기 화면] 버튼만 누르면 끝입니다."
+      },
+      {
+        num: "02",
+        label: "2인 토크 + 자막",
+        scene: "02_메인_토크_2인",
+        patch: {
+          mode: "CLEAR",
+          showLowerThird: true,
+          lowerThirdTitle: "오프닝 토크 · 2026 게임 결산",
+          lowerThirdSub: "루모 · 노피디와 함께하는 연말 시상식"
+        },
+        title: "루모·노피디 2인 토크 + 하단 자막",
+        desc: "2층 PNG 액자(frame_talk_2cam.png)에 투명한 네모 구멍 2개가 뚫려 있어서, 1층에 배치한 실제 웹캠이 구멍으로 쏙 비쳐 보입니다. 3층 오버레이는 '화면 비우기' 상태라 웹캠을 가리지 않고, 왼쪽 아래 코너 자막만 깔끔하게 띄웁니다.",
+        action: "오른쪽 스위치에서 [2층 PNG 프레임]을 꺼보세요! 액자 뒤에 숨어 있던 원본 웹캠 사각형이 바로 드러납니다."
+      },
+      {
+        num: "03",
+        label: "시청자 Q&A",
+        scene: "02_메인_토크_2인",
+        patch: { mode: "QA_CARD", questionId: "q1", showLowerThird: false },
+        title: "토크 중 시청자 질문 카드 띄우기",
+        desc: "2인 토크 화면은 그대로 둔 채, 아래 빈 공간에만 사전 접수된 시청자 질문 카드가 스르륵 올라옵니다. 웹캠 얼굴을 전혀 가리지 않도록 아래 여백 높이에 맞춰 설계했습니다.",
+        action: "리모컨의 [시청자 Q&A 큐]에서 읽고 싶은 질문을 클릭하면 방송 화면 하단에 즉시 뜹니다."
+      },
+      {
+        num: "04",
+        label: "5인 완전체 토크",
+        scene: "03_멤버_단체_5인",
+        patch: { mode: "CLEAR", showLowerThird: false },
+        title: "멤버 5명 완전체 토크 화면",
+        desc: "노피디, 루모, 이솝, 위즐로, 손야희 5명의 디스코드/웹캠 화면이 5인 전용 PNG 프레임(frame_talk_5cam.png)에 깔끔하게 정돈됩니다. 이름표와 직함(HOST/PANEL)이 프레임에 미리 그려져 있어 따로 자막을 만들 필요가 없습니다.",
+        action: "OBS 장면만 '03_멤버_단체_5인'으로 바꾸면 2인에서 5인 레이아웃으로 한 번에 전환됩니다."
+      },
+      {
+        num: "05",
+        label: "후보 6작 공개",
+        scene: "04_시상식_발표",
+        patch: { mode: "NOMINEES", categoryIndex: 0, showLowerThird: false },
+        title: "시상식 부문 후보 6작품 공개",
+        desc: "본격적인 시상식 발표 단계입니다. results.json에 저장된 부문 정보와 스팀 게임 커버 6장, 선정 멤버 프로필이 3층 오버레이에 자동으로 배치됩니다. 일일이 PPT 슬라이드를 만들지 않아도 됩니다.",
+        action: "오른쪽 [시상 부문 바꾸기]에서 다른 부문이나 '07 올해의 멤버'를 눌러 바뀌는 모습을 확인해보세요."
+      },
+      {
+        num: "06",
+        label: "득표율 그래프",
+        scene: "04_시상식_발표",
+        patch: { mode: "RESULTS_BAR", categoryIndex: 0, showLowerThird: false },
+        title: "사전 투표 득표율 실시간 애니메이션",
+        desc: "사전 투표 마감 후 집계한 득표수와 퍼센트가 금빛 막대그래프로 차오릅니다. 1위 후보는 금색 강조선으로 표시되어 시청자가 결과를 한눈에 읽을 수 있습니다.",
+        action: "리모컨에서 Space(스페이스바)를 한 번 누르면 [부문 소개 → 후보 6작 → 득표율 → 수상작] 순서로 자동 진행됩니다."
+      },
+      {
+        num: "07",
+        label: "수상작 발표",
+        scene: "04_시상식_발표",
+        patch: { mode: "WINNER", categoryIndex: 0, showLowerThird: false },
+        title: "최종 수상작(WINNER) 발표",
+        desc: "1위 수상작의 대형 포스터, 수상작 제목, 개발사, 총 득표수와 득표율이 화면 중앙에 화려하게 등장합니다. '07 올해의 멤버' 부문에서는 1위 멤버 픽셀 아트가 선명하게 뜹니다.",
+        action: "발표가 끝나면 Esc 키 한 번으로 오버레이를 비우고 다시 토크 화면으로 돌아갈 수 있습니다."
+      },
+      {
+        num: "08",
+        label: "럭키드로우",
+        scene: "05_럭키드로우_엔딩",
+        patch: {
+          mode: "LUCKY_DRAW",
+          showLowerThird: false,
+          luckyPrize: "게임발굴단 연말 스페셜 게임키 & 굿즈 세트",
+          luckyWinner: "축하합니다! @발굴단시청자"
+        },
+        title: "시청자 경품 추첨(럭키드로우) & 엔딩",
+        desc: "마지막 경품 추첨 장면에서는 가벼운 라이브 워터마크(frame_watermark_live.png)만 남고, 리모컨에 당첨자 닉네임을 입력해 누르면 화면 중앙에 금빛 당첨 배지가 즉시 뜹니다.",
+        action: "실제 방송에서는 리모컨 [럭키드로우] 칸에 당첨자 닉네임을 적고 [당첨자 발표 띄우기]만 누르면 됩니다."
+      }
+    ];
+
+    const CAT_SHORT = [
+      "01 도파민", "02 연출", "03 스토리", "04 JRPG", "05 발굴작", "06 GOTY", "07 올해의 멤버"
+    ];
+
+    const QA_IDS = ["q1", "q2", "q3", "q4", "q5", "q6"];
+
+    let activeStepIdx = 0;
+    let currentScene = "01_오프닝_대기";
+    let currentState = { mode: "STANDBY", categoryIndex: 0, showLowerThird: false, questionId: "q1" };
+    let exploded = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function fitStage() {
+      const vp = $("stageViewport");
+      const scaler = $("stageScaler");
+      const scale = vp.clientWidth / 1920;
+      scaler.style.transform = `scale(${scale})`;
+    }
+
+    function renderCamLayer(camType) {
+      const host = $("camStage");
+      if (camType === "2cam") {
+        host.innerHTML = `
+          <div class="mock-cam speaking" style="left:72px; top:210px; width:864px; height:486px;">
+            <div class="cam-wave"><i></i><i></i><i></i></div>
+            <span class="cam-badge"><i class="cam-rec"></i>실제 웹캠 1 (루모)</span>
+            <div class="cam-avatar-wrap"><img src="assets/members/rrumo.png" alt="루모" /></div>
+            <div class="cam-sublabel">여기에 루모 실제 웹캠/디스코드 화면이 들어갑니다</div>
+          </div>
+          <div class="mock-cam" style="left:984px; top:210px; width:864px; height:486px;">
+            <span class="cam-badge"><i class="cam-rec"></i>실제 웹캠 2 (노피디)</span>
+            <div class="cam-avatar-wrap"><img src="assets/members/nohpd.png" alt="노피디" /></div>
+            <div class="cam-sublabel">여기에 노피디 실제 웹캠/디스코드 화면이 들어갑니다</div>
+          </div>
+        `;
+      } else if (camType === "5cam") {
+        const slots = [
+          { name: "루모", img: "assets/members/rrumo.png", x: 270, y: 130, w: 640, h: 360, speaking: true },
+          { name: "노피디", img: "assets/members/nohpd.png", x: 1010, y: 130, w: 640, h: 360, speaking: false },
+          { name: "이솝", img: "assets/members/aesop.png", x: 72, y: 595, w: 544, h: 306, speaking: false },
+          { name: "위즐로", img: "assets/members/weezlo.png", x: 688, y: 595, w: 544, h: 306, speaking: true },
+          { name: "손야희", img: "assets/members/sonyahee.png", x: 1304, y: 595, w: 544, h: 306, speaking: false }
+        ];
+        host.innerHTML = slots.map((s, idx) => `
+          <div class="mock-cam compact ${s.speaking ? "speaking" : ""}" style="left:${s.x}px; top:${s.y}px; width:${s.w}px; height:${s.h}px;">
+            ${s.speaking ? '<div class="cam-wave"><i></i><i></i><i></i></div>' : ""}
+            <span class="cam-badge"><i class="cam-rec"></i>캠 ${idx + 1} · ${s.name}</span>
+            <div class="cam-avatar-wrap"><img src="${s.img}" alt="${s.name}" /></div>
+            <div class="cam-sublabel">${s.name} 웹캠 자리</div>
+          </div>
+        `).join("");
+      } else if (camType === "ending") {
+        host.innerHTML = `
+          <div class="stage-bg-hint" style="background:radial-gradient(ellipse 70% 55% at 50% 45%, rgba(217,169,60,0.22), #090705 72%);">
+            <strong>라이브 스튜디오 / 트레일러 배경 (1층)</strong>
+            <span>여기에 게임 트레일러나 엔딩 영상, 또는 진행자 전체 화면을 띄울 수 있습니다</span>
+          </div>
+        `;
+      } else {
+        host.innerHTML = `
+          <div class="stage-bg-hint">
+            <strong>배경_스테이지블랙 (OBS 1층 기본 배경)</strong>
+            <span>시상식 발표·대기 화면 뒤를 안정적으로 받쳐주는 검은 무대 배경</span>
+          </div>
+        `;
+      }
+    }
+
+    function applyScene(sceneKey) {
+      const def = SCENES[sceneKey];
+      if (!def) return;
+      currentScene = sceneKey;
+      $("sceneChip").textContent = `OBS 장면: ${sceneKey}`;
+      $("frameImg").src = def.frame;
+      $("frameTag").textContent = `LAYER 2 (중간) · ${def.frameName}`;
+      $("subL2").textContent = def.frame;
+      $("subL1").textContent = def.camDesc;
+      $("fp1Txt").textContent = def.camType === "2cam" ? "2인 웹캠" : def.camType === "5cam" ? "5인 웹캠" : "무대 배경";
+      $("fp2Txt").textContent = def.frameName;
+      renderCamLayer(def.camType);
+
+      document.querySelectorAll("#sceneChips .chip-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.scene === sceneKey);
+      });
+    }
+
+    async function patchOverlay(patch) {
+      try {
+        currentState = await window.GOTY_OBS_SYNC.patchState(patch);
+        syncStateLabels();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function syncStateLabels() {
+      const modeNames = {
+        CLEAR: "CLEAR (비움 · 토크용)",
+        STANDBY: "STANDBY (오프닝 대기)",
+        CATEGORY_INTRO: "CATEGORY_INTRO (부문 소개)",
+        NOMINEES: "NOMINEES (후보 6작)",
+        RESULTS_BAR: "RESULTS_BAR (득표율 그래프)",
+        WINNER: "WINNER (수상작 발표)",
+        QA_CARD: "QA_CARD (시청자 Q&A)",
+        LUCKY_DRAW: "LUCKY_DRAW (럭키드로우)"
+      };
+      const ltNote = currentState.showLowerThird ? " + 하단 자막 ON" : "";
+      const txt = `${modeNames[currentState.mode] || currentState.mode}${ltNote}`;
+      $("subL3").textContent = `overlay.html · ${txt}`;
+      $("overlayTag").textContent = `LAYER 3 (맨 위) · overlay.html (${currentState.mode})`;
+      $("fp3Txt").textContent = `overlay.html (${currentState.mode}${currentState.showLowerThird ? "+자막" : ""})`;
+      $("toggleLtBtn").textContent = currentState.showLowerThird ? "하단 자막 끄기" : "하단 자막 켜기";
+      $("toggleLtBtn").classList.toggle("active", !!currentState.showLowerThird);
+
+      document.querySelectorAll("#catChips .chip-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.cat) === Number(currentState.categoryIndex));
+      });
+    }
+
+    function goToStep(idx) {
+      activeStepIdx = (idx + STEPS.length) % STEPS.length;
+      const step = STEPS[activeStepIdx];
+
+      document.querySelectorAll("#stepStrip .step-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === activeStepIdx);
+      });
+
+      $("stepCounter").textContent = `STEP ${activeStepIdx + 1} / ${STEPS.length}`;
+      $("storyTitle").textContent = step.title;
+      $("storyDesc").textContent = step.desc;
+      $("storyAction").textContent = step.action;
+
+      applyScene(step.scene);
+      patchOverlay(step.patch);
+    }
+
+    function updateLayerVisibility() {
+      const l1 = $("toggleL1").checked;
+      const l2 = $("toggleL2").checked;
+      const l3 = $("toggleL3").checked;
+      $("layer1").classList.toggle("hidden-layer", !l1);
+      $("layer2").classList.toggle("hidden-layer", !l2);
+      $("layer3").classList.toggle("hidden-layer", !l3);
+      $("fp1").classList.toggle("off", !l1);
+      $("fp2").classList.toggle("off", !l2);
+      $("fp3").classList.toggle("off", !l3);
+    }
+
+    function connectSSE() {
+      window.GOTY_OBS_SYNC.subscribe(
+        (next) => {
+          currentState = next;
+          syncStateLabels();
+        },
+        (ok, msg) => {
+          $("sseDot").classList.toggle("ok", ok);
+          $("sseLabel").textContent = msg;
+        }
+      );
+    }
+
+    function boot() {
+      // Build step buttons
+      $("stepStrip").innerHTML = STEPS.map((s, i) => `
+        <button type="button" class="step-btn" data-step="${i}">
+          <span class="step-num">STEP ${s.num}</span>
+          <span class="step-label">${s.label}</span>
+        </button>
+      `).join("");
+
+      $("stepStrip").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-step]");
+        if (btn) goToStep(Number(btn.dataset.step));
+      });
+
+      $("prevStepBtn").addEventListener("click", () => goToStep(activeStepIdx - 1));
+      $("nextStepBtn").addEventListener("click", () => goToStep(activeStepIdx + 1));
+
+      // Build scene chips
+      $("sceneChips").innerHTML = Object.entries(SCENES).map(([key, def]) => `
+        <button type="button" class="chip-btn" data-scene="${key}">${def.short}</button>
+      `).join("");
+      $("sceneChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-scene]");
+        if (btn) applyScene(btn.dataset.scene);
+      });
+
+      // Build category chips
+      $("catChips").innerHTML = CAT_SHORT.map((name, i) => `
+        <button type="button" class="chip-btn" data-cat="${i}">${name}</button>
+      `).join("");
+      $("catChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        const catIdx = Number(btn.dataset.cat);
+        const awardModes = ["CATEGORY_INTRO", "NOMINEES", "RESULTS_BAR", "WINNER"];
+        const nextPatch = { categoryIndex: catIdx };
+        if (!awardModes.includes(currentState.mode)) {
+          applyScene("04_시상식_발표");
+          nextPatch.mode = "NOMINEES";
+          nextPatch.showLowerThird = false;
+        }
+        patchOverlay(nextPatch);
+      });
+
+      // Layer switches
+      ["toggleL1", "toggleL2", "toggleL3"].forEach((id) => {
+        $(id).addEventListener("change", updateLayerVisibility);
+      });
+      $("resetLayersBtn").addEventListener("click", () => {
+        ["toggleL1", "toggleL2", "toggleL3"].forEach((id) => { $(id).checked = true; });
+        updateLayerVisibility();
+      });
+
+      // 3D Explode toggle
+      $("explodeBtn").addEventListener("click", () => {
+        exploded = !exploded;
+        $("obsStack").classList.toggle("exploded", exploded);
+        $("explodeBtn").setAttribute("aria-pressed", String(exploded));
+        $("explodeBtn").textContent = exploded ? "원래 방송 화면으로 합치기" : "3D 레이어 분해해서 보기";
+      });
+
+      // Lower third & Q&A sandbox actions
+      $("toggleLtBtn").addEventListener("click", () => {
+        patchOverlay({
+          showLowerThird: !currentState.showLowerThird,
+          lowerThirdTitle: currentState.lowerThirdTitle || "발굴단 GOTY 2026",
+          lowerThirdSub: currentState.lowerThirdSub || "시청자가 뽑고, 발굴단이 시상합니다"
+        });
+      });
+
+      $("cycleQaBtn").addEventListener("click", () => {
+        const curIdx = QA_IDS.indexOf(currentState.questionId);
+        const nextId = QA_IDS[(curIdx + 1) % QA_IDS.length];
+        if (currentScene !== "02_메인_토크_2인" && currentScene !== "03_멤버_단체_5인") {
+          applyScene("02_메인_토크_2인");
+        }
+        patchOverlay({ mode: "QA_CARD", questionId: nextId, showLowerThird: false });
+      });
+
+      // Responsive scaling
+      const ro = new ResizeObserver(fitStage);
+      ro.observe($("stageViewport"));
+      fitStage();
+
+      connectSSE();
+      goToStep(1); // Start immediately on Step 2 (2인 토크 + 하단 자막) so user sees webcam + PNG cutout + overlay immediately!
+    }
+
+    boot();
+  </script>
+</body>
+</html>
