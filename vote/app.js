@@ -1,17 +1,39 @@
 (function () {
   const DATA = window.GOTY_DATA;
-  const STORAGE_VOTES = "balguldan_goty_2026_demo_votes_v2";
-  const STORAGE_QA = "balguldan_goty_2026_demo_qa_v2";
+  const STORAGE_VOTES = "balguldan_goty_2026_votes_v3";
+  const STORAGE_QA = "balguldan_goty_2026_qa_v3";
+  const STORAGE_VOTER_ID = "balguldan_goty_2026_voter_id";
+  const STORAGE_VOTE_META = "balguldan_goty_2026_vote_meta_v3";
+
+  function getOrCreateVoterId() {
+    try {
+      const existing = localStorage.getItem(STORAGE_VOTER_ID);
+      if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) return existing;
+    } catch {}
+    const id =
+      (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID()
+        : `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    try {
+      localStorage.setItem(STORAGE_VOTER_ID, id);
+    } catch {}
+    return id;
+  }
 
   const state = {
     view: "vote", // 'vote' | 'qa'
     catIndex: 0,
+    voterId: getOrCreateVoterId(),
     votes: loadJSON(STORAGE_VOTES, {}),
+    voteMeta: loadJSON(STORAGE_VOTE_META, null),
     questions: loadJSON(STORAGE_QA, []),
     qaTargetId: DATA.qaTargets[0].id,
-    qaShowAll: false
+    qaShowAll: false,
+    submittingVote: false,
+    submittingQa: false
   };
 
+  let localWarned = false;
   let trophyCleanup = null;
 
   const $ = (sel) => document.querySelector(sel);
@@ -31,16 +53,61 @@
     try {
       localStorage.setItem(STORAGE_VOTES, JSON.stringify(state.votes));
       localStorage.setItem(STORAGE_QA, JSON.stringify(state.questions));
+      if (state.voteMeta) {
+        localStorage.setItem(STORAGE_VOTE_META, JSON.stringify(state.voteMeta));
+      }
     } catch {}
   }
 
+  async function postToApi(payload) {
+    const endpoint = String(DATA.apiUrl || "").trim();
+    if (!endpoint) {
+      if (!localWarned) {
+        localWarned = true;
+        console.info("[GOTY] DATA.apiUrl 미설정 — 로컬 미리보기 모드로 저장됩니다.");
+      }
+      return { ok: true, localOnly: true, submittedAt: new Date().toISOString() };
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow",
+        signal: controller.signal
+      });
+      const text = await res.text();
+      let json = null;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error("서버 응답을 해석하지 못했습니다.");
+      }
+      if (!res.ok || !json || json.ok === false) {
+        throw new Error((json && json.error) || "전송에 실패했습니다.");
+      }
+      return json;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("응답 시간이 초과되었습니다. 다시 시도해 주세요.");
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, isError = false) {
     const el = $("#toast");
     el.textContent = msg;
+    el.classList.toggle("is-error", Boolean(isError));
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    toastTimer = setTimeout(() => el.classList.remove("show"), isError ? 3200 : 2000);
   }
 
   function getMember(id) {
@@ -78,15 +145,23 @@
     const total = DATA.categories.length;
     const done = countVoted();
     const pct = Math.round((done / total) * 100);
+    const hasSubmitted = Boolean(state.voteMeta && state.voteMeta.submittedAt);
 
     $("#voteProgressBadge").textContent = `${done}/${total}`;
     $("#qaCountBadge").textContent = String(state.questions.length);
     $("#topProgressFill").style.width = `${pct}%`;
-    $("#bottomProgressText").textContent = `${done}/${total} 부문 완료`;
+    $("#bottomProgressText").textContent = hasSubmitted
+      ? `${done}/${total} 부문 완료 · 제출됨`
+      : `${done}/${total} 부문 완료`;
 
-    const showArrows = state.view === "vote";
-    $("#bottomPrevBtn").style.display = showArrows ? "inline-flex" : "none";
-    $("#bottomNextBtn").style.display = showArrows ? "inline-flex" : "none";
+    const isVoteView = state.view === "vote";
+    $("#bottomBar").classList.toggle("is-hidden", !isVoteView);
+
+    const submitBtn = $("#submitBallotBtn");
+    if (!state.submittingVote) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = hasSubmitted ? "투표 수정 제출" : "투표 제출하기";
+    }
   }
 
   function switchView(view) {
@@ -117,7 +192,7 @@
       .map((cat, idx) => {
         const voted = isCategoryVoted(cat);
         const current = idx === state.catIndex;
-        return `<button type="button" class="cat-dot ${voted ? "voted" : ""} ${current ? "current" : ""}" data-idx="${idx}" title="${esc(cat.title)}">${cat.indexLabel}</button>`;
+        return `<button type="button" class="cat-dot num ${voted ? "voted" : ""} ${current ? "current" : ""}" data-idx="${idx}" title="${esc(cat.title)}">${cat.indexLabel}</button>`;
       })
       .join("");
 
@@ -143,7 +218,7 @@
 
     let bodyHTML = "";
 
-    if (cat.type === "choice") {
+    if (cat.type === "clip") {
       const selectedId = state.votes[cat.id]?.id;
       bodyHTML = `
         <div class="nominee-grid">
@@ -152,8 +227,44 @@
               const sel = selectedId === nom.id;
               return `
                 <article class="nominee-card ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
+                  <div class="clip-media">
+                    <span class="voted-seal">✓ 투표 완료</span>
+                    <div class="clip-media__top">
+                      <span class="clip-media__code num">${esc(nom.code)}</span>
+                    </div>
+                    <div class="clip-media__bottom">
+                      <span class="clip-media__play" aria-hidden="true">▶</span>
+                    </div>
+                  </div>
+                  <div class="nominee-meta">
+                    <h3>${esc(nom.title)}</h3>
+                    <p>${esc(nom.studio)}</p>
+                  </div>
+                  <button type="button" class="vote-cta" aria-pressed="${sel}">${sel ? "✓ 투표 완료" : "투표"}</button>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    } else if (cat.type === "choice") {
+      const selectedId = state.votes[cat.id]?.id;
+      const isFive = cat.fiveGrid || cat.nominees.length === 5;
+      bodyHTML = `
+        <div class="nominee-grid${isFive ? " is-five" : ""}">
+          ${cat.nominees
+            .map((nom) => {
+              const sel = selectedId === nom.id;
+              const picker = nom.pickerId ? getMember(nom.pickerId) : null;
+              return `
+                <article class="nominee-card ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
                   <div class="poster-media">
                     <span class="voted-seal">✓ 투표 완료</span>
+                    ${
+                      picker
+                        ? `<span class="picker-badge"><img src="${esc(picker.avatar)}" alt="">${esc(picker.name)} PICK</span>`
+                        : ""
+                    }
                     <img src="${esc(nom.image)}" alt="${esc(nom.title)}" loading="lazy">
                   </div>
                   <div class="nominee-meta">
@@ -173,7 +284,7 @@
         <div class="goty-open-layout">
           <div class="trophy-stage" id="trophyStage" role="img" aria-label="게임발굴단 금빛 G 트로피">
             <div class="trophy-fallback">
-              <img src="assets/balguldan-logo.webp" alt="게임발굴단" style="width:140px;">
+              <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="140" height="83">
             </div>
           </div>
 
@@ -198,15 +309,15 @@
       const selectedId = state.votes[cat.id]?.id;
       const nominees = cat.nomineeIds.map(getMember).filter(Boolean);
       bodyHTML = `
-        <div class="member-grid">
+        <div class="nominee-grid is-five">
           ${nominees
             .map((m) => {
               const sel = selectedId === m.id;
               return `
                 <article class="member-card ${sel ? "selected" : ""}" data-member-id="${esc(m.id)}">
-                  <div class="member-stage" style="--m-accent:${m.accent};">
+                  <div class="member-stage">
                     <span class="voted-seal">✓ 투표 완료</span>
-                    <img src="${esc(m.avatar)}" alt="${esc(m.name)}">
+                    <img src="${esc(m.avatar)}" alt="${esc(m.name)}" width="128" height="128">
                   </div>
                   <div class="member-name-box">
                     <h3>${esc(m.name)}</h3>
@@ -223,12 +334,15 @@
     $("#ballotStage").innerHTML = `
       <div class="cat-header">
         <div class="cat-head-left">
-          ${
-            curator
-              ? `<span class="curator-chip"><img src="${esc(curator.avatar)}" alt="${esc(curator.name)}">${esc(curator.name)} 선정</span>`
-              : ""
-          }
-          <h1 class="cat-title ${cat.highlightTitle ? "gold-text" : ""}">${esc(cat.title)}</h1>
+          <div class="cat-kicker-row">
+            <span class="sec-kicker num">${esc(cat.indexLabel)} · ${esc(cat.en)}</span>
+            ${
+              curator
+                ? `<span class="curator-chip"><img src="${esc(curator.avatar)}" alt="">${esc(curator.name)} 선정</span>`
+                : ""
+            }
+          </div>
+          <h1 class="cat-title${cat.isGoty ? " is-goty" : ""}">${esc(cat.title)}</h1>
           <p class="cat-desc">${esc(cat.description)}</p>
         </div>
         <span class="status-pill ${voted ? "done" : ""}" id="catStatusPill">
@@ -246,7 +360,7 @@
   }
 
   function bindBallotEvents(cat) {
-    if (cat.type === "choice") {
+    if (cat.type === "choice" || cat.type === "clip") {
       document.querySelectorAll(".nominee-card").forEach((card) => {
         card.addEventListener("click", () => {
           const nomId = card.dataset.nomId;
@@ -300,7 +414,7 @@
     }
   }
 
-  /* ---------------- 3D GOLD G TROPHY (from balguldan-goty) ---------------- */
+  /* ---------------- 3D GOLD G TROPHY (Black-White-Gold Studio, Auto-Rotating) ---------------- */
   function mountGoldTrophy(stage) {
     if (!stage || !window.THREE) {
       if (stage) stage.classList.add("nogl");
@@ -345,12 +459,12 @@
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 
     const env = new THREE.Scene();
-    env.add(new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({ color: 0x0a0806, side: THREE.BackSide })));
+    env.add(new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({ color: 0x080809, side: THREE.BackSide })));
     [
       [0xffd9a0, 7, 9, 4, [-7, 5, 6]],
-      [0xfff1d8, 3, 14, 1.4, [0, 10, 0]],
-      [0xa8c8ff, 2.2, 3, 10, [9, 1, -4]],
-      [0xffb060, 2.5, 8, 1.2, [5, -3, 7]]
+      [0xfff5e0, 3.2, 14, 1.4, [0, 10, 0]],
+      [0xf4f4f8, 2.4, 3, 10, [9, 1, -4]],
+      [0xffb464, 2.5, 8, 1.2, [5, -3, 7]]
     ].forEach(([c, k, w, h, p]) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
       m.position.set(...p);
@@ -423,22 +537,13 @@
     ro.observe(stage);
     fit();
 
-    let angle = -0.45, vel = 0.5, dragging = false, lastX = 0, alive = true, rafId = 0, last = performance.now();
-    const onDown = (e) => { dragging = true; lastX = e.clientX; stage.setPointerCapture(e.pointerId); };
-    const onMove = (e) => { if (!dragging) return; const dx = (e.clientX - lastX) * 0.01; angle += dx; vel = dx * 28; lastX = e.clientX; };
-    const onUp = () => { dragging = false; };
-    stage.addEventListener("pointerdown", onDown);
-    stage.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    let angle = -0.22, alive = true, rafId = 0, last = performance.now();
 
     function tick(now) {
       if (!alive) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!dragging) {
-        vel += (0.5 - vel) * Math.min(1, dt * 1.5);
-        angle += vel * dt;
-      }
+      angle += 0.55 * dt;
       trophy.rotation.y = angle;
       trophy.position.y = Math.sin(now / 1400) * 0.04;
       sparkMesh.rotation.z = now / 900;
@@ -451,14 +556,11 @@
       alive = false;
       cancelAnimationFrame(rafId);
       ro.disconnect();
-      stage.removeEventListener("pointerdown", onDown);
-      stage.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
       renderer.dispose();
     };
   }
 
-  /* ---------------- VIEW 2: MEMBER Q&A ---------------- */
+  /* ---------------- VIEW 2: Q & A ---------------- */
   function renderQA() {
     const tabsEl = $("#qaMemberTabs");
     tabsEl.innerHTML = DATA.qaTargets
@@ -469,7 +571,7 @@
           <button type="button" class="qa-member-tab ${active ? "active" : ""}" data-tid="${esc(t.id)}">
             <img src="${esc(t.avatar)}" alt="${esc(t.name)}" class="${t.isLogo ? "logo-av" : ""}">
             <b>${esc(t.name)}</b>
-            <span class="qa-count">${cnt}</span>
+            <span class="qa-count num">${cnt}</span>
           </button>
         `;
       })
@@ -487,7 +589,7 @@
     $("#qaTotalStatus").textContent = `작성한 질문 ${state.questions.length}건`;
     $("#qaProfileBanner").innerHTML = `
       <img src="${esc(target.avatar)}" alt="${esc(target.name)}" class="${target.isLogo ? "logo-av" : ""}">
-      <h2 style="margin:0; font:400 1.65rem/1.2 var(--ks);">${esc(target.name)}에게 질문하기</h2>
+      <h2>${esc(target.name)}에게 질문하기</h2>
     `;
     $("#qaContentLabel").textContent = `${target.name}에게 남길 질문`;
 
@@ -502,7 +604,7 @@
 
     const listEl = $("#qaListContainer");
     if (!filtered.length) {
-      listEl.innerHTML = `<p style="margin:14px 0 0; font-size:0.9rem; color:var(--smoke);">아직 등록된 질문이 없습니다.</p>`;
+      listEl.innerHTML = `<p class="qa-empty">아직 등록된 질문이 없습니다.</p>`;
     } else {
       listEl.innerHTML = filtered
         .map((q) => {
@@ -520,12 +622,26 @@
         .join("");
 
       listEl.querySelectorAll(".del-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.questions = state.questions.filter((q) => q.id !== btn.dataset.qid);
-          saveState();
-          renderQA();
-          updateGlobalProgress();
-          showToast("질문을 삭제했습니다.");
+        btn.addEventListener("click", async () => {
+          const qid = btn.dataset.qid;
+          btn.disabled = true;
+          btn.textContent = "삭제 중...";
+          try {
+            await postToApi({
+              type: "qa_delete",
+              voterId: state.voterId,
+              questionId: qid
+            });
+            state.questions = state.questions.filter((q) => q.id !== qid);
+            saveState();
+            renderQA();
+            updateGlobalProgress();
+            showToast("질문을 삭제했습니다.");
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = "삭제";
+            showToast((err && err.message) || "질문 삭제에 실패했습니다.", true);
+          }
         });
       });
     }
@@ -537,16 +653,59 @@
     renderBallot();
   }
 
-  function handleSubmitBallot() {
+  function buildVoteLabels() {
+    const byId = Object.fromEntries(DATA.categories.map((c) => [c.id, c]));
+    const goty = state.votes["goty-open"] || {};
+    return {
+      clip: getPickLabel(byId["clip-of-the-year"]),
+      wizlo: getPickLabel(byId["wizlo-like"]),
+      rediscovery: getPickLabel(byId["rediscovery"]),
+      membersChoice: getPickLabel(byId["members-choice"]),
+      member: getPickLabel(byId["member-of-the-year"]),
+      gotyTitle: (goty.title || "").trim(),
+      gotyReason: (goty.reason || "").trim()
+    };
+  }
+
+  async function handleSubmitBallot() {
+    if (state.submittingVote) return;
     const done = countVoted();
     const total = DATA.categories.length;
-    if (done === 0 && state.questions.length === 0) {
-      showToast("최소 1개 부문 이상 투표하거나 질문을 남겨주세요.");
+    if (done === 0) {
+      showToast("최소 1개 부문 이상 투표해 주세요.", true);
       return;
     }
-    $("#submitModalDesc").textContent =
-      `총 ${done}/${total}개 부문 투표와 질문 ${state.questions.length}건이 제출되었습니다. 12월 26일 라이브 방송에서 결과를 확인해 주세요.`;
-    $("#submitModal").classList.add("open");
+
+    const submitBtn = $("#submitBallotBtn");
+    state.submittingVote = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "제출 중...";
+
+    try {
+      const res = await postToApi({
+        type: "vote",
+        voterId: state.voterId,
+        votedCount: done,
+        labels: buildVoteLabels(),
+        votes: state.votes
+      });
+      const updated = res.mode === "updated" || Boolean(state.voteMeta && state.voteMeta.submittedAt);
+      state.voteMeta = {
+        submittedAt: res.submittedAt || new Date().toISOString(),
+        mode: updated ? "updated" : "created"
+      };
+      saveState();
+
+      $("#submitModalTitle").textContent = updated ? "투표가 수정되었습니다" : "투표가 제출되었습니다";
+      $("#submitModalDesc").textContent =
+        `총 ${done}/${total}개 부문 투표가 접수되었습니다. 멤버에게 남길 질문이 있다면 Q & A 탭에서 따로 남길 수 있습니다.`;
+      $("#submitModal").classList.add("open");
+    } catch (err) {
+      showToast((err && err.message) || "투표 제출에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
+    } finally {
+      state.submittingVote = false;
+      updateGlobalProgress();
+    }
   }
 
   function initEvents() {
@@ -574,21 +733,53 @@
       if (e.key === "ArrowRight") moveCategory(1);
     });
 
-    $("#qaForm").addEventListener("submit", (e) => {
+    $("#qaForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (state.submittingQa) return;
       const content = $("#qaContent").value.trim();
       if (!content) return;
-      state.questions.unshift({
-        id: String(Date.now()) + Math.random().toString(16).slice(2, 6),
-        targetId: state.qaTargetId,
-        nickname: $("#qaNickname").value.trim() || "익명",
-        content
-      });
-      $("#qaContent").value = "";
-      saveState();
-      renderQA();
-      updateGlobalProgress();
-      showToast("질문이 등록되었습니다.");
+
+      const target = getQaTarget(state.qaTargetId);
+      const nickname = $("#qaNickname").value.trim() || "익명";
+      const questionId = `q_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      const submitBtn = $("#qaSubmitBtn");
+
+      state.submittingQa = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "등록 중...";
+      }
+
+      try {
+        await postToApi({
+          type: "qa",
+          voterId: state.voterId,
+          questionId,
+          targetId: state.qaTargetId,
+          targetName: target ? target.name : state.qaTargetId,
+          nickname,
+          content
+        });
+        state.questions.unshift({
+          id: questionId,
+          targetId: state.qaTargetId,
+          nickname,
+          content
+        });
+        $("#qaContent").value = "";
+        saveState();
+        renderQA();
+        updateGlobalProgress();
+        showToast("질문이 접수되었습니다.");
+      } catch (err) {
+        showToast((err && err.message) || "질문 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
+      } finally {
+        state.submittingQa = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "질문 등록";
+        }
+      }
     });
 
     $("#qaToggleAllBtn").addEventListener("click", () => {
@@ -597,9 +788,18 @@
     });
 
     $("#submitBallotBtn").addEventListener("click", handleSubmitBallot);
+    $("#goQaAfterSubmit").addEventListener("click", () => {
+      $("#submitModal").classList.remove("open");
+      switchView("qa");
+    });
     $("#closeSubmitModalBtn").addEventListener("click", () => $("#submitModal").classList.remove("open"));
     $("#submitModal").addEventListener("click", (e) => {
       if (e.target.id === "submitModal") $("#submitModal").classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("#submitModal").classList.contains("open")) {
+        $("#submitModal").classList.remove("open");
+      }
     });
   }
 

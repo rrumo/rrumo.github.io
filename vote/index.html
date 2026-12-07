@@ -3,59 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070605">
-  <title>발굴단 GOTY 2026 — 시청자 투표</title>
-  <link rel="icon" href="assets/balguldan-logo.webp" type="image/webp">
+  <meta name="theme-color" content="#080809">
+  <link rel="canonical" href="https://balguldan.me/vote/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="256x256">
+  <link rel="apple-touch-icon" href="../assets/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://balguldan.me/vote/">
+  <meta property="og:site_name" content="2026 게임발굴단 GOTY">
+  <meta property="og:title" content="2026 게임발굴단 GOTY · 투표">
+  <meta property="og:image" content="https://balguldan.me/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>2026 게임발굴단 GOTY · 투표</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Song+Myung&display=swap">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Playfair+Display:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="#vote" id="brandHome">
-        <img src="assets/balguldan-logo.webp" alt="게임발굴단 로고">
-        <span class="brand-title">GOTY 2026</span>
-      </a>
+  <a class="skip-link visually-hidden" href="#main">본문 바로가기</a>
 
-      <nav class="mode-tabs" role="tablist" aria-label="주요 메뉴">
-        <button type="button" class="mode-tab active" data-view="vote" role="tab" aria-selected="true">
-          투표하기 <span class="tab-badge" id="voteProgressBadge">0/7</span>
-        </button>
-        <button type="button" class="mode-tab" data-view="qa" role="tab" aria-selected="false">
-          멤버별 질문 <span class="tab-badge" id="qaCountBadge">0</span>
-        </button>
-      </nav>
+  <header class="site-header">
+    <div class="site-header__bar">
+      <div class="wrap site-header__inner">
+        <a class="site-header__brand" href="#vote" id="brandHome" aria-label="2026 게임발굴단 GOTY 투표 처음으로">
+          <img class="site-header__logo" src="assets/balguldan-logo.webp" alt="게임발굴단" width="61" height="36" fetchpriority="high">
+          <span class="site-header__wordmark">2026 GOTY</span>
+        </a>
 
-      <a class="home-link" id="topHomeLink" href="https://stbalguldangoty.z11.web.core.windows.net/">홈으로</a>
+        <nav class="mode-tabs" role="tablist" aria-label="투표 및 질문 전환">
+          <button type="button" class="mode-tab active" data-view="vote" role="tab" aria-selected="true">
+            <span>투표하기</span>
+            <span class="tab-badge num" id="voteProgressBadge">0/6</span>
+          </button>
+          <button type="button" class="mode-tab" data-view="qa" role="tab" aria-selected="false">
+            <span>Q &amp; A</span>
+            <span class="tab-badge num" id="qaCountBadge">0</span>
+          </button>
+        </nav>
+
+        <a class="home-link" id="topHomeLink" href="../">홈으로</a>
+      </div>
     </div>
-    <div class="progress-rail" aria-hidden="true">
-      <div class="progress-fill" id="topProgressFill"></div>
+
+    <div class="site-ticker" role="status" aria-live="polite">
+      <span class="num">투표 <strong>12.16 – 12.23</strong></span>
+      <span class="site-ticker__sep" aria-hidden="true">·</span>
+      <span class="num">12.30 (수) 20:00 라이브</span>
+      <div class="progress-rail" aria-hidden="true">
+        <div class="progress-fill" id="topProgressFill"></div>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <!-- VIEW 1: VOTING BALLOT -->
     <section id="view-vote" class="view-panel active" aria-label="부문별 투표">
       <div class="stepper-bar">
-        <button type="button" class="arrow-btn" id="prevCatBtn" aria-label="이전 부문">←</button>
+        <button type="button" class="rail-btn" id="prevCatBtn" aria-label="이전 부문">‹</button>
         <div class="cat-dots" id="catDots" role="group" aria-label="부문 빠른 이동"></div>
-        <button type="button" class="arrow-btn" id="nextCatBtn" aria-label="다음 부문">→</button>
+        <button type="button" class="rail-btn" id="nextCatBtn" aria-label="다음 부문">›</button>
       </div>
 
       <div id="ballotStage"></div>
     </section>
 
-    <!-- VIEW 2: MEMBER Q&A TAB -->
-    <section id="view-qa" class="view-panel" aria-label="멤버별 질문하기">
+    <!-- VIEW 2: Q & A -->
+    <section id="view-qa" class="view-panel" aria-label="멤버에게 질문하기">
       <div class="cat-header">
         <div class="cat-head-left">
-          <span class="caps cat-kicker">ASK THE CAST</span>
+          <span class="sec-kicker">Q &amp; A</span>
           <h1 class="cat-title">멤버에게 질문 남기기</h1>
-          <p class="cat-desc">질문을 남겨주시면 라이브에서 실시간으로 답변해 드립니다.</p>
+          <p class="cat-desc">질문을 남겨주시면 12.30 (수) 라이브에서 답변해 드립니다.</p>
         </div>
-        <span class="status-pill done" id="qaTotalStatus">작성한 질문 0건</span>
+        <span class="status-pill done num" id="qaTotalStatus">작성한 질문 0건</span>
       </div>
 
       <div class="qa-layout">
@@ -65,25 +87,25 @@
           <div class="qa-profile-banner" id="qaProfileBanner"></div>
 
           <form class="qa-form-card" id="qaForm">
-            <div class="field-group" style="margin-bottom:16px;">
+            <div class="field-group">
               <label class="field-label" for="qaNickname">시청자 닉네임 (선택)</label>
               <input class="text-input" id="qaNickname" type="text" maxlength="24" placeholder="미입력 시 익명으로 등록됩니다.">
             </div>
 
-            <div class="field-group" style="margin-bottom:18px;">
+            <div class="field-group">
               <label class="field-label" for="qaContent" id="qaContentLabel">질문 내용</label>
               <textarea class="text-area" id="qaContent" maxlength="300" required placeholder="질문을 입력해 주세요."></textarea>
             </div>
 
-            <div style="display:flex; justify-content:flex-end;">
-              <button type="submit" class="btn">질문 등록</button>
+            <div class="qa-form-actions">
+              <button type="submit" class="tga-btn tga-btn--sm" id="qaSubmitBtn">질문 등록</button>
             </div>
           </form>
 
           <div class="qa-list-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-              <h3 style="margin:0; font-size:1.02rem;" id="qaListTitle">내가 남긴 질문</h3>
-              <button type="button" class="btn ghost" id="qaToggleAllBtn" style="padding:8px 14px; font-size:0.8rem;">전체 질문 보기</button>
+            <div class="qa-list-head">
+              <h2 class="qa-list-title" id="qaListTitle">내가 남긴 질문</h2>
+              <button type="button" class="tga-btn tga-btn--outline tga-btn--xs" id="qaToggleAllBtn">전체 질문 보기</button>
             </div>
             <div id="qaListContainer"></div>
           </div>
@@ -94,12 +116,13 @@
 
   <!-- Bottom Action Bar -->
   <div class="bottom-bar" id="bottomBar">
+    <div class="tga-rule" aria-hidden="true"></div>
     <div class="wrap bottom-bar-inner">
-      <div class="bottom-progress" id="bottomProgressText">0/7 부문 완료</div>
+      <div class="bottom-progress num" id="bottomProgressText">0/6 부문 완료</div>
       <div class="bottom-actions">
-        <button type="button" class="arrow-btn" id="bottomPrevBtn" aria-label="이전 부문">←</button>
-        <button type="button" class="arrow-btn" id="bottomNextBtn" aria-label="다음 부문">→</button>
-        <button type="button" class="btn" id="submitBallotBtn">제출하기</button>
+        <button type="button" class="rail-btn rail-btn--sm" id="bottomPrevBtn" aria-label="이전 부문">‹</button>
+        <button type="button" class="rail-btn rail-btn--sm" id="bottomNextBtn" aria-label="다음 부문">›</button>
+        <button type="button" class="tga-btn tga-btn--sm" id="submitBallotBtn">투표 제출하기</button>
       </div>
     </div>
   </div>
@@ -107,20 +130,21 @@
   <!-- Submit Confirmation Modal -->
   <div class="modal-backdrop" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
     <div class="modal-sheet">
-      <img src="assets/balguldan-logo.webp" alt="게임발굴단" style="height:44px; margin:0 auto 18px;">
+      <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="75" height="44">
       <h2 id="submitModalTitle">투표가 제출되었습니다</h2>
-      <p id="submitModalDesc">참여해 주셔서 감사합니다. 12월 26일 라이브 방송에서 결과를 확인해 주세요.</p>
-      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <button type="button" class="btn ghost" id="closeSubmitModalBtn">계속 둘러보기</button>
-        <a class="btn" id="goHomeAfterSubmit" href="https://stbalguldangoty.z11.web.core.windows.net/">홈으로 돌아가기</a>
+      <p id="submitModalDesc">참여해 주셔서 감사합니다. 12월 30일 (수) 20:00 라이브에서 결과를 확인해 주세요.</p>
+      <div class="modal-actions">
+        <button type="button" class="tga-btn tga-btn--outline tga-btn--sm" id="goQaAfterSubmit">Q &amp; A 남기기</button>
+        <a class="tga-btn tga-btn--sm" id="goHomeAfterSubmit" href="../">홈으로 돌아가기</a>
       </div>
+      <button type="button" class="modal-dismiss" id="closeSubmitModalBtn">투표 다시 확인하기</button>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="data.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
