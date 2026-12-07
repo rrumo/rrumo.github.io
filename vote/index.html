@@ -18,8 +18,16 @@
   <title>2026 게임발굴단 GOTY · 투표</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Playfair+Display:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://shared.fastly.steamstatic.com" crossorigin>
+  <link rel="preload" as="image" href="../assets/balguldan-logo.webp" fetchpriority="high">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  </noscript>
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <a class="skip-link visually-hidden" href="#main">본문 바로가기</a>
@@ -28,11 +36,12 @@
     <div class="site-header__bar">
       <div class="wrap site-header__inner">
         <a class="site-header__brand" href="#vote" id="brandHome" aria-label="2026 게임발굴단 GOTY 투표 처음으로">
-          <img class="site-header__logo" src="assets/balguldan-logo.webp" alt="게임발굴단" width="61" height="36" fetchpriority="high">
+          <img class="site-header__logo" src="../assets/balguldan-logo.webp" alt="게임발굴단" width="61" height="36" fetchpriority="high">
           <span class="site-header__wordmark">2026 GOTY</span>
         </a>
 
         <nav class="mode-tabs" role="tablist" aria-label="투표 및 질문 전환">
+          <span class="mode-tabs__pill" id="modeTabPill" aria-hidden="true"></span>
           <button type="button" class="mode-tab active" data-view="vote" role="tab" aria-selected="true">
             <span>투표하기</span>
             <span class="tab-badge num" id="voteProgressBadge">0/6</span>
@@ -130,7 +139,7 @@
   <!-- Submit Confirmation Modal -->
   <div class="modal-backdrop" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
     <div class="modal-sheet">
-      <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="75" height="44">
+      <img src="../assets/balguldan-logo.webp" alt="게임발굴단" width="75" height="44" loading="lazy" decoding="async">
       <h2 id="submitModalTitle">투표가 제출되었습니다</h2>
       <p id="submitModalDesc">참여해 주셔서 감사합니다. 12월 30일 (수) 20:00 라이브에서 결과를 확인해 주세요.</p>
       <div class="modal-actions">
@@ -143,8 +152,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="data.js?v=10" defer></script>
+  <script src="app.js?v=10" defer></script>
 </body>
 </html>

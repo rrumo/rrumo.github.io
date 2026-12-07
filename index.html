@@ -18,7 +18,16 @@
 <title>2026 게임발굴단 GOTY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Playfair+Display:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preload" as="image" href="assets/balguldan-logo.webp" fetchpriority="high">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+</noscript>
+<link rel="prefetch" href="vote/">
 <style>
 /* Design system: The Game Awards 2026 architectural broadcast grammar
    translated to Balguldan's Black - White - Gold key palette,
@@ -40,14 +49,22 @@
   --cta-grad: linear-gradient(180deg, rgba(246, 220, 141, .96) 0%, rgba(212, 158, 42, .96) 100%);
   --rule-grad: linear-gradient(90deg, rgba(229, 184, 75, 0) 0%, #e5b84b 50%, rgba(229, 184, 75, 0) 100%);
   --serif: "Playfair Display", Georgia, serif;
-  --sans: "Plus Jakarta Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
-  --kr: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --sans: "Plus Jakarta Sans", "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --kr: "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", system-ui, sans-serif;
   --header-h: 82px;
   --ticker-h: 48px;
   --radius-btn: 4px;
   --radius-card: 8px;
-  --ease: cubic-bezier(.25, .1, .25, 1);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --spring-smooth: linear(0, 0.012 1.8%, 0.048 3.8%, 0.104 6%, 0.177 8.4%, 0.264 11%, 0.36 13.9%, 0.46 17.1%, 0.558 20.6%, 0.651 24.4%, 0.735 28.6%, 0.808 33.2%, 0.867 38.4%, 0.914 44.2%, 0.949 50.8%, 0.973 58.6%, 0.988 68%, 0.996 79.8%, 1);
+  --spring-snappy: linear(0, 0.018 1.6%, 0.072 3.4%, 0.155 5.4%, 0.262 7.6%, 0.384 10%, 0.511 12.6%, 0.635 15.4%, 0.748 18.4%, 0.845 21.7%, 0.922 25.3%, 0.978 29.3%, 1.012 34%, 1.026 39.5%, 1.025 46%, 1.016 53.8%, 1.007 63%, 1.001 75%, 1);
   color-scheme: dark;
+}
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-smooth: cubic-bezier(.22, 1, .36, 1);
+    --spring-snappy: cubic-bezier(.34, 1.32, .64, 1);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -122,13 +139,23 @@ h1, h2, h3, h4, p { margin: 0; }
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: filter .2s var(--ease), transform .16s var(--ease);
+  transition:
+    filter .22s var(--ease),
+    transform .46s var(--spring-snappy),
+    box-shadow .38s var(--spring-smooth);
 }
-.tga-btn:hover { filter: brightness(1.08); }
-.tga-btn:active { transform: scale(.98); }
+.tga-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -10px rgba(229, 184, 75, .42);
+}
+.tga-btn:active {
+  transform: scale(.965);
+  transition: transform 90ms ease-out, filter 90ms ease-out;
+}
 @media (prefers-reduced-motion: reduce) {
   .tga-btn { transition: filter .2s ease; }
-  .tga-btn:active { transform: none; }
+  .tga-btn:hover, .tga-btn:active { transform: none; box-shadow: none; }
 }
 
 /* ===== STICKY HEADER & ANNOUNCEMENT TICKER (TGA ARCHITECTURE) ===== */
@@ -139,10 +166,19 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .site-header__bar {
   height: var(--header-h);
-  background: rgba(8, 8, 9, .84);
-  -webkit-backdrop-filter: blur(28px);
-  backdrop-filter: blur(28px);
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(8, 8, 9, .76);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, .09);
+  transition: background-color .35s var(--ease), box-shadow .42s var(--spring-smooth), border-color .35s var(--ease);
+}
+.site-header.is-scrolled .site-header__bar {
+  background: rgba(8, 8, 9, .9);
+  border-bottom-color: rgba(229, 184, 75, .2);
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .72);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header__bar { background: #080809; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .site-header__inner {
   height: 100%;
@@ -195,12 +231,14 @@ h1, h2, h3, h4, p { margin: 0; }
 .site-header__nav-link::after {
   content: "";
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  width: 0;
   height: 1.5px;
   background: var(--gold);
-  transition: width .3s ease, left .3s ease;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .42s var(--spring-smooth);
 }
 .site-header__nav-link:hover,
 .site-header__nav-link[aria-current="true"] {
@@ -208,8 +246,7 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .site-header__nav-link:hover::after,
 .site-header__nav-link[aria-current="true"]::after {
-  left: 0;
-  width: 100%;
+  transform: scaleX(1);
 }
 .mobile-nav__toggle {
   display: none;
@@ -275,7 +312,9 @@ h1, h2, h3, h4, p { margin: 0; }
   left: 0;
   bottom: 0;
   height: 2px;
-  width: calc(var(--sp, 0) * 100%);
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--sp, 0));
   background: var(--gold-end);
 }
 
@@ -309,19 +348,45 @@ h1, h2, h3, h4, p { margin: 0; }
   padding-block: clamp(20px, 3vw, 40px);
 }
 
-/* Preserved Three.js 3D Trophy Stage (auto-rotating, clean ambient glow) */
+/* Preserved Three.js 3D Trophy Stage (auto-rotating + direct velocity handoff on drag) */
 .stage {
   position: relative;
   height: clamp(410px, 56vh, 580px);
+  cursor: grab;
+  touch-action: pan-y;
 }
+.stage.is-dragging { cursor: grabbing; }
 .stage canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity .68s var(--spring-smooth), transform .72s var(--spring-smooth);
   -webkit-mask-image: radial-gradient(ellipse 49% 48% at 50% 50%, #000 58%, transparent 98%);
   mask-image: radial-gradient(ellipse 49% 48% at 50% 50%, #000 58%, transparent 98%);
+}
+.stage canvas.is-ready {
+  opacity: 1;
+  transform: scale(1);
+}
+@keyframes appleEnter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-lockup > * {
+    animation: appleEnter .62s var(--spring-smooth) backwards;
+  }
+  .hero-lockup > :nth-child(2) { animation-delay: 45ms; }
+  .hero-lockup > :nth-child(3) { animation-delay: 90ms; }
+  .hero-lockup > :nth-child(4) { animation-delay: 135ms; }
+  .hero-lockup > :nth-child(5) { animation-delay: 180ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage canvas { transform: none; transition: opacity .25s ease; }
 }
 .stage .fallback {
   position: absolute;
@@ -463,11 +528,16 @@ main section {
   color: var(--gold);
   font: 700 22px/1 var(--sans);
   cursor: pointer;
-  transition: background-color .2s ease, opacity .2s ease, color .2s ease;
+  transition: background-color .22s var(--ease), opacity .22s var(--ease), color .22s var(--ease), transform .42s var(--spring-snappy);
 }
 .rail-btn:hover:not(:disabled) {
   background: var(--panel-hover);
   color: var(--gold-hi);
+  transform: translateY(-2px);
+}
+.rail-btn:active:not(:disabled) {
+  transform: scale(.93);
+  transition: transform 80ms ease-out;
 }
 .rail-btn:disabled {
   opacity: .36;
@@ -515,13 +585,20 @@ main section {
   border-radius: var(--radius-card);
   overflow: hidden;
   cursor: pointer;
-  transition: border-color .45s ease-in-out, transform .25s var(--ease);
+  transition: border-color .35s var(--ease), transform .5s var(--spring-snappy), box-shadow .42s var(--spring-smooth);
 }
 .tga-card:hover {
-  border-color: rgba(229, 184, 75, .7);
+  border-color: rgba(229, 184, 75, .75);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 36px -18px rgba(0, 0, 0, .82);
+}
+.tga-card:active {
+  transform: scale(.975);
+  transition: transform 90ms ease-out;
 }
 .tga-card[aria-pressed="true"] {
   border-color: var(--gold);
+  box-shadow: 0 18px 34px -16px rgba(229, 184, 75, .28);
 }
 .tga-card__media {
   position: relative;
@@ -775,11 +852,16 @@ main section {
   align-items: center;
   gap: 18px;
   text-align: center;
-  transition: border-color .25s ease, transform .25s var(--ease);
+  transition: border-color .3s var(--ease), transform .48s var(--spring-snappy), box-shadow .42s var(--spring-smooth);
 }
 .cast-member:hover {
   border-color: var(--line-gold);
-  transform: translateY(-2px);
+  transform: translateY(-5px);
+  box-shadow: 0 20px 34px -18px rgba(229, 184, 75, .24);
+}
+.cast-member:active {
+  transform: scale(.975);
+  transition: transform 90ms ease-out;
 }
 .cast-member__frame {
   width: 128px;
@@ -938,6 +1020,20 @@ main section {
 .social-tile svg { width: 22px; height: 22px; }
 @media (max-width: 640px) {
   .site-footer__social { justify-items: start; }
+}
+/* Apple Scroll-Triggered Compositor Reveals (progressive: visible if JS disabled or reduced-motion) */
+[data-reveal] {
+  transition: opacity .62s var(--spring-smooth), transform .68s var(--spring-smooth);
+  transition-delay: var(--rd, 0ms);
+}
+html.has-reveal [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(20px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transition: none !important; }
+  html.has-reveal [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
+  .tga-card:hover, .tga-card:active, .rail-btn:hover, .rail-btn:active { transform: none; }
 }
 </style>
 </head>
@@ -1103,33 +1199,33 @@ main section {
       </div>
 
       <div class="cast-lineup">
-        <figure class="cast-member">
+        <figure class="cast-member" data-reveal style="--rd:0ms">
           <div class="cast-member__frame">
-            <img src="assets/members/sonyahee.png" alt="손야희" width="128" height="128" decoding="async">
+            <img src="assets/members/sonyahee.png" alt="손야희" width="128" height="128" loading="lazy" decoding="async">
           </div>
           <figcaption>손야희</figcaption>
         </figure>
-        <figure class="cast-member">
+        <figure class="cast-member" data-reveal style="--rd:45ms">
           <div class="cast-member__frame">
-            <img src="assets/members/rrumo.png" alt="루모" width="128" height="128" decoding="async">
+            <img src="assets/members/rrumo.png" alt="루모" width="128" height="128" loading="lazy" decoding="async">
           </div>
           <figcaption>루모</figcaption>
         </figure>
-        <figure class="cast-member">
+        <figure class="cast-member" data-reveal style="--rd:90ms">
           <div class="cast-member__frame">
-            <img src="assets/members/nohpd.png" alt="노피디" width="128" height="128" decoding="async">
+            <img src="assets/members/nohpd.png" alt="노피디" width="128" height="128" loading="lazy" decoding="async">
           </div>
           <figcaption>노피디</figcaption>
         </figure>
-        <figure class="cast-member">
+        <figure class="cast-member" data-reveal style="--rd:135ms">
           <div class="cast-member__frame">
-            <img src="assets/members/weezlo.png" alt="위즐로" width="128" height="128" decoding="async">
+            <img src="assets/members/weezlo.png" alt="위즐로" width="128" height="128" loading="lazy" decoding="async">
           </div>
           <figcaption>위즐로</figcaption>
         </figure>
-        <figure class="cast-member">
+        <figure class="cast-member" data-reveal style="--rd:180ms">
           <div class="cast-member__frame">
-            <img src="assets/members/aesop.png" alt="이솝" width="128" height="128" decoding="async">
+            <img src="assets/members/aesop.png" alt="이솝" width="128" height="128" loading="lazy" decoding="async">
           </div>
           <figcaption>이솝</figcaption>
         </figure>
@@ -1161,7 +1257,7 @@ main section {
   <div class="wrap site-footer__inner">
     <div class="site-footer__left">
       <div class="site-footer__brand">
-        <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="85" height="50" decoding="async">
+        <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="85" height="50" loading="lazy" decoding="async">
         <div class="site-footer__brand-text">
           발굴단 GOTY 2026
           <span class="num">12. 30 수 20:00 <b class="site-footer__live">LIVE ON YOUTUBE</b></span>
@@ -1200,8 +1296,9 @@ main section {
   el.textContent = String(d);
 })();
 
-// 2. Scroll progress hairline + active nav highlight (single passive rAF listener).
+// 2. Scroll progress hairline + dynamic header depth + active nav highlight (single passive rAF listener).
 (function () {
+  const header = document.querySelector('.site-header');
   const bar = document.getElementById('scrollProgress');
   const navLinks = [...document.querySelectorAll('.site-header__nav-link')];
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -1210,6 +1307,7 @@ main section {
     queued = false;
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     bar.style.setProperty('--sp', String(Math.max(0, Math.min(1, scrollY / max))));
+    if (header) header.classList.toggle('is-scrolled', scrollY > 18);
     let activeId = '#top';
     const offset = 180;
     for (const sec of sections) {
@@ -1220,6 +1318,26 @@ main section {
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', update, { passive: true });
   update();
+
+  // Progressive Apple scroll-triggered reveals (compositor-only, respects reduced-motion)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    document.querySelectorAll('.sec-bar, .cue-wrap, .credit-card').forEach((el, i) => {
+      if (!el.hasAttribute('data-reveal')) {
+        el.setAttribute('data-reveal', '');
+        if (el.classList.contains('credit-card')) el.style.setProperty('--rd', `${(i % 3) * 55}ms`);
+      }
+    });
+    document.documentElement.classList.add('has-reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  }
 })();
 
 // 3. Mobile navigation drawer.
@@ -1304,10 +1422,13 @@ main section {
   `).join('');
 
   const cards = [...rail.querySelectorAll('.tga-card')];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0;
 
-  function renderDetail(idx) {
+  function renderDetail(idx, animate = false) {
+    const prevIdx = current;
     current = (idx + CATS.length) % CATS.length;
+    const dir = current >= prevIdx ? 1 : -1;
     const c = CATS[current];
     cards.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === current)));
 
@@ -1343,9 +1464,32 @@ main section {
       </div>
       <div>${rightHtml}</div>
     `;
+
+    if (animate && !reduceMotion && detail.animate) {
+      detail.getAnimations().forEach((a) => a.cancel());
+      detail.animate(
+        [
+          { opacity: 0.35, transform: `translateX(${dir * 18}px)` },
+          { opacity: 1, transform: 'translateX(0)' }
+        ],
+        { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      detail.querySelectorAll('.nom-tile, .goty-box').forEach((tile, i) => {
+        tile.animate(
+          [
+            { opacity: 0, transform: 'translateY(10px) scale(0.97)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' }
+          ],
+          { duration: 360, delay: i * 24, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+        );
+      });
+    }
   }
 
-  cards.forEach((btn, i) => btn.addEventListener('click', () => renderDetail(i)));
+  cards.forEach((btn, i) => btn.addEventListener('click', () => {
+    renderDetail(i, true);
+    btn.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+  }));
 
   function updateRailArrows() {
     prevBtn.disabled = rail.scrollLeft <= 4;
@@ -1361,11 +1505,32 @@ main section {
 })();
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <script>
 // Preserved 3D Centerpiece: auto-rotating gold G trophy on a black lacquer plinth.
-addEventListener('DOMContentLoaded', function () {
+// Loads Three.js dynamically right after first paint / window load so FCP, DCL, and load stay sub-second.
+(function () {
   const stage = document.getElementById('stage');
+  if (!stage) return;
+  let booted = false;
+  function loadThreeAndBoot() {
+    if (booted) return;
+    booted = true;
+    if (window.THREE) { requestAnimationFrame(initTrophy); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    s.async = true;
+    s.onload = () => requestAnimationFrame(initTrophy);
+    s.onerror = () => stage.classList.add('nogl');
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') {
+    setTimeout(loadThreeAndBoot, 0);
+  } else {
+    addEventListener('load', () => setTimeout(loadThreeAndBoot, 0), { once: true });
+    setTimeout(loadThreeAndBoot, 600);
+  }
+
+  function initTrophy() {
   const G = {"outer":[[0.4712,1.9458],[0.2475,2.0],[0.0305,2.0],[-0.0915,1.9797],[-0.2136,1.939],[-0.322,1.878],[-0.4576,1.7559],[-0.5051,1.6746],[-0.5458,1.5322],[-0.5797,1.3356],[-0.6746,0.5424],[-0.6746,0.3593],[-0.6475,0.2644],[-0.6068,0.1898],[-0.5254,0.1085],[-0.4237,0.0475],[-0.2881,0.0068],[-0.1119,0.0068],[0.0441,0.061],[0.139,0.1356],[0.1864,0.1356],[0.2068,0.0678],[0.2407,0.0475],[0.5322,0.0475],[0.5661,0.0678],[0.6407,0.7119],[0.6678,0.7186],[0.6678,0.8814],[0.6,0.8814],[0.5593,0.8271],[0.5186,0.8271],[0.4847,0.8475],[0.478,0.8949],[0.5458,0.9627],[0.5322,1.0034],[0.4712,1.0102],[0.4305,1.0373],[0.1051,1.0034],[0.0983,1.0508],[0.0644,1.0712],[0.0305,1.0508],[0.0102,0.8068],[0.0441,0.7864],[0.1051,0.7797],[0.1051,0.6915],[0.0712,0.4542],[0.0508,0.3864],[-0.0034,0.3322],[-0.078,0.3254],[-0.1254,0.3797],[-0.1254,0.5085],[0.0102,1.5729],[0.0373,1.6475],[0.0712,1.6746],[0.1322,1.6814],[0.1864,1.6407],[0.1864,1.5051],[0.1593,1.2814],[0.1729,1.2678],[0.4305,1.261],[0.4712,1.2949],[0.5119,1.2949],[0.5661,1.261],[0.6678,1.261],[0.6678,1.8237],[0.6475,1.8237],[0.5864,1.878]],"holes":[],"w":1.3492};
   let renderer;
   try {
@@ -1373,7 +1538,7 @@ addEventListener('DOMContentLoaded', function () {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { stage.classList.add('nogl'); return; }
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -1399,7 +1564,7 @@ addEventListener('DOMContentLoaded', function () {
   const rounded = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
     s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
     s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-  const block = (w, d, h, r, mat) => { const g = new THREE.ExtrudeGeometry(rounded(w, d, r), { depth: h, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 3, curveSegments: 6 });
+  const block = (w, d, h, r, mat) => { const g = new THREE.ExtrudeGeometry(rounded(w, d, r), { depth: h, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2, curveSegments: 5 });
     g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, mat); };
 
   const trophy = new THREE.Group();
@@ -1407,22 +1572,22 @@ addEventListener('DOMContentLoaded', function () {
   const trim = block(2.06, 1.36, .045, .12, goldSoft); trim.position.y = .52; trophy.add(trim);
   const step = block(1.45, .92, .24, .08, lacquer); step.position.y = .6; trophy.add(step);
   const trim2 = block(1.5, .97, .035, .09, goldSoft); trim2.position.y = .84; trophy.add(trim2);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.16, .24, .28, 48), gold); neck.position.y = 1.02; trophy.add(neck);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.16, .24, .28, 32), gold); neck.position.y = 1.02; trophy.add(neck);
 
-  const plate = document.createElement('canvas'); plate.width = 1024; plate.height = 200;
-  const tex = new THREE.CanvasTexture(plate); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const plate = document.createElement('canvas'); plate.width = 768; plate.height = 150;
+  const tex = new THREE.CanvasTexture(plate); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
   const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .29), new THREE.MeshPhysicalMaterial({ map: tex, metalness: .9, roughness: .3 }));
   plaque.position.set(0, .26, .675); trophy.add(plaque);
-  const letter = () => { const c = plate.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 200);
+  const letter = () => { const c = plate.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 150);
     gr.addColorStop(0, '#f6dc93'); gr.addColorStop(.5, '#c99a3e'); gr.addColorStop(1, '#8a6420');
-    c.fillStyle = gr; c.fillRect(0, 0, 1024, 200); c.fillStyle = '#120e06'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 84px "Plus Jakarta Sans", sans-serif'; c.fillText('GOTY 2026', 512, 86);
-    c.font = '700 30px "Plus Jakarta Sans", sans-serif'; c.fillText('G A M E   B A L G U L D A N', 512, 160); tex.needsUpdate = true; };
+    c.fillStyle = gr; c.fillRect(0, 0, 768, 150); c.fillStyle = '#120e06'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 63px "Plus Jakarta Sans", -apple-system, sans-serif'; c.fillText('GOTY 2026', 384, 65);
+    c.font = '700 22px "Plus Jakarta Sans", -apple-system, sans-serif'; c.fillText('G A M E   B A L G U L D A N', 384, 120); tex.needsUpdate = true; };
   letter(); (document.fonts && document.fonts.ready || Promise.resolve()).then(letter);
 
   const gShape = new THREE.Shape(G.outer.map(([x, y]) => new THREE.Vector2(x, y)));
   G.holes.forEach((h) => gShape.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))));
-  const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: .36, bevelEnabled: true, bevelThickness: .07, bevelSize: .05, bevelSegments: 6, curveSegments: 4 });
+  const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: .36, bevelEnabled: true, bevelThickness: .07, bevelSize: .05, bevelSegments: 4, curveSegments: 3 });
   gGeo.translate(0, 0, -.18);
   const gMesh = new THREE.Mesh(gGeo, gold); gMesh.position.y = 1.14; trophy.add(gMesh);
 
@@ -1430,8 +1595,8 @@ addEventListener('DOMContentLoaded', function () {
   const sparkMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(star, { depth: .04, bevelEnabled: true, bevelThickness: .02, bevelSize: .015, bevelSegments: 2 }), spark);
   sparkMesh.position.set(G.w * .42, 1.14 + 1.15, .3); trophy.add(sparkMesh);
 
-  const glowTex = (inner, outer) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
+  const glowTex = (inner, outer) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
   const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,236,190,.9)', 'rgba(255,200,120,0)'), blending: THREE.AdditiveBlending, depthWrite: false }));
   flare.scale.set(1.2, 1.2, 1); flare.position.copy(sparkMesh.position); trophy.add(flare);
   scene.add(trophy);
@@ -1441,7 +1606,7 @@ addEventListener('DOMContentLoaded', function () {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.4), new THREE.MeshBasicMaterial({ map: glowTex('rgba(0,0,0,.85)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
 
-  const N = innerWidth < 700 ? 120 : 220, pos = new Float32Array(N * 3), spd = new Float32Array(N);
+  const N = innerWidth < 700 ? 64 : 110, pos = new Float32Array(N * 3), spd = new Float32Array(N);
   for (let n = 0; n < N; n++) { const r = 1 + Math.random() * 3.2, a = Math.random() * 6.283; pos.set([Math.cos(a) * r, Math.random() * 5, Math.sin(a) * r - 1], n * 3); spd[n] = .15 + Math.random() * .35; }
   const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: .05, map: glowTex('rgba(255,230,170,1)', 'rgba(255,200,120,0)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .8 })));
@@ -1458,8 +1623,38 @@ addEventListener('DOMContentLoaded', function () {
   }
   new ResizeObserver(fit).observe(stage); fit();
 
+  // Direct-manipulation 1:1 rotation + Apple velocity handoff back into auto-spin
   const SPIN = .55;
-  let angle = -.22, running = true, looping = false, last = performance.now();
+  let angle = -.22, vel = SPIN, dragging = false, lastX = 0, lastMoveT = 0;
+  let running = true, looping = false, last = performance.now(), revealed = false;
+
+  stage.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastMoveT = performance.now();
+    vel = 0;
+    stage.classList.add('is-dragging');
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const now = performance.now();
+    const dx = e.clientX - lastX;
+    const dt = Math.max(0.008, (now - lastMoveT) / 1000);
+    const deltaAngle = dx * 0.011;
+    angle += deltaAngle;
+    vel = vel * 0.45 + (deltaAngle / dt) * 0.55;
+    lastX = e.clientX;
+    lastMoveT = now;
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove('is-dragging');
+    vel = Math.max(-9, Math.min(9, vel));
+  };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
 
   const start = () => { if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(tick); } };
   new IntersectionObserver(([e]) => { running = e.isIntersecting; if (running) start(); }).observe(stage);
@@ -1467,7 +1662,10 @@ addEventListener('DOMContentLoaded', function () {
 
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    angle += SPIN * dt;
+    if (!dragging) {
+      vel += (SPIN - vel) * (1 - Math.exp(-3.2 * dt));
+      angle += vel * dt;
+    }
     trophy.rotation.y = angle;
     trophy.position.y = Math.sin(now / 1400) * .04;
     const p = dustGeo.attributes.position;
@@ -1476,10 +1674,12 @@ addEventListener('DOMContentLoaded', function () {
     sparkMesh.rotation.z = now / 900;
     flare.material.opacity = .65 + Math.sin(now / 300) * .25;
     renderer.render(scene, camera);
+    if (!revealed) { revealed = true; renderer.domElement.classList.add('is-ready'); }
     if (running && !document.hidden) requestAnimationFrame(tick); else looping = false;
   }
   start();
-});
+  }
+})();
 </script>
 </body>
 </html>

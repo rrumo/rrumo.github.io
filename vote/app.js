@@ -35,6 +35,46 @@
 
   let localWarned = false;
   let trophyCleanup = null;
+  let threePromise = null;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function ensureThree() {
+    if (window.THREE) return Promise.resolve(window.THREE);
+    if (threePromise) return threePromise;
+    threePromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+      s.async = true;
+      s.onload = () => (window.THREE ? resolve(window.THREE) : reject(new Error("THREE unavailable")));
+      s.onerror = () => {
+        threePromise = null;
+        reject(new Error("Three.js load failed"));
+      };
+      document.head.appendChild(s);
+    });
+    return threePromise;
+  }
+
+  function syncModePill(instant = false) {
+    const pill = $("#modeTabPill");
+    const activeTab = document.querySelector(".mode-tab.active");
+    if (!pill || !activeTab) return;
+    const x = activeTab.offsetLeft;
+    const w = activeTab.offsetWidth;
+    if (instant) {
+      const prev = pill.style.transition;
+      pill.style.transition = "none";
+      pill.style.width = `${w}px`;
+      pill.style.transform = `translateX(${x}px)`;
+      pill.classList.add("is-ready");
+      void pill.offsetWidth;
+      pill.style.transition = prev;
+    } else {
+      pill.style.width = `${w}px`;
+      pill.style.transform = `translateX(${x}px)`;
+      pill.classList.add("is-ready");
+    }
+  }
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (str = "") =>
@@ -144,12 +184,12 @@
   function updateGlobalProgress() {
     const total = DATA.categories.length;
     const done = countVoted();
-    const pct = Math.round((done / total) * 100);
+    const ratio = total ? done / total : 0;
     const hasSubmitted = Boolean(state.voteMeta && state.voteMeta.submittedAt);
 
     $("#voteProgressBadge").textContent = `${done}/${total}`;
     $("#qaCountBadge").textContent = String(state.questions.length);
-    $("#topProgressFill").style.width = `${pct}%`;
+    $("#topProgressFill").style.transform = `scaleX(${ratio})`;
     $("#bottomProgressText").textContent = hasSubmitted
       ? `${done}/${total} 부문 완료 · 제출됨`
       : `${done}/${total} 부문 완료`;
@@ -175,14 +215,15 @@
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", String(active));
     });
+    syncModePill();
     document.querySelectorAll(".view-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `view-${view}`);
     });
 
-    if (view === "vote") renderBallot();
+    if (view === "vote") renderBallot(0);
     if (view === "qa") renderQA();
     updateGlobalProgress();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   }
 
   /* ---------------- VIEW 1: BALLOT ---------------- */
@@ -197,14 +238,20 @@
       .join("");
 
     container.querySelectorAll(".cat-dot").forEach((btn) => {
+      const idx = Number(btn.dataset.idx);
+      if (DATA.categories[idx] && DATA.categories[idx].type === "open") {
+        btn.addEventListener("pointerenter", () => { ensureThree().catch(() => {}); }, { once: true });
+      }
       btn.addEventListener("click", () => {
-        state.catIndex = Number(btn.dataset.idx);
-        renderBallot();
+        const prev = state.catIndex;
+        if (idx === prev) return;
+        state.catIndex = idx;
+        renderBallot(idx > prev ? 1 : -1);
       });
     });
   }
 
-  function renderBallot() {
+  function renderBallot(dir = 0) {
     if (trophyCleanup) {
       trophyCleanup();
       trophyCleanup = null;
@@ -265,7 +312,7 @@
                         ? `<span class="picker-badge"><img src="${esc(picker.avatar)}" alt="">${esc(picker.name)} PICK</span>`
                         : ""
                     }
-                    <img src="${esc(nom.image)}" alt="${esc(nom.title)}" loading="lazy">
+                    <img src="${esc(nom.image)}" alt="${esc(nom.title)}" width="460" height="215" loading="lazy" decoding="async">
                   </div>
                   <div class="nominee-meta">
                     <h3>${esc(nom.title)}</h3>
@@ -284,7 +331,7 @@
         <div class="goty-open-layout">
           <div class="trophy-stage" id="trophyStage" role="img" aria-label="게임발굴단 금빛 G 트로피">
             <div class="trophy-fallback">
-              <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="140" height="83">
+              <img src="../assets/balguldan-logo.webp" alt="게임발굴단" width="140" height="83" decoding="async">
             </div>
           </div>
 
@@ -354,31 +401,95 @@
 
     bindBallotEvents(cat);
     if (cat.type === "open") {
-      trophyCleanup = mountGoldTrophy($("#trophyStage"));
+      const stageEl = $("#trophyStage");
+      let cancelled = false;
+      trophyCleanup = () => { cancelled = true; };
+      ensureThree()
+        .then(() => {
+          if (cancelled || !document.body.contains(stageEl)) return;
+          trophyCleanup = mountGoldTrophy(stageEl);
+        })
+        .catch(() => {
+          if (!cancelled && stageEl) stageEl.classList.add("nogl");
+        });
     }
+    updateGlobalProgress();
+
+    // Directional Apple spring transition & micro-staggered card reveal
+    if (!reduceMotion && $("#ballotStage").animate) {
+      const stageEl = $("#ballotStage");
+      stageEl.getAnimations().forEach((a) => a.cancel());
+      if (dir !== 0) {
+        stageEl.animate(
+          [
+            { opacity: 0.25, transform: `translateX(${dir * 22}px)` },
+            { opacity: 1, transform: "translateX(0)" }
+          ],
+          { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      }
+      stageEl.querySelectorAll(".nominee-card, .member-card, .goty-open-layout").forEach((el, i) => {
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(12px) scale(0.985)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" }
+          ],
+          { duration: 380, delay: Math.min(i * 26, 150), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+        );
+      });
+    }
+  }
+
+  function syncSelectionUI(cat, label) {
+    const pillEl = $("#catStatusPill");
+    if (pillEl) {
+      pillEl.textContent = `✓ ${label}`;
+      pillEl.classList.add("done");
+    }
+    renderStepper();
     updateGlobalProgress();
   }
 
   function bindBallotEvents(cat) {
     if (cat.type === "choice" || cat.type === "clip") {
-      document.querySelectorAll(".nominee-card").forEach((card) => {
+      const cards = [...document.querySelectorAll(".nominee-card")];
+      cards.forEach((card) => {
         card.addEventListener("click", () => {
           const nomId = card.dataset.nomId;
           const nom = cat.nominees.find((n) => n.id === nomId);
           state.votes[cat.id] = { id: nomId };
           saveState();
-          renderBallot();
+          cards.forEach((c) => {
+            const sel = c.dataset.nomId === nomId;
+            c.classList.toggle("selected", sel);
+            const btn = c.querySelector(".vote-cta");
+            if (btn) {
+              btn.setAttribute("aria-pressed", String(sel));
+              btn.textContent = sel ? "✓ 투표 완료" : "투표";
+            }
+          });
+          syncSelectionUI(cat, nom.title);
           showToast(`'${nom.title}'에 투표했습니다.`);
         });
       });
     } else if (cat.type === "member") {
-      document.querySelectorAll(".member-card").forEach((card) => {
+      const cards = [...document.querySelectorAll(".member-card")];
+      cards.forEach((card) => {
         card.addEventListener("click", () => {
           const mId = card.dataset.memberId;
           const m = getMember(mId);
           state.votes[cat.id] = { id: mId };
           saveState();
-          renderBallot();
+          cards.forEach((c) => {
+            const sel = c.dataset.memberId === mId;
+            c.classList.toggle("selected", sel);
+            const btn = c.querySelector(".vote-cta");
+            if (btn) {
+              btn.setAttribute("aria-pressed", String(sel));
+              btn.textContent = sel ? "✓ 투표 완료" : "투표";
+            }
+          });
+          syncSelectionUI(cat, m.name);
           showToast(`'${m.name}'에게 투표했습니다.`);
         });
       });
@@ -449,7 +560,7 @@
       return null;
     }
 
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -537,17 +648,56 @@
     ro.observe(stage);
     fit();
 
-    let angle = -0.22, alive = true, rafId = 0, last = performance.now();
+    const SPIN = 0.55;
+    let angle = -0.22, vel = SPIN, dragging = false, lastX = 0, lastMoveT = 0;
+    let alive = true, rafId = 0, last = performance.now(), revealed = false;
+
+    const onDown = (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastMoveT = performance.now();
+      vel = 0;
+      stage.classList.add("is-dragging");
+      try { stage.setPointerCapture(e.pointerId); } catch {}
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = e.clientX - lastX;
+      const dt = Math.max(0.008, (now - lastMoveT) / 1000);
+      const dA = dx * 0.012;
+      angle += dA;
+      vel = vel * 0.45 + (dA / dt) * 0.55;
+      lastX = e.clientX;
+      lastMoveT = now;
+    };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove("is-dragging");
+      vel = Math.max(-9, Math.min(9, vel));
+    };
+    stage.addEventListener("pointerdown", onDown);
+    stage.addEventListener("pointermove", onMove);
+    stage.addEventListener("pointerup", onUp);
+    stage.addEventListener("pointercancel", onUp);
 
     function tick(now) {
       if (!alive) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      angle += 0.55 * dt;
+      if (!dragging) {
+        vel += (SPIN - vel) * (1 - Math.exp(-3.2 * dt));
+        angle += vel * dt;
+      }
       trophy.rotation.y = angle;
       trophy.position.y = Math.sin(now / 1400) * 0.04;
       sparkMesh.rotation.z = now / 900;
       renderer.render(scene, camera);
+      if (!revealed) {
+        revealed = true;
+        renderer.domElement.classList.add("is-ready");
+      }
       rafId = requestAnimationFrame(tick);
     }
     rafId = requestAnimationFrame(tick);
@@ -555,6 +705,10 @@
     return () => {
       alive = false;
       cancelAnimationFrame(rafId);
+      stage.removeEventListener("pointerdown", onDown);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerup", onUp);
+      stage.removeEventListener("pointercancel", onUp);
       ro.disconnect();
       renderer.dispose();
     };
@@ -650,7 +804,7 @@
   /* ---------------- GLOBAL EVENTS ---------------- */
   function moveCategory(delta) {
     state.catIndex = (state.catIndex + delta + DATA.categories.length) % DATA.categories.length;
-    renderBallot();
+    renderBallot(delta >= 0 ? 1 : -1);
   }
 
   function buildVoteLabels() {
@@ -803,7 +957,27 @@
     });
   }
 
+  const headerEl = $(".site-header");
+  let scrollQueued = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        if (headerEl) headerEl.classList.toggle("is-scrolled", window.scrollY > 14);
+      });
+    },
+    { passive: true }
+  );
+  window.addEventListener("resize", () => syncModePill(true), { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncModePill(true));
+  }
+
   initEvents();
-  renderBallot();
+  renderBallot(0);
   updateGlobalProgress();
+  requestAnimationFrame(() => syncModePill(true));
 })();
