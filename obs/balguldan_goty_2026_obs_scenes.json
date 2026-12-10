@@ -1,0 +1,1211 @@
+{
+  "AuxAudioDevice1": null,
+  "current_program_scene": "01_오프닝_대기",
+  "current_scene": "01_오프닝_대기",
+  "current_transition": "페이드",
+  "groups": [],
+  "modules": {},
+  "name": "발굴단 GOTY 2026",
+  "preview_locked": false,
+  "quick_transitions": [
+    {
+      "duration": 350,
+      "fade_to_black": false,
+      "hotkeys": [],
+      "id": 1,
+      "name": "페이드"
+    }
+  ],
+  "saved_projectors": [],
+  "scaling_enabled": false,
+  "scaling_level": 0,
+  "scaling_off_x": 0.0,
+  "scaling_off_y": 0.0,
+  "scene_order": [
+    {
+      "name": "01_오프닝_대기"
+    },
+    {
+      "name": "02_레이아웃1_B스튜디오_5인토크"
+    },
+    {
+      "name": "03_레이아웃2_2026리캡_화면공유"
+    },
+    {
+      "name": "04_레이아웃2_미니룰렛_럭키드로우"
+    },
+    {
+      "name": "05_레이아웃3_사전시상영상_풀스크린"
+    }
+  ],
+  "sources": [
+    {
+      "id": "color_source_v3",
+      "versioned_id": "color_source_v3",
+      "name": "배경_스테이지블랙",
+      "uuid": "975f8c8a-dfd5-41d1-a031-1820c8286e5f",
+      "settings": {
+        "color": 4278716424,
+        "width": 1920,
+        "height": 1080
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "color_source_v3",
+      "versioned_id": "color_source_v3",
+      "name": "B스튜디오_5인_메인캠_교체용",
+      "uuid": "306144f6-f3ea-4679-8e55-2fb71c055959",
+      "settings": {
+        "color": 4280293916,
+        "width": 1920,
+        "height": 1080
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "color_source_v3",
+      "versioned_id": "color_source_v3",
+      "name": "스테이지_2026리캡_슬라이드_교체용",
+      "uuid": "5bab3ce1-602a-4f0a-bb1a-7728254b6a52",
+      "settings": {
+        "color": 4279702546,
+        "width": 1456,
+        "height": 819
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "name": "GOTY_미니룰렛_웹",
+      "uuid": "7ed9fe0a-7369-4637-83d3-dba0466a94fa",
+      "settings": {
+        "url": "http://127.0.0.1:8780/roulette.html?obs=1",
+        "width": 1456,
+        "height": 819,
+        "fps": 60,
+        "fps_custom": true,
+        "shutdown": false,
+        "restart_when_active": false,
+        "css": "body { margin: 0px auto; overflow: hidden; }"
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "ffmpeg_source",
+      "versioned_id": "ffmpeg_source",
+      "name": "사전제작_시상영상_플레이어",
+      "uuid": "111ba318-9221-4c8b-afd5-04b7b9a707a9",
+      "settings": {
+        "is_local_file": true,
+        "local_file": "",
+        "looping": false,
+        "restart_on_activate": true,
+        "clear_on_media_end": false
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "name": "유튜브_실시간_채팅_URL교체용",
+      "uuid": "57cca4ea-9245-44e9-a518-d1bae01dcdf6",
+      "settings": {
+        "url": "about:blank",
+        "width": 396,
+        "height": 918,
+        "fps": 30,
+        "fps_custom": true,
+        "shutdown": false,
+        "restart_when_active": false,
+        "css": "body { background-color: rgba(0, 0, 0, 0) !important; margin: 0px auto; overflow: hidden; }"
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": true,
+      "enabled": true
+    },
+    {
+      "id": "image_source",
+      "versioned_id": "image_source",
+      "name": "프레임_오프닝_대기",
+      "uuid": "3cafc02d-f0c1-42e5-a4e9-bd4c00c0f86b",
+      "settings": {
+        "file": "C:/Users/user1/.gemini/antigravity/scratch/balguldan-goty-obs/frames/frame_stage_main.png"
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "image_source",
+      "versioned_id": "image_source",
+      "name": "레이아웃1_풀캠_채팅_프레임",
+      "uuid": "529fb1be-83de-4412-81ac-24415d3eae48",
+      "settings": {
+        "file": "C:/Users/user1/.gemini/antigravity/scratch/balguldan-goty-obs/frames/goty2026_layout_01_fullcam_chat.png"
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "image_source",
+      "versioned_id": "image_source",
+      "name": "레이아웃2_스테이지_PIP_채팅_프레임",
+      "uuid": "1ebd3708-e69d-4016-9447-76ef1f747b7e",
+      "settings": {
+        "file": "C:/Users/user1/.gemini/antigravity/scratch/balguldan-goty-obs/frames/goty2026_layout_02_stage_cam_chat.png"
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "image_source",
+      "versioned_id": "image_source",
+      "name": "레이아웃3_풀스크린_워터마크_프레임",
+      "uuid": "5fbbfd1c-91eb-4c7c-9ea7-a53ecc2709cd",
+      "settings": {
+        "file": "C:/Users/user1/.gemini/antigravity/scratch/balguldan-goty-obs/frames/goty2026_layout_03_fullscreen_video.png"
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "name": "GOTY_인터랙티브_오버레이",
+      "uuid": "6f20177f-a556-4779-93b8-14fb95b40289",
+      "settings": {
+        "url": "http://127.0.0.1:8780/overlay.html",
+        "width": 1920,
+        "height": 1080,
+        "fps": 60,
+        "fps_custom": true,
+        "shutdown": false,
+        "restart_when_active": false,
+        "css": "body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }"
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "01_오프닝_대기",
+      "uuid": "8a216973-7140-4f11-915d-559dede130e8",
+      "settings": {
+        "custom_size": false,
+        "id_counter": 4,
+        "items": [
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 1,
+            "locked": false,
+            "name": "배경_스테이지블랙",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "975f8c8a-dfd5-41d1-a031-1820c8286e5f",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 2,
+            "locked": false,
+            "name": "프레임_오프닝_대기",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "3cafc02d-f0c1-42e5-a4e9-bd4c00c0f86b",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 3,
+            "locked": false,
+            "name": "GOTY_인터랙티브_오버레이",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "6f20177f-a556-4779-93b8-14fb95b40289",
+            "visible": true
+          }
+        ]
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "02_레이아웃1_B스튜디오_5인토크",
+      "uuid": "285157c3-5a59-48c2-98ae-17aac5a354cf",
+      "settings": {
+        "custom_size": false,
+        "id_counter": 6,
+        "items": [
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 1,
+            "locked": false,
+            "name": "배경_스테이지블랙",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "975f8c8a-dfd5-41d1-a031-1820c8286e5f",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1456.0,
+              "y": 819.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 2,
+            "locked": false,
+            "name": "B스튜디오_5인_메인캠_교체용",
+            "pos": {
+              "x": 24.0,
+              "y": 92.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "306144f6-f3ea-4679-8e55-2fb71c055959",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 3,
+            "locked": false,
+            "name": "레이아웃1_풀캠_채팅_프레임",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "529fb1be-83de-4412-81ac-24415d3eae48",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 396.0,
+              "y": 918.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 4,
+            "locked": false,
+            "name": "유튜브_실시간_채팅_URL교체용",
+            "pos": {
+              "x": 1500.0,
+              "y": 138.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "57cca4ea-9245-44e9-a518-d1bae01dcdf6",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 5,
+            "locked": false,
+            "name": "GOTY_인터랙티브_오버레이",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "6f20177f-a556-4779-93b8-14fb95b40289",
+            "visible": true
+          }
+        ]
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "03_레이아웃2_2026리캡_화면공유",
+      "uuid": "a1dcaec7-1dbc-49a2-99d7-9f3f61fdeb9c",
+      "settings": {
+        "custom_size": false,
+        "id_counter": 7,
+        "items": [
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 1,
+            "locked": false,
+            "name": "배경_스테이지블랙",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "975f8c8a-dfd5-41d1-a031-1820c8286e5f",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1456.0,
+              "y": 819.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 2,
+            "locked": false,
+            "name": "스테이지_2026리캡_슬라이드_교체용",
+            "pos": {
+              "x": 24.0,
+              "y": 92.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "5bab3ce1-602a-4f0a-bb1a-7728254b6a52",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 396.0,
+              "y": 223.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 3,
+            "locked": false,
+            "name": "B스튜디오_5인_메인캠_교체용",
+            "pos": {
+              "x": 1500.0,
+              "y": 92.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "306144f6-f3ea-4679-8e55-2fb71c055959",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 4,
+            "locked": false,
+            "name": "레이아웃2_스테이지_PIP_채팅_프레임",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "1ebd3708-e69d-4016-9447-76ef1f747b7e",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 396.0,
+              "y": 676.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 5,
+            "locked": false,
+            "name": "유튜브_실시간_채팅_URL교체용",
+            "pos": {
+              "x": 1500.0,
+              "y": 380.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "57cca4ea-9245-44e9-a518-d1bae01dcdf6",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 6,
+            "locked": false,
+            "name": "GOTY_인터랙티브_오버레이",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "6f20177f-a556-4779-93b8-14fb95b40289",
+            "visible": true
+          }
+        ]
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "04_레이아웃2_미니룰렛_럭키드로우",
+      "uuid": "01eef2c3-b1bf-4d30-a5a3-969ff065e2af",
+      "settings": {
+        "custom_size": false,
+        "id_counter": 7,
+        "items": [
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 1,
+            "locked": false,
+            "name": "배경_스테이지블랙",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "975f8c8a-dfd5-41d1-a031-1820c8286e5f",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1456.0,
+              "y": 819.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 2,
+            "locked": false,
+            "name": "GOTY_미니룰렛_웹",
+            "pos": {
+              "x": 24.0,
+              "y": 92.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "7ed9fe0a-7369-4637-83d3-dba0466a94fa",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 396.0,
+              "y": 223.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 3,
+            "locked": false,
+            "name": "B스튜디오_5인_메인캠_교체용",
+            "pos": {
+              "x": 1500.0,
+              "y": 92.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "306144f6-f3ea-4679-8e55-2fb71c055959",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 4,
+            "locked": false,
+            "name": "레이아웃2_스테이지_PIP_채팅_프레임",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "1ebd3708-e69d-4016-9447-76ef1f747b7e",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 396.0,
+              "y": 676.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 5,
+            "locked": false,
+            "name": "유튜브_실시간_채팅_URL교체용",
+            "pos": {
+              "x": 1500.0,
+              "y": 380.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "57cca4ea-9245-44e9-a518-d1bae01dcdf6",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 6,
+            "locked": false,
+            "name": "GOTY_인터랙티브_오버레이",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "6f20177f-a556-4779-93b8-14fb95b40289",
+            "visible": true
+          }
+        ]
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "05_레이아웃3_사전시상영상_풀스크린",
+      "uuid": "4569001f-95cc-4309-93a8-6a00bd4249fa",
+      "settings": {
+        "custom_size": false,
+        "id_counter": 5,
+        "items": [
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 1,
+            "locked": false,
+            "name": "배경_스테이지블랙",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "975f8c8a-dfd5-41d1-a031-1820c8286e5f",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 2,
+            "locked": false,
+            "name": "사전제작_시상영상_플레이어",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "111ba318-9221-4c8b-afd5-04b7b9a707a9",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 3,
+            "locked": false,
+            "name": "레이아웃3_풀스크린_워터마크_프레임",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "5fbbfd1c-91eb-4c7c-9ea7-a53ecc2709cd",
+            "visible": true
+          },
+          {
+            "align": 5,
+            "blend_method": "default",
+            "blend_type": "normal",
+            "bounds": {
+              "x": 1920.0,
+              "y": 1080.0
+            },
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "crop_bottom": 0,
+            "crop_left": 0,
+            "crop_right": 0,
+            "crop_top": 0,
+            "group_item_backup": false,
+            "hide_transition": {
+              "duration": 0
+            },
+            "id": 4,
+            "locked": false,
+            "name": "GOTY_인터랙티브_오버레이",
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "private_settings": {},
+            "rot": 0.0,
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_filter": "disable",
+            "show_transition": {
+              "duration": 0
+            },
+            "source_uuid": "6f20177f-a556-4779-93b8-14fb95b40289",
+            "visible": true
+          }
+        ]
+      },
+      "flags": 0,
+      "volume": 1.0,
+      "muted": false,
+      "enabled": true
+    }
+  ],
+  "transition_duration": 350,
+  "transitions": []
+}

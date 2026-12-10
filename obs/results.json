@@ -1,131 +1,454 @@
 {
   "eventTitle": "발굴단 GOTY 2026",
-  "eventSubtitle": "12.26 SAT · 20:00 유튜브 라이브",
-  "sponsorName": "게임발굴단 파트너",
+  "eventSubtitle": "12.30 WED · 20:00 유튜브 라이브",
+  "sponsorName": "CFK · SEGA · CDPR · 게임발굴단",
   "totalVoters": 1284,
   "categories": [
     {
-      "id": "cat-1",
+      "id": "clip-of-the-year",
       "indexLabel": "01",
-      "curator": { "name": "위즐로", "avatar": "assets/members/weezlo.png" },
-      "title": "올해의 도파민 폭발 부문",
-      "subtitle": "손에서 패드를 놓을 수 없었던 최고의 몰입작",
-      "type": "choice",
+      "en": "VIDEO OF THE YEAR",
+      "title": "올해의 영상",
+      "subtitle": "올해 게임발굴단 채널 최고의 명영상은?",
+      "type": "clip",
       "nominees": [
-        { "id": "w1", "title": "하데스 II", "studio": "슈퍼자이언트 게임즈", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg", "votes": 412, "pct": 32.1 },
-        { "id": "w2", "title": "몬스터 헌터 와일즈", "studio": "캡콤", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2246340/header.jpg", "votes": 356, "pct": 27.7 },
-        { "id": "w3", "title": "둠: 더 다크 에이지스", "studio": "이드 소프트웨어", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3017860/header.jpg", "votes": 205, "pct": 16.0 },
-        { "id": "w4", "title": "엘든 링: 밤의 통치자", "studio": "프롬소프트웨어", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2622380/header.jpg", "votes": 148, "pct": 11.5 },
-        { "id": "w5", "title": "닌자 가이덴 2 블랙", "studio": "팀 닌자", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3287520/header.jpg", "votes": 94, "pct": 7.3 },
-        { "id": "w6", "title": "아머드 코어 VI", "studio": "프롬소프트웨어", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1888160/header.jpg", "votes": 69, "pct": 5.4 }
+        {
+          "id": "c1",
+          "code": "01",
+          "videoId": "G_jnkopxwmU",
+          "youtube_id": "G_jnkopxwmU",
+          "url": "https://www.youtube.com/watch?v=G_jnkopxwmU",
+          "image": "https://i.ytimg.com/vi/G_jnkopxwmU/maxresdefault.jpg",
+          "title": "드래곤 퀘스트 7 리이매진드 체험판 후기",
+          "studio": "조회수 2.7만 · 루모·이솝·노피디",
+          "votes": 384,
+          "pct": 29.9
+        },
+        {
+          "id": "c2",
+          "code": "02",
+          "videoId": "qaGwYIcXT8w",
+          "youtube_id": "qaGwYIcXT8w",
+          "url": "https://www.youtube.com/watch?v=qaGwYIcXT8w",
+          "image": "https://i.ytimg.com/vi/qaGwYIcXT8w/maxresdefault.jpg",
+          "title": "믿었던 친구에게 산 스팀덱이 벽돌이 되었습니다",
+          "studio": "조회수 5.7천 · 노피디·클라크·루모",
+          "votes": 268,
+          "pct": 20.9
+        },
+        {
+          "id": "c3",
+          "code": "03",
+          "videoId": "vYvRg7cBs5g",
+          "youtube_id": "vYvRg7cBs5g",
+          "url": "https://www.youtube.com/watch?v=vYvRg7cBs5g",
+          "image": "https://i.ytimg.com/vi/vYvRg7cBs5g/maxresdefault.jpg",
+          "title": "열정과다 신입이 들어왔다...",
+          "studio": "조회수 3.3만 · 손야희·노피디·루모·위즐로·이솝",
+          "votes": 218,
+          "pct": 17.0
+        },
+        {
+          "id": "c4",
+          "code": "04",
+          "videoId": "eTlaOFU4MD8",
+          "youtube_id": "eTlaOFU4MD8",
+          "url": "https://www.youtube.com/watch?v=eTlaOFU4MD8",
+          "image": "https://i.ytimg.com/vi/eTlaOFU4MD8/maxresdefault.jpg",
+          "title": "스위치2가 닌텐도다움을 잃었다고?",
+          "studio": "조회수 5.0만 · 위즐로·루모·이솝",
+          "votes": 182,
+          "pct": 14.2
+        },
+        {
+          "id": "c5",
+          "code": "05",
+          "videoId": "94_b1UFnUPg",
+          "youtube_id": "94_b1UFnUPg",
+          "url": "https://www.youtube.com/watch?v=94_b1UFnUPg",
+          "image": "https://i.ytimg.com/vi/94_b1UFnUPg/maxresdefault.jpg",
+          "title": "우리를 가장 긁히게 했던 댓글들",
+          "studio": "조회수 2.5만 · 노피디·위즐로·이솝",
+          "votes": 132,
+          "pct": 10.3
+        },
+        {
+          "id": "c6",
+          "code": "06",
+          "videoId": "MuGKbFmmsOs",
+          "youtube_id": "MuGKbFmmsOs",
+          "url": "https://www.youtube.com/watch?v=MuGKbFmmsOs",
+          "image": "https://i.ytimg.com/vi/MuGKbFmmsOs/maxresdefault.jpg",
+          "title": "'포가튼사가 리메이크' 원작자에게 직접 물었습니다",
+          "studio": "조회수 2.0만 · 노피디·손야희·이원술",
+          "votes": 100,
+          "pct": 7.7
+        }
       ]
     },
     {
-      "id": "cat-2",
+      "id": "replay-of-the-year",
       "indexLabel": "02",
-      "curator": { "name": "노피디", "avatar": "assets/members/nohpd.png" },
-      "title": "올해의 연출·시네마틱 부문",
-      "subtitle": "컷신과 카메라 구도가 압도적이었던 올해의 연출작",
-      "type": "choice",
+      "en": "REPLAY OF THE YEAR",
+      "title": "올해의 리플레이",
+      "subtitle": "올해 발굴단 영상으로 다시 봤을 때 가장 재밌었던 작품은?",
+      "type": "clip",
       "nominees": [
-        { "id": "n1", "title": "클레르 옵스퀴르: 33 원정대", "studio": "샌드폴 인터랙티브", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1903340/header.jpg", "votes": 489, "pct": 38.1 },
-        { "id": "n4", "title": "파이널 판타지 VII 리버스", "studio": "스퀘어 에닉스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2909400/header.jpg", "votes": 298, "pct": 23.2 },
-        { "id": "n2", "title": "메탈 기어 솔리드 Δ", "studio": "코나미", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2417610/header.jpg", "votes": 192, "pct": 15.0 },
-        { "id": "n6", "title": "검은 신화: 오공", "studio": "게임 사이언스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg", "votes": 141, "pct": 11.0 },
-        { "id": "n5", "title": "사일런트 힐 2", "studio": "블루버 팀", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2124490/header.jpg", "votes": 99, "pct": 7.7 },
-        { "id": "n3", "title": "마피아: 올드 컨트리", "studio": "행어 13", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1941540/header.jpg", "votes": 65, "pct": 5.0 }
+        {
+          "id": "r1",
+          "code": "01",
+          "videoId": "ihf5AdO3h_A",
+          "youtube_id": "ihf5AdO3h_A",
+          "url": "https://www.youtube.com/watch?v=ihf5AdO3h_A",
+          "image": "https://i.ytimg.com/vi/ihf5AdO3h_A/maxresdefault.jpg",
+          "title": "페르소나 4 골든",
+          "studio": "조회수 2.2만 · 위즐로·루모",
+          "votes": 356,
+          "pct": 27.7
+        },
+        {
+          "id": "r2",
+          "code": "02",
+          "videoId": "1RYm_xJg2Y4",
+          "youtube_id": "1RYm_xJg2Y4",
+          "url": "https://www.youtube.com/watch?v=1RYm_xJg2Y4",
+          "image": "https://i.ytimg.com/vi/1RYm_xJg2Y4/maxresdefault.jpg",
+          "title": "파이널 판타지 3",
+          "studio": "조회수 2.0만 · 루모·노피디",
+          "votes": 288,
+          "pct": 22.4
+        },
+        {
+          "id": "r3",
+          "code": "03",
+          "videoId": "JkwT-IJGRns",
+          "youtube_id": "JkwT-IJGRns",
+          "url": "https://www.youtube.com/watch?v=JkwT-IJGRns",
+          "image": "https://i.ytimg.com/vi/JkwT-IJGRns/maxresdefault.jpg",
+          "title": "페르소나 5 로얄",
+          "studio": "조회수 2.3만 · 위즐로·루모",
+          "votes": 242,
+          "pct": 18.8
+        },
+        {
+          "id": "r4",
+          "code": "04",
+          "videoId": "N97ISqq9glc",
+          "youtube_id": "N97ISqq9glc",
+          "url": "https://www.youtube.com/watch?v=N97ISqq9glc",
+          "image": "https://i.ytimg.com/vi/N97ISqq9glc/maxresdefault.jpg",
+          "title": "파이널 판타지 6",
+          "studio": "조회수 5.7만 · 위즐로·노피디·루모",
+          "votes": 214,
+          "pct": 16.7
+        },
+        {
+          "id": "r5",
+          "code": "05",
+          "videoId": "lx-C6RIZf2w",
+          "youtube_id": "lx-C6RIZf2w",
+          "url": "https://www.youtube.com/watch?v=lx-C6RIZf2w",
+          "image": "https://i.ytimg.com/vi/lx-C6RIZf2w/maxresdefault.jpg",
+          "title": "언더테일",
+          "studio": "조회수 5.7천 · 루모·노피디",
+          "votes": 184,
+          "pct": 14.4
+        }
       ]
     },
     {
-      "id": "cat-3",
+      "id": "member-of-the-year",
       "indexLabel": "03",
-      "curator": { "name": "이솝", "avatar": "assets/members/aesop.png" },
-      "title": "올해의 여운·스토리 부문",
-      "subtitle": "엔딩 크레딧 이후에도 오래 남은 이야기",
-      "type": "choice",
+      "en": "MEMBER OF THE YEAR",
+      "title": "올해의 멤버",
+      "subtitle": "올해 가장 빛나는 활약을 보여준 멤버는?",
+      "type": "member",
+      "nomineeIds": [
+        "sonyahee",
+        "rrumo",
+        "nohpd",
+        "weezlo",
+        "aesop"
+      ],
       "nominees": [
-        { "id": "a1", "title": "킹덤 컴: 딜리버런스 II", "studio": "워호스 스튜디오", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1771300/header.jpg", "votes": 388, "pct": 30.2 },
-        { "id": "a2", "title": "스플릿 픽션", "studio": "헤이즈라이트 스튜디오", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2001120/header.jpg", "votes": 334, "pct": 26.0 },
-        { "id": "a5", "title": "용과 같이 8 외전", "studio": "용과 같이 스튜디오", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3061810/header.jpg", "votes": 218, "pct": 17.0 },
-        { "id": "a6", "title": "디스패치", "studio": "애드혹 스튜디오", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2592160/header.jpg", "votes": 162, "pct": 12.6 },
-        { "id": "a3", "title": "사우스 오브 미드나잇", "studio": "컴펄션 게임즈", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1934570/header.jpg", "votes": 103, "pct": 8.0 },
-        { "id": "a4", "title": "로스트 레코드: 블룸 & 레이지", "studio": "돈노드", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1902960/header.jpg", "votes": 79, "pct": 6.2 }
+        {
+          "id": "sonyahee",
+          "title": "손야희",
+          "studio": "게임발굴단",
+          "image": "../assets/members/sonyahee.png",
+          "votes": 268,
+          "pct": 20.9,
+          "pixel": true
+        },
+        {
+          "id": "rrumo",
+          "title": "루모",
+          "studio": "게임발굴단",
+          "image": "../assets/members/rrumo.png",
+          "votes": 264,
+          "pct": 20.6,
+          "pixel": true
+        },
+        {
+          "id": "nohpd",
+          "title": "노피디",
+          "studio": "게임발굴단",
+          "image": "../assets/members/nohpd.png",
+          "votes": 259,
+          "pct": 20.2,
+          "pixel": true
+        },
+        {
+          "id": "weezlo",
+          "title": "위즐로",
+          "studio": "게임발굴단",
+          "image": "../assets/members/weezlo.png",
+          "votes": 251,
+          "pct": 19.5,
+          "pixel": true
+        },
+        {
+          "id": "aesop",
+          "title": "이솝",
+          "studio": "게임발굴단",
+          "image": "../assets/members/aesop.png",
+          "votes": 242,
+          "pct": 18.8,
+          "pixel": true
+        }
       ]
     },
     {
-      "id": "cat-4",
+      "id": "wizlo-like",
       "indexLabel": "04",
-      "curator": { "name": "루모", "avatar": "assets/members/rrumo.png" },
-      "title": "올해의 시스템·JRPG 부문",
-      "subtitle": "육성과 전투 설계의 정점을 찍은 작품",
+      "en": "WIZLO-LIKE OF THE YEAR",
+      "title": "올해의 위즐로라이크",
+      "subtitle": "위즐로가 엄선한 올해의 작품 중 시청자의 최고작은?",
       "type": "choice",
+      "curatorId": "weezlo",
+      "curator": {
+        "name": "위즐로",
+        "avatar": "../assets/members/weezlo.png"
+      },
       "nominees": [
-        { "id": "r1", "title": "메타포: 리판타지오", "studio": "스튜디오 제로 / 아틀러스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2679460/header.jpg", "votes": 452, "pct": 35.2 },
-        { "id": "r2", "title": "페르소나 3 리로드", "studio": "아틀러스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2161700/header.jpg", "votes": 310, "pct": 24.1 },
-        { "id": "r6", "title": "드래곤 퀘스트 III HD-2D", "studio": "스퀘어 에닉스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2701660/header.jpg", "votes": 205, "pct": 16.0 },
-        { "id": "r5", "title": "로맨싱 사가 2 리벤지 오브 더 세븐", "studio": "스퀘어 에닉스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2455640/header.jpg", "votes": 135, "pct": 10.5 },
-        { "id": "r4", "title": "진·여신전생 5 벤전스", "studio": "아틀러스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1875830/header.jpg", "votes": 108, "pct": 8.4 },
-        { "id": "r3", "title": "아틀리에 유미아", "studio": "거스트 / 코에이 테크모", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3123410/header.jpg", "votes": 74, "pct": 5.8 }
+        {
+          "id": "w1",
+          "title": "하늘의 궤적 2nd",
+          "studio": "니혼 팔콤",
+          "steam_appid": "4225980",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4225980/bbb125533001618ca3cc9f3d1f56041a50411b3d/header_koreana.jpg?t=1790979567",
+          "votes": 384,
+          "pct": 29.9
+        },
+        {
+          "id": "w2",
+          "title": "모험가 엘리엇의 천년 이야기",
+          "studio": "스퀘어 에닉스",
+          "steam_appid": "3483510",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3483510/9a89762942ab4c2a1c35b5b7cae6da407c0dcaf7/header_koreana.jpg",
+          "votes": 268,
+          "pct": 20.9
+        },
+        {
+          "id": "w3",
+          "title": "교토 재너두 앵화한무",
+          "studio": "니혼 팔콤",
+          "steam_appid": "4449410",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449410/637cea451261c30b65afe037ffe5fec6c901fd42/header_koreana.jpg?t=1793236123",
+          "votes": 218,
+          "pct": 17.0
+        },
+        {
+          "id": "w4",
+          "title": "007 퍼스트라이트",
+          "studio": "IO 인터랙티브",
+          "steam_appid": "3768760",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/02b4d5a10e71ab41ed0258064800f9414852e90d/header_alt_assets_6.jpg?t=1796908549",
+          "votes": 182,
+          "pct": 14.2
+        },
+        {
+          "id": "w5",
+          "title": "뮤제닉스",
+          "studio": "에드먼드 맥밀런 · 타일러 글레이엘",
+          "steam_appid": "686060",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/686060/aa8075d11165fef4d4d0d09c156f0da0623b5da1/header.jpg",
+          "votes": 132,
+          "pct": 10.3
+        },
+        {
+          "id": "w6",
+          "title": "슬레이 더 스파이어 2",
+          "studio": "메가 크릿",
+          "steam_appid": "2868840",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/b0958d387dc366211e0f353443710cfcf9fdb020/header.jpg",
+          "votes": 100,
+          "pct": 7.7
+        }
       ]
     },
     {
-      "id": "cat-5",
+      "id": "members-choice",
       "indexLabel": "05",
-      "curator": { "name": "손야희", "avatar": "assets/members/sonyahee.png" },
-      "title": "올해의 숨은 발굴작 부문",
-      "subtitle": "진짜 발굴단답게 건져 올린 보석 같은 작품",
+      "en": "MEMBER'S CHOICE",
+      "title": "멤버스 초이스",
+      "subtitle": "멤버들이 가장 인상 깊게 플레이한 게임 중 시청자의 최고작은?",
       "type": "choice",
       "nominees": [
-        { "id": "s1", "title": "블루 프린스", "studio": "도구밤", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1569580/header.jpg", "votes": 362, "pct": 28.2 },
-        { "id": "s2", "title": "할로우 나이트: 실크송", "studio": "팀 체리", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1030300/header.jpg", "votes": 339, "pct": 26.4 },
-        { "id": "s5", "title": "발라트로", "studio": "로컬썽크", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2379780/header.jpg", "votes": 225, "pct": 17.5 },
-        { "id": "s6", "title": "산나비", "studio": "원더포션", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1562700/header.jpg", "votes": 168, "pct": 13.1 },
-        { "id": "s3", "title": "슬레이 더 스파이어 2", "studio": "메가 크릿", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2868840/header.jpg", "votes": 112, "pct": 8.7 },
-        { "id": "s4", "title": "리틀 나이트메어 III", "studio": "슈퍼매시브 게임즈", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1392860/header.jpg", "votes": 78, "pct": 6.1 }
+        {
+          "id": "m1",
+          "pickerId": "sonyahee",
+          "tbd": true,
+          "title": "손야희의 픽 (수합 중)",
+          "studio": "12.16 투표 오픈 시 공개",
+          "image": "../assets/members/sonyahee.png",
+          "votes": 356,
+          "pct": 27.7
+        },
+        {
+          "id": "m2",
+          "pickerId": "rrumo",
+          "tbd": false,
+          "title": "팬텀 블레이드 제로",
+          "studio": "S-GAME",
+          "steam_appid": "4115450",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/7f882f889630270d3d3fb93825ac6f55b55e7a6c/header.jpg?t=1793261976",
+          "votes": 288,
+          "pct": 22.4
+        },
+        {
+          "id": "m3",
+          "pickerId": "nohpd",
+          "tbd": true,
+          "title": "노피디의 픽 (수합 중)",
+          "studio": "12.16 투표 오픈 시 공개",
+          "image": "../assets/members/nohpd.png",
+          "votes": 242,
+          "pct": 18.8
+        },
+        {
+          "id": "m4",
+          "pickerId": "weezlo",
+          "tbd": true,
+          "title": "위즐로의 픽 (수합 중)",
+          "studio": "12.16 투표 오픈 시 공개",
+          "image": "../assets/members/weezlo.png",
+          "votes": 214,
+          "pct": 16.7
+        },
+        {
+          "id": "m5",
+          "pickerId": "aesop",
+          "tbd": true,
+          "title": "이솝의 픽 (수합 중)",
+          "studio": "12.16 투표 오픈 시 공개",
+          "image": "../assets/members/aesop.png",
+          "votes": 184,
+          "pct": 14.4
+        }
       ]
     },
     {
       "id": "goty-open",
       "indexLabel": "06",
-      "title": "게임 오브 더 이어",
-      "subtitle": "시청자 주관식 투표로 뽑힌 2026 최고의 게임",
+      "en": "GAME OF THE YEAR",
+      "title": "GAME OF THE YEAR",
+      "subtitle": "시청자가 직접 적는 단 하나의 최고작은?",
       "type": "open",
       "nominees": [
-        { "id": "g1", "title": "클레르 옵스퀴르: 33 원정대", "studio": "샌드폴 인터랙티브", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1903340/header.jpg", "votes": 392, "pct": 30.5 },
-        { "id": "g2", "title": "킹덤 컴: 딜리버런스 II", "studio": "워호스 스튜디오", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1771300/header.jpg", "votes": 284, "pct": 22.1 },
-        { "id": "g3", "title": "하데스 II", "studio": "슈퍼자이언트 게임즈", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg", "votes": 231, "pct": 18.0 },
-        { "id": "g4", "title": "몬스터 헌터 와일즈", "studio": "캡콤", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2246340/header.jpg", "votes": 198, "pct": 15.4 },
-        { "id": "g5", "title": "메타포: 리판타지오", "studio": "스튜디오 제로 / 아틀러스", "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2679460/header.jpg", "votes": 179, "pct": 14.0 }
-      ]
-    },
-    {
-      "id": "member-of-the-year",
-      "indexLabel": "07",
-      "title": "올해의 멤버",
-      "subtitle": "2026년 한 해 동안 가장 빛난 활약을 보여준 발굴단 멤버",
-      "type": "member",
-      "nominees": [
-        { "id": "rrumo", "title": "루모", "studio": "게임발굴단", "image": "assets/members/rrumo.png", "votes": 318, "pct": 24.8, "pixel": true },
-        { "id": "nohpd", "title": "노피디", "studio": "게임발굴단", "image": "assets/members/nohpd.png", "votes": 294, "pct": 22.9, "pixel": true },
-        { "id": "weezlo", "title": "위즐로", "studio": "게임발굴단", "image": "assets/members/weezlo.png", "votes": 258, "pct": 20.1, "pixel": true },
-        { "id": "aesop", "title": "이솝", "studio": "게임발굴단", "image": "assets/members/aesop.png", "votes": 224, "pct": 17.4, "pixel": true },
-        { "id": "sonyahee", "title": "손야희", "studio": "게임발굴단", "image": "assets/members/sonyahee.png", "votes": 190, "pct": 14.8, "pixel": true }
+        {
+          "id": "g1",
+          "title": "슬레이 더 스파이어 2",
+          "studio": "메가 크릿 (리허설 집계 샘플 · 12.23 마감 후 실데이터 반영)",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/b0958d387dc366211e0f353443710cfcf9fdb020/header.jpg",
+          "votes": 362,
+          "pct": 28.2
+        },
+        {
+          "id": "g2",
+          "title": "모험가 엘리엇의 천 년 이야기",
+          "studio": "스퀘어 에닉스 (리허설 집계 샘플)",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3483510/9a89762942ab4c2a1c35b5b7cae6da407c0dcaf7/header_koreana.jpg",
+          "votes": 286,
+          "pct": 22.3
+        },
+        {
+          "id": "g3",
+          "title": "캐슬바니아: 벨몬트의 저주",
+          "studio": "코나미 · 이블 엠파이어 (리허설 집계 샘플)",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4231820/6b65aec2c398006aea8b76e1463cc34d0e4ba68b/header.jpg",
+          "votes": 238,
+          "pct": 18.5
+        },
+        {
+          "id": "g4",
+          "title": "리애니멀",
+          "studio": "타르시어 스튜디오 (리허설 집계 샘플)",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/header.jpg",
+          "votes": 214,
+          "pct": 16.7
+        },
+        {
+          "id": "g5",
+          "title": "쿠산: 늑대들의 도시",
+          "studio": "서클 프롬 닷 (리허설 집계 샘플)",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1714510/4fbe4f7e78ec0b6e603b886d64dcaa2da84ec89a/header_koreana.jpg",
+          "votes": 184,
+          "pct": 14.3
+        }
       ]
     }
   ],
   "questions": [
-    { "id": "q1", "target": "발굴단 전체", "avatar": "assets/balguldan-logo.webp", "isLogo": true, "nickname": "페르소나팬", "content": "2026년 한 해 촬영하면서 가장 기억에 남았던 레전드 방송 순간이 언제였나요?" },
-    { "id": "q2", "target": "루모", "avatar": "assets/members/rrumo.png", "nickname": "콘솔러버", "content": "2027년 기대작 중 단 하나만 골라야 한다면 어떤 게임을 가장 먼저 해보고 싶으신가요?" },
-    { "id": "q3", "target": "노피디", "avatar": "assets/members/nohpd.png", "nickname": "편집노예응원단", "content": "올해 제일 편집하기 힘들었지만 결과물이 만족스러웠던 영상은 어떤 편인가요?" },
-    { "id": "q4", "target": "위즐로", "avatar": "assets/members/weezlo.png", "nickname": "도파민중독", "content": "올해 플레이한 게임 중 보스전 클리어하고 소리 지른 순간이 있었나요?" },
-    { "id": "q5", "target": "이솝", "avatar": "assets/members/aesop.png", "nickname": "스토리덕후", "content": "엔딩 보고 여운이 제일 오래 남았던 게임 OST 하나만 추천해 주세요!" },
-    { "id": "q6", "target": "손야희", "avatar": "assets/members/sonyahee.png", "nickname": "인디발굴꾼", "content": "남들은 잘 모르는데 나만 알고 있기 아까웠던 2026년 숨은 명작 하나만 꼽아주세요!" }
+    {
+      "id": "q1",
+      "target": "발굴단 전체",
+      "avatar": "../assets/balguldan-logo.webp",
+      "isLogo": true,
+      "nickname": "페르소나팬",
+      "content": "2026년 한 해 촬영하면서 가장 기억에 남았던 레전드 방송 순간이 언제였나요?"
+    },
+    {
+      "id": "q2",
+      "target": "손야희",
+      "avatar": "../assets/members/sonyahee.png",
+      "nickname": "세가진심녀",
+      "content": "올해 합류 이후 메가드라이브부터 지스타까지 달렸는데 가장 기억에 남는 방송은 무엇인가요?"
+    },
+    {
+      "id": "q3",
+      "target": "루모",
+      "avatar": "../assets/members/rrumo.png",
+      "nickname": "콘솔러버",
+      "content": "2027년 기대작 중 단 하나만 골라야 한다면 어떤 게임을 가장 먼저 해보고 싶으신가요?"
+    },
+    {
+      "id": "q4",
+      "target": "노피디",
+      "avatar": "../assets/members/nohpd.png",
+      "nickname": "편집노예응원단",
+      "content": "올해 제일 편집하기 힘들었지만 결과물이 만족스러웠던 영상은 어떤 편인가요?"
+    },
+    {
+      "id": "q5",
+      "target": "위즐로",
+      "avatar": "../assets/members/weezlo.png",
+      "nickname": "위즐로라이크",
+      "content": "내년에도 남들은 잘 모르는 마이너 감성 신작 발굴 계속해 주실 거죠?"
+    },
+    {
+      "id": "q6",
+      "target": "이솝",
+      "avatar": "../assets/members/aesop.png",
+      "nickname": "스토리덕후",
+      "content": "엔딩 보고 여운이 제일 오래 남았던 게임 OST 하나만 추천해 주세요!"
+    }
   ],
   "luckyDraw": {
     "title": "LUCKY DRAW",
-    "subtitle": "시청자 경품 추첨 이벤트",
-    "prizeName": "게임발굴단 연말 스페셜 게임키 & 굿즈 세트",
-    "sponsor": "PRESENTED BY 게임발굴단 파트너",
-    "winnerNote": "유튜브 라이브 채팅 참여자 중 실시간 추첨"
+    "subtitle": "시청자 실시간 룰렛 추첨 (3 · 3 · 4 총 10명)",
+    "prizeName": "CFK 한정판 · 세가 패키지/코드/굿즈 · CDPR 엣지러너 2 굿즈 · 멤버 사인 머그컵",
+    "sponsor": "PRESENTED BY CFK · SEGA · CD PROJEKT RED · 게임발굴단",
+    "winnerNote": "당일 구글폼 응모 시청자 대상 총 3회 실시간 추첨"
   }
 }

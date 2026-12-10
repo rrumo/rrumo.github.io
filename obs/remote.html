@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>발굴단 GOTY 2026 — OBS 방송 리모컨</title>
-  <link rel="icon" href="assets/balguldan-logo.webp" type="image/webp">
+  <link rel="icon" href="../assets/balguldan-logo.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
@@ -245,12 +245,13 @@
 <body>
   <header>
     <div class="brand">
-      <img src="assets/balguldan-logo.webp" alt="게임발굴단">
+      <img src="../assets/balguldan-logo.webp" alt="게임발굴단">
       <b>발굴단 GOTY 2026 방송 리모컨</b>
     </div>
     <div class="conn-group">
       <span class="pill"><i class="dot" id="serverDot"></i><span id="serverStatus">동기화 서버 연결 중…</span></span>
       <span class="pill"><i class="dot" id="obsDot"></i><span id="obsStatus">OBS 장면 연동 미연결 (선택)</span></span>
+      <a class="ctrl-btn" href="roulette.html" target="_blank" style="padding:6px 12px; text-decoration:none; border-color:var(--gold-hi); color:var(--gold-hi); background:rgba(217,169,60,0.14);">🎰 미니 룰렛 열기</a>
       <a class="ctrl-btn" href="simulator.html" target="_blank" style="padding:6px 12px; text-decoration:none; border-color:var(--gold); color:var(--gold-hi);">가상 방송 시뮬레이터</a>
       <a class="ctrl-btn" href="overlay.html?preview=1" target="_blank" style="padding:6px 12px; text-decoration:none;">오버레이 새 창 열기</a>
     </div>
@@ -282,8 +283,8 @@
 
       <section class="card">
         <h2>
-          <span>2. 시상 부문 선택 (7개 부문)</span>
-          <span class="hint">선택 시 현재 모드가 해당 부문으로 갱신됩니다</span>
+          <span id="catSectionTitle">2. 시상 부문 선택 (6개 부문)</span>
+          <span class="hint">선택 시 현재 모드가 해당 부문으로 갱신</span>
         </h2>
         <div class="cat-list" id="catList"></div>
       </section>
@@ -300,10 +301,10 @@
         </div>
         <div class="scene-grid" id="obsSceneButtons">
           <button class="ctrl-btn" data-scene="01_오프닝_대기">01_오프닝_대기</button>
-          <button class="ctrl-btn" data-scene="02_메인_토크_2인">02_메인_토크_2인</button>
-          <button class="ctrl-btn" data-scene="03_멤버_단체_5인">03_멤버_단체_5인</button>
-          <button class="ctrl-btn" data-scene="04_시상식_발표">04_시상식_발표</button>
-          <button class="ctrl-btn" data-scene="05_럭키드로우_엔딩">05_럭키드로우_엔딩</button>
+          <button class="ctrl-btn" data-scene="02_레이아웃1_B스튜디오_5인토크">02_레이아웃1_5인토크</button>
+          <button class="ctrl-btn" data-scene="03_레이아웃2_2026리캡_화면공유">03_레이아웃2_2026리캡</button>
+          <button class="ctrl-btn" data-scene="04_레이아웃2_미니룰렛_럭키드로우">04_레이아웃2_미니룰렛</button>
+          <button class="ctrl-btn" data-scene="05_레이아웃3_사전시상영상_풀스크린">05_레이아웃3_풀스크린시상</button>
         </div>
       </section>
 
@@ -340,25 +341,29 @@
         </div>
         <div class="row">
           <button class="ctrl-btn" id="applyLtBtn">자막 적용</button>
-          <button class="ctrl-btn" data-lt-preset="오프닝 토크|2026 게임발굴단 연말 시상식">오프닝</button>
-          <button class="ctrl-btn" data-lt-preset="시상식 1부|멤버별 선정 부문 발표">시상 1부</button>
-          <button class="ctrl-btn" data-lt-preset="시상식 2부|게임 오브 더 이어 & 올해의 멤버">시상 2부</button>
-          <button class="ctrl-btn" data-lt-preset="애프터파티|시청자 실시간 Q&A">애프터파티</button>
+          <button class="ctrl-btn" data-lt-preset="오프닝|12.30 WED · 20:00 LIVE · 당일 럭키드로우 응모 안내">오프닝</button>
+          <button class="ctrl-btn" data-lt-preset="2026 리캡|숫자로 보는 2026 채널 결산 · 분기별 타임라인 & 비하인드">2026 리캡</button>
+          <button class="ctrl-btn" data-lt-preset="시상식 전반|올해의 영상 · 올해의 리플레이 · 올해의 멤버">시상식 전반</button>
+          <button class="ctrl-btn" data-lt-preset="시상식 후반 & GOTY|올해의 위즐로라이크 · 멤버스 초이스 · GOTY">시상식 후반 &amp; GOTY</button>
+          <button class="ctrl-btn" data-lt-preset="ASK THE CAST|실시간 Q&A · 피날레 럭키드로우 (3·3·4 총 10명)">ASK THE CAST</button>
         </div>
       </section>
 
       <section class="card">
-        <h2><span>오프닝 대기 문구 &amp; 럭키드로우 당첨자</span></h2>
+        <h2>
+          <span>오프닝 대기 문구 &amp; 럭키드로우 (3·3·4 추첨)</span>
+          <a class="ctrl-btn" href="roulette.html" target="_blank" style="padding:5px 12px; text-decoration:none; border-color:var(--gold-hi); color:var(--gold-hi);">🎰 미니 룰렛 열기</a>
+        </h2>
         <div class="field">
           <label for="standbyInput">대기 화면 안내 문구</label>
           <div class="row">
-            <input id="standbyInput" type="text" value="20:00 시작 예정" style="flex:1;">
+            <input id="standbyInput" type="text" value="12.30 WED · 20:00 LIVE" style="flex:1;">
             <button class="ctrl-btn" id="applyStandbyBtn">적용</button>
           </div>
         </div>
         <div class="field">
-          <label for="luckyPrizeInput">럭키드로우 경품명</label>
-          <input id="luckyPrizeInput" type="text" value="게임발굴단 연말 스페셜 게임키 & 굿즈 세트">
+          <label for="luckyPrizeInput">럭키드로우 경품명 (CFK · 세가 · CDPR · 사인 머그컵 · 1등 경품)</label>
+          <input id="luckyPrizeInput" type="text" value="CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈">
         </div>
         <div class="field">
           <label for="luckyWinnerInput">당첨자 닉네임 (입력 후 송출 시 화면에 🎉 당첨 배너 등장)</label>
@@ -508,6 +513,7 @@
         }
       );
 
+      document.getElementById("catSectionTitle").textContent = `2. 시상 부문 선택 (${RESULTS.categories.length}개 부문)`;
       document.getElementById("catList").innerHTML = RESULTS.categories
         .map(
           (c, idx) =>

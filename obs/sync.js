@@ -4,7 +4,9 @@
 (function () {
   const STORAGE_KEY = "balguldan_goty_obs_state_v1";
   const CHANNEL_NAME = "balguldan_goty_obs_channel_v1";
-  const IS_LOCAL = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  const IS_LOCAL =
+    (location.hostname === "127.0.0.1" || location.hostname === "localhost") &&
+    (location.port === "8780" || new URLSearchParams(location.search).get("sse") === "1");
 
   const DEFAULT_STATE = {
     mode: "STANDBY",
@@ -13,8 +15,8 @@
     lowerThirdTitle: "발굴단 GOTY 2026",
     lowerThirdSub: "시청자가 뽑고, 발굴단이 시상합니다",
     questionId: "q1",
-    standbyCountdown: "20:00 시작 예정",
-    luckyPrize: "게임발굴단 연말 스페셜 게임키 & 굿즈 세트",
+    standbyCountdown: "12.30 WED · 20:00 LIVE",
+    luckyPrize: "CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈",
     luckySponsor: "PRESENTED BY 게임발굴단 파트너",
     luckyWinner: "",
     revision: 1,

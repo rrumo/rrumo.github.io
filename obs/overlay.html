@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920, initial-scale=1">
   <title>발굴단 GOTY 2026 — OBS 오버레이</title>
+  <link rel="icon" href="../assets/balguldan-logo.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600..900;1,6..96,500..700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Song+Myung&display=swap">
@@ -586,6 +587,10 @@
 
     const esc = (s = "") =>
       String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fixAsset = (u = "") =>
+      (!location.pathname.replace(/\\/g, "/").includes("/obs/") && String(u).startsWith("../assets/"))
+        ? String(u).slice(3)
+        : String(u || "");
 
     async function loadResults() {
       const res = await fetch("results.json?t=" + Date.now());
@@ -635,11 +640,11 @@
         stage.innerHTML = `
           <div class="scrim">
             <div class="standby-box">
-              <img class="standby-logo" src="assets/balguldan-logo.webp" alt="게임발굴단">
+              <img class="standby-logo" src="../assets/balguldan-logo.webp" alt="게임발굴단">
               <span class="standby-kicker">THE 2026 YEAR-END AWARDS</span>
               <h1 class="standby-title gold-text">GOTY 2026</h1>
               <p class="standby-sub">시청자가 뽑고, 발굴단이 시상합니다</p>
-              <div class="standby-pill">${esc(STATE.standbyCountdown || "20:00 라이브 시작 예정")}</div>
+              <div class="standby-pill">${esc(STATE.standbyCountdown || "12.30 WED · 20:00 LIVE")}</div>
             </div>
           </div>
         `;
@@ -652,7 +657,7 @@
             <div class="intro-card">
               ${
                 cat.curator
-                  ? `<div class="curator-badge"><img src="${esc(cat.curator.avatar)}" alt="${esc(cat.curator.name)}">${esc(cat.curator.name)} 선정</div>`
+                  ? `<div class="curator-badge"><img src="${esc(fixAsset(cat.curator.avatar))}" alt="${esc(cat.curator.name)}">${esc(cat.curator.name)} 선정</div>`
                   : `<span class="standby-kicker">SPECIAL AWARD</span>`
               }
               <div class="intro-line"></div>
@@ -665,7 +670,7 @@
       }
 
       if (mode === "NOMINEES") {
-        const isMember = cat.type === "member";
+        const isFive = cat.type === "member" || Boolean(cat.fiveGrid) || (cat.nominees && cat.nominees.length === 5);
         stage.innerHTML = `
           <div class="scrim">
             <div class="scene-head">
@@ -673,20 +678,21 @@
                 <span class="scene-head-tag">NOMINEES</span>
                 <h1>${esc(cat.title)}</h1>
               </div>
-              <span class="scene-head-tag">${cat.nominees.length} NOMINEES</span>
+              <span class="scene-head-tag">${(cat.nominees || []).length} NOMINEES</span>
             </div>
-            <div class="nom-grid ${isMember ? "five" : ""}">
-              ${cat.nominees
+            <div class="nom-grid ${isFive ? "five" : ""}">
+              ${(cat.nominees || [])
                 .map((n, idx) => {
-                  const media = n.pixel
-                    ? `<div class="pixel-stage"><img src="${esc(n.image)}" alt="${esc(n.title)}"></div>`
-                    : `<img class="cover" src="${esc(n.image)}" alt="${esc(n.title)}">`;
+                  const isPortrait = Boolean(n.pixel || n.tbd);
+                  const media = isPortrait
+                    ? `<div class="pixel-stage"><img src="${esc(fixAsset(n.image))}" alt="${esc(n.title)}"></div>`
+                    : `<img class="cover" src="${esc(fixAsset(n.image))}" alt="${esc(n.title)}">`;
                   return `
                     <div class="nom-card" style="animation-delay:${idx * 75}ms">
                       ${media}
                       <div class="nom-meta">
                         <b>${esc(n.title)}</b>
-                        ${n.pixel ? "" : `<span>${esc(n.studio)}</span>`}
+                        ${n.pixel ? "" : `<span>${esc(n.studio || "")}</span>`}
                       </div>
                     </div>
                   `;
@@ -699,8 +705,8 @@
       }
 
       if (mode === "RESULTS_BAR") {
-        const sorted = [...cat.nominees].sort((a, b) => b.votes - a.votes);
-        const maxPct = Math.max(...sorted.map((x) => x.pct), 1);
+        const sorted = [...(cat.nominees || [])].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
+        const maxPct = Math.max(...sorted.map((x) => Number(x.pct) || 0), 1);
         stage.innerHTML = `
           <div class="scrim">
             <div class="scene-head">
@@ -708,24 +714,26 @@
                 <span class="scene-head-tag">VIEWERS' VOTE RESULTS</span>
                 <h1>${esc(cat.title)}</h1>
               </div>
-              <span class="scene-head-tag">TOTAL ${RESULTS.totalVoters.toLocaleString()} VOTES</span>
+              <span class="scene-head-tag">TOTAL ${(Number(RESULTS.totalVoters) || 0).toLocaleString()} VOTES</span>
             </div>
             <div class="bars-wrap">
               ${sorted
                 .slice(0, 5)
                 .map((n, idx) => {
-                  const widthPct = Math.max(8, Math.round((n.pct / maxPct) * 100));
+                  const pctVal = Number(n.pct) || 0;
+                  const votesVal = Number(n.votes) || 0;
+                  const widthPct = Math.max(8, Math.round((pctVal / maxPct) * 100));
                   return `
                     <div class="bar-row ${idx === 0 ? "rank-1" : ""}" style="animation-delay:${idx * 90}ms">
                       <div class="bar-rank">${idx + 1}</div>
-                      <img class="bar-thumb ${n.pixel ? "pixel" : ""}" src="${esc(n.image)}" alt="${esc(n.title)}">
+                      <img class="bar-thumb ${n.pixel || n.tbd ? "pixel" : ""}" src="${esc(fixAsset(n.image))}" alt="${esc(n.title)}">
                       <div class="bar-info">
                         <div class="bar-name">${esc(n.title)}</div>
                         <div class="bar-track"><div class="bar-fill" data-target="${widthPct}"></div></div>
                       </div>
                       <div class="bar-score">
-                        <b>${n.pct.toFixed(1)}%</b>
-                        <span>${n.votes.toLocaleString()}표</span>
+                        <b>${pctVal.toFixed(1)}%</b>
+                        <span>${votesVal.toLocaleString()}표</span>
                       </div>
                     </div>
                   `;
@@ -745,10 +753,16 @@
       }
 
       if (mode === "WINNER") {
-        const winner = [...cat.nominees].sort((a, b) => b.votes - a.votes)[0];
-        const mediaHtml = winner.pixel
-          ? `<div class="winner-media pixel-box"><img src="${esc(winner.image)}" alt="${esc(winner.title)}"></div>`
-          : `<div class="winner-media"><img class="cover" src="${esc(winner.image)}" alt="${esc(winner.title)}"></div>`;
+        const winner = [...(cat.nominees || [])].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0))[0];
+        if (!winner) {
+          stage.innerHTML = "";
+          return;
+        }
+        const pctVal = Number(winner.pct) || 0;
+        const votesVal = Number(winner.votes) || 0;
+        const mediaHtml = (winner.pixel || winner.tbd)
+          ? `<div class="winner-media pixel-box"><img src="${esc(fixAsset(winner.image))}" alt="${esc(winner.title)}"></div>`
+          : `<div class="winner-media"><img class="cover" src="${esc(fixAsset(winner.image))}" alt="${esc(winner.title)}"></div>`;
         stage.innerHTML = `
           <div class="scrim">
             <div class="winner-stage">
@@ -757,10 +771,10 @@
                 <span class="winner-badge">2026 WINNER</span>
                 <div class="winner-cat">${esc(cat.title)}</div>
                 <h1 class="winner-title">${esc(winner.title)}</h1>
-                ${winner.pixel ? "" : `<div class="winner-meta">${esc(winner.studio)}</div>`}
+                ${winner.pixel ? "" : `<div class="winner-meta">${esc(winner.studio || "")}</div>`}
                 <div class="winner-stat">
-                  <b>${winner.pct.toFixed(1)}%</b>
-                  <span>${winner.votes.toLocaleString()}표 획득</span>
+                  <b>${pctVal.toFixed(1)}%</b>
+                  <span>${votesVal.toLocaleString()}표 획득</span>
                 </div>
               </div>
             </div>
@@ -777,7 +791,7 @@
         }
         stage.innerHTML = `
           <div class="qa-float-wrap">
-            <img class="qa-avatar ${q.isLogo ? "logo" : ""}" src="${esc(q.avatar)}" alt="${esc(q.target)}">
+            <img class="qa-avatar ${q.isLogo ? "logo" : ""}" src="${esc(fixAsset(q.avatar))}" alt="${esc(q.target)}">
             <div>
               <div class="qa-head">To. ${esc(q.target)} · 시청자 ${esc(q.nickname)}</div>
               <p class="qa-text">“${esc(q.content)}”</p>

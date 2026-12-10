@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>발굴단 GOTY 2026 — 실제 방송 화면 시뮬레이터</title>
+  <link rel="icon" href="../assets/balguldan-logo.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Song+Myung&display=swap" rel="stylesheet" />
@@ -768,7 +769,7 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="assets/balguldan-logo.webp" alt="게임발굴단" />
+      <img src="../assets/balguldan-logo.webp" alt="게임발굴단" />
       <div class="brand-title">
         <strong>발굴단 GOTY 2026 · 실제 방송 화면 시뮬레이터</strong>
         <span>OBS 장면(JSON) + 투명 PNG 프레임 + 실시간 오버레이(overlay.html)가 합쳐져 송출되는 모습</span>
@@ -776,6 +777,7 @@
     </div>
     <div class="top-actions">
       <span class="pill"><i class="dot" id="sseDot"></i><span id="sseLabel">서버 연결 중…</span></span>
+      <a class="btn primary" href="roulette.html" target="_blank">🎰 미니 룰렛 열기 ↗</a>
       <a class="btn" href="remote.html" target="_blank">진행자 리모컨 새 창에서 열기 ↗</a>
     </div>
   </header>
@@ -815,8 +817,8 @@
 
               <!-- LAYER 2: REAL TRANSPARENT PNG FRAME -->
               <div class="obs-layer layer-2" id="layer2">
-                <img class="frame-img" id="frameImg" src="frames/frame_stage_main.png" alt="OBS 투명 PNG 프레임" />
-                <div class="layer-tag" id="frameTag">LAYER 2 (중간) · frame_stage_main.png</div>
+                <img class="frame-img" id="frameImg" src="frames/goty2026_layout_01_fullcam_chat.png" alt="OBS 투명 PNG 프레임" />
+                <div class="layer-tag" id="frameTag">LAYER 2 (중간) · goty2026_layout_01_fullcam_chat.png</div>
               </div>
 
               <!-- LAYER 3: REAL LIVE OVERLAY.HTML -->
@@ -919,39 +921,39 @@
   <script>
     const SCENES = {
       "01_오프닝_대기": {
-        short: "01 오프닝",
+        short: "01 오프닝 대기",
         frame: "frames/frame_stage_main.png",
         frameName: "frame_stage_main.png",
-        camDesc: "어두운 스테이지 배경 (배경_스테이지블랙)",
+        camDesc: "어두운 스테이지 배경 (12.30 WED · 20:00 LIVE)",
         camType: "stage"
       },
-      "02_메인_토크_2인": {
-        short: "02 2인 토크",
-        frame: "frames/frame_talk_2cam.png",
-        frameName: "frame_talk_2cam.png",
-        camDesc: "루모 · 노피디 2인 웹캠 (구멍에 딱 맞춤)",
-        camType: "2cam"
+      "02_레이아웃1_B스튜디오_5인토크": {
+        short: "02 레이아웃1 (5인 원캠)",
+        frame: "frames/goty2026_layout_01_fullcam_chat.png",
+        frameName: "goty2026_layout_01_fullcam_chat.png",
+        camDesc: "B 스튜디오 5인 16:9 메인캠 (1456×819 투명 컷아웃) + 우측 채팅창",
+        camType: "layout1"
       },
-      "03_멤버_단체_5인": {
-        short: "03 5인 단체",
-        frame: "frames/frame_talk_5cam.png",
-        frameName: "frame_talk_5cam.png",
-        camDesc: "멤버 5명 전원 웹캠/디스코드 화면",
-        camType: "5cam"
+      "03_레이아웃2_2026리캡_화면공유": {
+        short: "03 레이아웃2 (2026 리캡)",
+        frame: "frames/goty2026_layout_02_stage_cam_chat.png",
+        frameName: "goty2026_layout_02_stage_cam_chat.png",
+        camDesc: "좌측 2026 리캡 슬라이드 (1456×819) + 우상단 5인 캠 PIP (396×223)",
+        camType: "layout2_recap"
       },
-      "04_시상식_발표": {
-        short: "04 시상식 발표",
-        frame: "frames/frame_stage_main.png",
-        frameName: "frame_stage_main.png",
-        camDesc: "어두운 스테이지 배경 (배경_스테이지블랙)",
-        camType: "stage"
+      "04_레이아웃2_미니룰렛_럭키드로우": {
+        short: "04 레이아웃2 (미니 룰렛)",
+        frame: "frames/goty2026_layout_02_stage_cam_chat.png",
+        frameName: "goty2026_layout_02_stage_cam_chat.png",
+        camDesc: "좌측 미니 룰렛 웹 roulette.html (1456×819) + 우상단 5인 캠 PIP (396×223)",
+        camType: "layout2_roulette"
       },
-      "05_럭키드로우_엔딩": {
-        short: "05 럭키드로우",
-        frame: "frames/frame_watermark_live.png",
-        frameName: "frame_watermark_live.png",
-        camDesc: "라이브 스튜디오 배경 + 우상단 로고",
-        camType: "ending"
+      "05_레이아웃3_사전시상영상_풀스크린": {
+        short: "05 레이아웃3 (풀스크린 시상)",
+        frame: "frames/goty2026_layout_03_fullscreen_video.png",
+        frameName: "goty2026_layout_03_fullscreen_video.png",
+        camDesc: "1920×1080 풀스크린 사전 시상 영상 / 인터랙티브 집계 그래픽",
+        camType: "layout3"
       }
     };
 
@@ -960,88 +962,91 @@
         num: "01",
         label: "오프닝 대기",
         scene: "01_오프닝_대기",
-        patch: { mode: "STANDBY", showLowerThird: false, standbyCountdown: "20:00 시작 예정" },
-        title: "방송 시작 전 오프닝 대기 화면",
-        desc: "방송 켜자마자 시청자가 보게 되는 대기 화면입니다. 2층의 금빛 테두리(frame_stage_main.png) 안에 3층의 로고와 시작 안내 문구(overlay.html)가 자동으로 겹쳐져 나옵니다.",
-        action: "OBS에서 '01_오프닝_대기' 장면을 켜고, 리모컨에서 [오프닝 대기 화면] 버튼만 누르면 끝입니다."
+        patch: { mode: "STANDBY", showLowerThird: false, standbyCountdown: "12.30 WED · 20:00 LIVE" },
+        title: "방송 시작 전 오프닝 대기 화면 (12.30 WED · 20:00 LIVE)",
+        desc: "방송 시작 전 대기 화면임. 금빛 테두리 프레임 안에 발굴단 GOTY 2026 타이틀과 12.30 WED · 20:00 LIVE 시작 안내 문구가 송출됨.",
+        action: "OBS에서 '01_오프닝_대기' 장면을 켜고 리모컨 [오프닝 대기 화면] 클릭"
       },
       {
         num: "02",
-        label: "2인 토크 + 자막",
-        scene: "02_메인_토크_2인",
+        label: "B스튜디오 5인 토크",
+        scene: "02_레이아웃1_B스튜디오_5인토크",
         patch: {
           mode: "CLEAR",
           showLowerThird: true,
-          lowerThirdTitle: "오프닝 토크 · 2026 게임 결산",
-          lowerThirdSub: "루모 · 노피디와 함께하는 연말 시상식"
+          lowerThirdTitle: "오프닝 · 2026 게임발굴단 연말 시상식",
+          lowerThirdSub: "12.30 WED · 20:00 LIVE · 당일 럭키드로우 응모 안내"
         },
-        title: "루모·노피디 2인 토크 + 하단 자막",
-        desc: "2층 PNG 액자(frame_talk_2cam.png)에 투명한 네모 구멍 2개가 뚫려 있어서, 1층에 배치한 실제 웹캠이 구멍으로 쏙 비쳐 보입니다. 3층 오버레이는 '화면 비우기' 상태라 웹캠을 가리지 않고, 왼쪽 아래 코너 자막만 깔끔하게 띄웁니다.",
-        action: "오른쪽 스위치에서 [2층 PNG 프레임]을 꺼보세요! 액자 뒤에 숨어 있던 원본 웹캠 사각형이 바로 드러납니다."
+        title: "레이아웃 1 — B 스튜디오 5인 원캠 (1456×819) + 우측 채팅창",
+        desc: "좌측 16:9 투명 컷아웃(24, 92, 1456×819)으로 B 스튜디오 5인 와이드 메인캠이 선명하게 비치고, 하단 위젯을 완전히 비워 필요할 때만 하단 자막이 깔끔하게 플로팅됨.",
+        action: "오른쪽 스위치에서 [2층 PNG 프레임]을 껐다 켜서 alpha=0 투명 컷아웃 구조를 확인 가능"
       },
       {
         num: "03",
-        label: "시청자 Q&A",
-        scene: "02_메인_토크_2인",
-        patch: { mode: "QA_CARD", questionId: "q1", showLowerThird: false },
-        title: "토크 중 시청자 질문 카드 띄우기",
-        desc: "2인 토크 화면은 그대로 둔 채, 아래 빈 공간에만 사전 접수된 시청자 질문 카드가 스르륵 올라옵니다. 웹캠 얼굴을 전혀 가리지 않도록 아래 여백 높이에 맞춰 설계했습니다.",
-        action: "리모컨의 [시청자 Q&A 큐]에서 읽고 싶은 질문을 클릭하면 방송 화면 하단에 즉시 뜹니다."
+        label: "2026 리캡 + PIP",
+        scene: "03_레이아웃2_2026리캡_화면공유",
+        patch: {
+          mode: "CLEAR",
+          showLowerThird: true,
+          lowerThirdTitle: "2026 리캡",
+          lowerThirdSub: "숫자로 보는 2026 채널 결산 · 분기별 타임라인 & 비하인드"
+        },
+        title: "레이아웃 2 (20:10) — 2026 리캡 스테이지 + 우상단 5인 캠 PIP",
+        desc: "좌측 1456×819 스테이지에 2026 리캡 자료를 띄우고, 우상단 396×223 샴페인 골드 테두리 PIP 창에 B 스튜디오 5인 리액션 캠을 동시 송출함.",
+        action: "OBS에서 '03_레이아웃2_2026리캡_화면공유' 장면 전환"
       },
       {
         num: "04",
-        label: "5인 완전체 토크",
-        scene: "03_멤버_단체_5인",
-        patch: { mode: "CLEAR", showLowerThird: false },
-        title: "멤버 5명 완전체 토크 화면",
-        desc: "노피디, 루모, 이솝, 위즐로, 손야희 5명의 디스코드/웹캠 화면이 5인 전용 PNG 프레임(frame_talk_5cam.png)에 깔끔하게 정돈됩니다. 이름표와 직함(HOST/PANEL)이 프레임에 미리 그려져 있어 따로 자막을 만들 필요가 없습니다.",
-        action: "OBS 장면만 '03_멤버_단체_5인'으로 바꾸면 2인에서 5인 레이아웃으로 한 번에 전환됩니다."
+        label: "시청자 Q&A 카드",
+        scene: "02_레이아웃1_B스튜디오_5인토크",
+        patch: { mode: "QA_CARD", questionId: "q1", showLowerThird: false },
+        title: "ASK THE CAST (22:10) — 토크 중 시청자 질문 카드 플로팅",
+        desc: "레이아웃 1 하단의 클린 여백 존 위로 사전 질문 및 실시간 채팅 Q&A 카드가 출연진 얼굴을 가리지 않고 올라옴.",
+        action: "리모컨 [4. 시청자 질문 큐시트]에서 질문 클릭"
       },
       {
         num: "05",
-        label: "후보 6작 공개",
-        scene: "04_시상식_발표",
+        label: "풀스크린 후보 공개",
+        scene: "05_레이아웃3_사전시상영상_풀스크린",
         patch: { mode: "NOMINEES", categoryIndex: 0, showLowerThird: false },
-        title: "시상식 부문 후보 6작품 공개",
-        desc: "본격적인 시상식 발표 단계입니다. results.json에 저장된 부문 정보와 스팀 게임 커버 6장, 선정 멤버 프로필이 3층 오버레이에 자동으로 배치됩니다. 일일이 PPT 슬라이드를 만들지 않아도 됩니다.",
-        action: "오른쪽 [시상 부문 바꾸기]에서 다른 부문이나 '07 올해의 멤버'를 눌러 바뀌는 모습을 확인해보세요."
+        title: "레이아웃 3 (20:45 / 21:25) — 풀스크린 사전 시상 영상 & 후보 공개",
+        desc: "사전 제작된 시상 영상 블록(1920×1080 60fps)과 실시간 투표 집계 오버레이를 크롭·레터박스 없이 풀스크린으로 송출하며 좌상단 LIVE·우상단 워터마크만 남김.",
+        action: "OBS '05_레이아웃3_사전시상영상_풀스크린' 장면 선택"
       },
       {
         num: "06",
         label: "득표율 그래프",
-        scene: "04_시상식_발표",
+        scene: "05_레이아웃3_사전시상영상_풀스크린",
         patch: { mode: "RESULTS_BAR", categoryIndex: 0, showLowerThird: false },
-        title: "사전 투표 득표율 실시간 애니메이션",
-        desc: "사전 투표 마감 후 집계한 득표수와 퍼센트가 금빛 막대그래프로 차오릅니다. 1위 후보는 금색 강조선으로 표시되어 시청자가 결과를 한눈에 읽을 수 있습니다.",
-        action: "리모컨에서 Space(스페이스바)를 한 번 누르면 [부문 소개 → 후보 6작 → 득표율 → 수상작] 순서로 자동 진행됩니다."
+        title: "시청자 투표 득표율 실시간 애니메이션",
+        desc: "집계된 득표수와 퍼센트가 샴페인 골드 막대그래프로 차오르며 1위 후보가 강조됨.",
+        action: "리모컨 Space 키로 [부문 소개 → 후보 공개 → 득표율 → 수상작] 순차 진행"
       },
       {
         num: "07",
         label: "수상작 발표",
-        scene: "04_시상식_발표",
+        scene: "05_레이아웃3_사전시상영상_풀스크린",
         patch: { mode: "WINNER", categoryIndex: 0, showLowerThird: false },
-        title: "최종 수상작(WINNER) 발표",
-        desc: "1위 수상작의 대형 포스터, 수상작 제목, 개발사, 총 득표수와 득표율이 화면 중앙에 화려하게 등장합니다. '07 올해의 멤버' 부문에서는 1위 멤버 픽셀 아트가 선명하게 뜹니다.",
-        action: "발표가 끝나면 Esc 키 한 번으로 오버레이를 비우고 다시 토크 화면으로 돌아갈 수 있습니다."
+        title: "최종 수상작(2026 WINNER) 발표",
+        desc: "수상작 커버와 득표율이 풀스크린 중앙에 공개됨.",
+        action: "발표 후 레이아웃 1(5인 토크) 장면으로 복귀해 수상 토크 진행"
       },
       {
         num: "08",
-        label: "럭키드로우",
-        scene: "05_럭키드로우_엔딩",
+        label: "미니 룰렛 (3·3·4)",
+        scene: "04_레이아웃2_미니룰렛_럭키드로우",
         patch: {
-          mode: "LUCKY_DRAW",
-          showLowerThird: false,
-          luckyPrize: "게임발굴단 연말 스페셜 게임키 & 굿즈 세트",
-          luckyWinner: "축하합니다! @발굴단시청자"
+          mode: "CLEAR",
+          showLowerThird: false
         },
-        title: "시청자 경품 추첨(럭키드로우) & 엔딩",
-        desc: "마지막 경품 추첨 장면에서는 가벼운 라이브 워터마크(frame_watermark_live.png)만 남고, 리모컨에 당첨자 닉네임을 입력해 누르면 화면 중앙에 금빛 당첨 배지가 즉시 뜹니다.",
-        action: "실제 방송에서는 리모컨 [럭키드로우] 칸에 당첨자 닉네임을 적고 [당첨자 발표 띄우기]만 누르면 됩니다."
+        title: "레이아웃 2 (21:20 · 22:05 · 22:10) — 미니 룰렛 웹 (3·3·4 총 10명 추첨)",
+        desc: "좌측 1456×819 스테이지에 자체 미니 룰렛 웹(obs/roulette.html)을 띄워 CFK·세가·CDPR·사인 머그컵·1등 경품을 3명·3명·4명 총 10명 추첨하며 이전 라운드 당첨자는 자동 제외됨.",
+        action: "상단 [🎰 미니 룰렛 열기] 클릭 → 구글폼 명단 붙여넣기 → H 키로 설정 서랍 숨김 → Space 추첨"
       }
     ];
 
-    const CAT_SHORT = [
-      "01 도파민", "02 연출", "03 스토리", "04 JRPG", "05 발굴작", "06 GOTY", "07 올해의 멤버"
+    let CAT_SHORT = [
+      "01 올해의 영상", "02 올해의 리플레이", "03 올해의 멤버", "04 위즐로라이크", "05 멤버스 초이스", "06 GOTY"
     ];
 
     const QA_IDS = ["q1", "q2", "q3", "q4", "q5", "q6"];
@@ -1062,48 +1067,78 @@
 
     function renderCamLayer(camType) {
       const host = $("camStage");
-      if (camType === "2cam") {
+      const castAvatars = [
+        { name: "손야희", role: "PANEL", img: "../assets/members/sonyahee.png" },
+        { name: "노피디", role: "PANEL", img: "../assets/members/nohpd.png" },
+        { name: "루모 (MC)", role: "HOST", img: "../assets/members/rrumo.png" },
+        { name: "위즐로", role: "PANEL", img: "../assets/members/weezlo.png" },
+        { name: "이솝", role: "PANEL", img: "../assets/members/aesop.png" }
+      ];
+      const mockChatHtml = `
+        <div style="position:absolute; left:1516px; top:154px; width:364px; display:flex; flex-direction:column; gap:14px; font-size:19px; color:#e9e2d6; opacity:0.88;">
+          <div><b style="color:#f3d992;">발굴단원_루모팬:</b> B 스튜디오 5인 완전체 대기 중!!</div>
+          <div><b style="color:#e5c158;">세가의아들:</b> 올해의 리플레이 후보 라인업 미쳤다</div>
+          <div><b style="color:#f3d992;">위즐로라이크장인:</b> 럭키드로우 구글폼 제출 완료!</div>
+          <div><b style="color:#e5c158;">밤샘라이브출석러:</b> 12.30 WED 20:00 본방사수 🔥</div>
+        </div>
+      `;
+
+      if (camType === "layout1") {
         host.innerHTML = `
-          <div class="mock-cam speaking" style="left:72px; top:210px; width:864px; height:486px;">
+          <div class="mock-cam speaking" style="left:24px; top:92px; width:1456px; height:819px; border-radius:12px;">
             <div class="cam-wave"><i></i><i></i><i></i></div>
-            <span class="cam-badge"><i class="cam-rec"></i>실제 웹캠 1 (루모)</span>
-            <div class="cam-avatar-wrap"><img src="assets/members/rrumo.png" alt="루모" /></div>
-            <div class="cam-sublabel">여기에 루모 실제 웹캠/디스코드 화면이 들어갑니다</div>
+            <span class="cam-badge"><i class="cam-rec"></i>B 스튜디오 16:9 단일 메인캠 (1456×819)</span>
+            <div style="display:flex; gap:26px; align-items:center; justify-content:center; margin-top:12px;">
+              ${castAvatars.map((m, idx) => `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+                  <div class="cam-avatar-wrap" style="width:${idx === 2 ? 176 : 148}px; height:${idx === 2 ? 176 : 148}px;">
+                    <img src="${m.img}" alt="${m.name}" />
+                  </div>
+                  <span style="font-weight:700; font-size:20px; color:${idx === 2 ? '#f3d992' : '#f4efe6'};">${m.name}</span>
+                </div>
+              `).join("")}
+            </div>
+            <div class="cam-sublabel" style="margin-top:26px;">반반 뒷벽(책장 + 무광 가랜드 데코 벽) + 전면 5인 테이블 실사 카메라 영역</div>
           </div>
-          <div class="mock-cam" style="left:984px; top:210px; width:864px; height:486px;">
-            <span class="cam-badge"><i class="cam-rec"></i>실제 웹캠 2 (노피디)</span>
-            <div class="cam-avatar-wrap"><img src="assets/members/nohpd.png" alt="노피디" /></div>
-            <div class="cam-sublabel">여기에 노피디 실제 웹캠/디스코드 화면이 들어갑니다</div>
+          ${mockChatHtml}
+        `;
+      } else if (camType === "layout2_recap" || camType === "layout2_roulette") {
+        const isRoulette = camType === "layout2_roulette";
+        host.innerHTML = `
+          <div class="mock-cam" style="left:24px; top:92px; width:1456px; height:819px; border-radius:12px; background:radial-gradient(ellipse 65% 55% at 50% 35%, rgba(229,193,88,0.18), #0a0908 75%);">
+            <span class="cam-badge"><i class="cam-rec"></i>${isRoulette ? "OBS 브라우저 소스 · roulette.html (1456×819)" : "2026 리캡 슬라이드 스테이지 (1456×819)"}</span>
+            <strong style="font-size:46px; color:#f3d992; letter-spacing:-0.02em;">
+              ${isRoulette ? "🎰 미니 룰렛 웹 (ROUND 1·2·3 · 총 10명 추첨)" : "📊 숫자로 보는 2026 채널 결산 & 분기별 타임라인"}
+            </strong>
+            <div class="cam-sublabel" style="margin-top:16px;">
+              ${isRoulette ? "CFK 한정판 · 세가 패키지/코드 · CDPR 엣지러너 2 굿즈 · 사인 머그컵 · 피날레 1등 경품" : "20:10 – 20:45 · 유튜브 스튜디오 지표 & 1Q~4Q 비하인드 토크"}
+            </div>
+          </div>
+          <div class="mock-cam compact speaking" style="left:1500px; top:92px; width:396px; height:223px; border-radius:12px;">
+            <span class="cam-badge" style="font-size:13px; padding:4px 10px; top:10px; right:10px;"><i class="cam-rec"></i>5인 캠 PIP (396×223)</span>
+            <div style="display:flex; gap:6px; align-items:center; margin-top:14px;">
+              ${castAvatars.map((m) => `<img src="${m.img}" alt="${m.name}" style="width:52px; height:52px; object-fit:contain; image-rendering:pixelated;" />`).join("")}
+            </div>
+            <div class="cam-sublabel" style="font-size:15px; margin-top:8px;">B 스튜디오 5인 리액션 캠</div>
+          </div>
+          <div style="position:absolute; left:1516px; top:398px; width:364px; display:flex; flex-direction:column; gap:14px; font-size:18px; color:#e9e2d6; opacity:0.88;">
+            <div><b style="color:#f3d992;">발굴단원_루모팬:</b> 제발 내 닉네임 나와라 🙏</div>
+            <div><b style="color:#e5c158;">페르소나마스터:</b> 사인 머그컵 탐난다!!</div>
+            <div><b style="color:#f3d992;">인디게임발굴러:</b> 3·3·4 총 10명 혜자네</div>
           </div>
         `;
-      } else if (camType === "5cam") {
-        const slots = [
-          { name: "루모", img: "assets/members/rrumo.png", x: 270, y: 130, w: 640, h: 360, speaking: true },
-          { name: "노피디", img: "assets/members/nohpd.png", x: 1010, y: 130, w: 640, h: 360, speaking: false },
-          { name: "이솝", img: "assets/members/aesop.png", x: 72, y: 595, w: 544, h: 306, speaking: false },
-          { name: "위즐로", img: "assets/members/weezlo.png", x: 688, y: 595, w: 544, h: 306, speaking: true },
-          { name: "손야희", img: "assets/members/sonyahee.png", x: 1304, y: 595, w: 544, h: 306, speaking: false }
-        ];
-        host.innerHTML = slots.map((s, idx) => `
-          <div class="mock-cam compact ${s.speaking ? "speaking" : ""}" style="left:${s.x}px; top:${s.y}px; width:${s.w}px; height:${s.h}px;">
-            ${s.speaking ? '<div class="cam-wave"><i></i><i></i><i></i></div>' : ""}
-            <span class="cam-badge"><i class="cam-rec"></i>캠 ${idx + 1} · ${s.name}</span>
-            <div class="cam-avatar-wrap"><img src="${s.img}" alt="${s.name}" /></div>
-            <div class="cam-sublabel">${s.name} 웹캠 자리</div>
-          </div>
-        `).join("");
-      } else if (camType === "ending") {
+      } else if (camType === "layout3") {
         host.innerHTML = `
-          <div class="stage-bg-hint" style="background:radial-gradient(ellipse 70% 55% at 50% 45%, rgba(217,169,60,0.22), #090705 72%);">
-            <strong>라이브 스튜디오 / 트레일러 배경 (1층)</strong>
-            <span>여기에 게임 트레일러나 엔딩 영상, 또는 진행자 전체 화면을 띄울 수 있습니다</span>
+          <div class="stage-bg-hint" style="background:radial-gradient(ellipse 70% 55% at 50% 45%, rgba(229,193,88,0.18), #08080a 74%);">
+            <strong>사전 제작 시상 영상 / 집계 그래픽 풀스크린 (1920×1080)</strong>
+            <span>크롭·레터박스 0% · 좌상단 LIVE 및 우상단 발굴단 GOTY 2026 워터마크만 유지</span>
           </div>
         `;
       } else {
         host.innerHTML = `
           <div class="stage-bg-hint">
             <strong>배경_스테이지블랙 (OBS 1층 기본 배경)</strong>
-            <span>시상식 발표·대기 화면 뒤를 안정적으로 받쳐주는 검은 무대 배경</span>
+            <span>12.30 WED · 20:00 LIVE · 시상식 대기 화면 배경</span>
           </div>
         `;
       }
@@ -1118,7 +1153,7 @@
       $("frameTag").textContent = `LAYER 2 (중간) · ${def.frameName}`;
       $("subL2").textContent = def.frame;
       $("subL1").textContent = def.camDesc;
-      $("fp1Txt").textContent = def.camType === "2cam" ? "2인 웹캠" : def.camType === "5cam" ? "5인 웹캠" : "무대 배경";
+      $("fp1Txt").textContent = def.camType === "layout1" ? "5인 메인캠" : def.camType.startsWith("layout2") ? "스테이지+PIP" : "무대 배경";
       $("fp2Txt").textContent = def.frameName;
       renderCamLayer(def.camType);
 
@@ -1228,10 +1263,21 @@
         if (btn) applyScene(btn.dataset.scene);
       });
 
-      // Build category chips
-      $("catChips").innerHTML = CAT_SHORT.map((name, i) => `
-        <button type="button" class="chip-btn" data-cat="${i}">${name}</button>
-      `).join("");
+      // Build category chips (dynamically synced with results.json)
+      function renderCatChips() {
+        $("catChips").innerHTML = CAT_SHORT.map((name, i) => `
+          <button type="button" class="chip-btn" data-cat="${i}">${name}</button>
+        `).join("");
+      }
+      renderCatChips();
+      fetch("results.json").then((r) => r.json()).then((data) => {
+        if (data && Array.isArray(data.categories) && data.categories.length > 0) {
+          CAT_SHORT = data.categories.map((c, i) => `${c.indexLabel || String(i + 1).padStart(2, "0")} ${c.title}`);
+          renderCatChips();
+          syncStateLabels();
+        }
+      }).catch(() => {});
+
       $("catChips").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-cat]");
         if (!btn) return;
@@ -1239,7 +1285,7 @@
         const awardModes = ["CATEGORY_INTRO", "NOMINEES", "RESULTS_BAR", "WINNER"];
         const nextPatch = { categoryIndex: catIdx };
         if (!awardModes.includes(currentState.mode)) {
-          applyScene("04_시상식_발표");
+          applyScene("05_레이아웃3_사전시상영상_풀스크린");
           nextPatch.mode = "NOMINEES";
           nextPatch.showLowerThird = false;
         }
@@ -1275,8 +1321,8 @@
       $("cycleQaBtn").addEventListener("click", () => {
         const curIdx = QA_IDS.indexOf(currentState.questionId);
         const nextId = QA_IDS[(curIdx + 1) % QA_IDS.length];
-        if (currentScene !== "02_메인_토크_2인" && currentScene !== "03_멤버_단체_5인") {
-          applyScene("02_메인_토크_2인");
+        if (currentScene !== "02_레이아웃1_B스튜디오_5인토크") {
+          applyScene("02_레이아웃1_B스튜디오_5인토크");
         }
         patchOverlay({ mode: "QA_CARD", questionId: nextId, showLowerThird: false });
       });

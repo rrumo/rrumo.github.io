@@ -1154,31 +1154,31 @@ html.has-reveal [data-reveal]:not(.is-in) {
           <tbody>
             <tr>
               <td class="tc num">20:00</td>
-              <td class="seg">오프닝<small>연말 인사 · 출연진 소개</small></td>
+              <td class="seg">오프닝</td>
             </tr>
             <tr>
               <td class="tc num">20:10</td>
-              <td class="seg">시상식 전반<small>올해의 클립 · 올해의 위즐로라이크 · 올해의 재발견</small></td>
+              <td class="seg">2026 리캡</td>
             </tr>
             <tr>
               <td class="tc num">20:45</td>
+              <td class="seg">시상식 전반<small>올해의 영상 · 올해의 리플레이 · 올해의 멤버</small></td>
+            </tr>
+            <tr>
+              <td class="tc num">21:20</td>
               <td class="seg">럭키드로우 #1</td>
             </tr>
             <tr class="is-peak">
-              <td class="tc num">20:50</td>
-              <td class="seg">시상식 후반 &amp; GOTY 발표<small>멤버스 초이스 · 올해의 멤버 · GOTY</small></td>
+              <td class="tc num">21:25</td>
+              <td class="seg">시상식 후반 &amp; GOTY 발표<small>올해의 위즐로라이크 · 멤버스 초이스 · GOTY</small></td>
             </tr>
             <tr>
-              <td class="tc num">21:30</td>
+              <td class="tc num">22:05</td>
               <td class="seg">럭키드로우 #2</td>
             </tr>
             <tr>
-              <td class="tc num">21:35</td>
-              <td class="seg">2026 리캡<small>숫자로 보는 2026 채널 결산과 분기별 타임라인</small></td>
-            </tr>
-            <tr>
               <td class="tc num">22:10</td>
-              <td class="seg">ASK THE CAST · 럭키드로우 #3<small>사전 질문 &amp; 실시간 채팅 Q&amp;A · 피날레 경품 추첨</small></td>
+              <td class="seg">ASK THE CAST · 럭키드로우 #3</td>
             </tr>
           </tbody>
         </table>
@@ -1359,32 +1359,20 @@ html.has-reveal [data-reveal]:not(.is-in) {
 (function () {
   const CATS = [
     {
-      num: '01', en: 'CLIP OF THE YEAR', title: '올해의 클립',
-      desc: '올해 게임발굴단 채널 최고의 명장면은?',
+      num: '01', en: 'VIDEO OF THE YEAR', title: '올해의 영상',
+      desc: '올해 게임발굴단 채널 최고의 명영상은?',
       art: 'radial-gradient(circle at 22% 82%, rgba(229,184,75,.38), transparent 58%), #131210',
       slots: 6
     },
     {
-      num: '02', en: 'WIZLO-LIKE OF THE YEAR', title: '올해의 위즐로라이크',
-      desc: '위즐로가 직접 엄선한 작품들 중 최고는?',
-      art: 'radial-gradient(circle at 78% 18%, rgba(246,220,141,.34), transparent 56%), #14120f',
-      slots: 6
-    },
-    {
-      num: '03', en: 'REDISCOVERY OF THE YEAR', title: '올해의 재발견',
-      desc: '게임발굴단에서 다시 조명한 비신작 중 최고는?',
+      num: '02', en: 'REPLAY OF THE YEAR', title: '올해의 리플레이',
+      desc: '올해 발굴단 영상으로 다시 봤을 때 가장 재밌었던 작품은?',
       art: 'radial-gradient(circle at 28% 24%, rgba(255,255,255,.14), transparent 52%), radial-gradient(circle at 80% 90%, rgba(229,184,75,.32), transparent 58%), #111114',
-      slots: 6
-    },
-    {
-      num: '04', en: "MEMBER'S CHOICE", title: '멤버스 초이스',
-      desc: '멤버들이 가장 인상 깊게 플레이한 게임 중 최고는?',
-      art: 'radial-gradient(circle at 50% 100%, rgba(229,184,75,.38), transparent 60%), linear-gradient(180deg, #171510 0%, #0d0d0f 100%)',
       slots: 5
     },
     {
-      num: '05', en: 'MEMBER OF THE YEAR', title: '올해의 멤버',
-      desc: '한 해 동안 가장 빛나는 활약을 보여준 최고의 멤버는?',
+      num: '03', en: 'MEMBER OF THE YEAR', title: '올해의 멤버',
+      desc: '올해 가장 빛나는 활약을 보여준 멤버는?',
       art: 'radial-gradient(circle at 50% 18%, rgba(246,220,141,.32), transparent 58%), #131211',
       members: [
         { name: '손야희', img: 'assets/members/sonyahee.png' },
@@ -1393,6 +1381,18 @@ html.has-reveal [data-reveal]:not(.is-in) {
         { name: '위즐로', img: 'assets/members/weezlo.png' },
         { name: '이솝', img: 'assets/members/aesop.png' }
       ]
+    },
+    {
+      num: '04', en: 'WIZLO-LIKE OF THE YEAR', title: '올해의 위즐로라이크',
+      desc: '위즐로가 엄선한 올해의 작품 중 시청자의 최고작은?',
+      art: 'radial-gradient(circle at 78% 18%, rgba(246,220,141,.34), transparent 56%), #14120f',
+      slots: 6
+    },
+    {
+      num: '05', en: "MEMBER'S CHOICE", title: '멤버스 초이스',
+      desc: '멤버들이 가장 인상 깊게 플레이한 게임 중 시청자의 최고작은?',
+      art: 'radial-gradient(circle at 50% 100%, rgba(229,184,75,.38), transparent 60%), linear-gradient(180deg, #171510 0%, #0d0d0f 100%)',
+      slots: 5
     },
     {
       num: '06', en: 'GAME OF THE YEAR', title: 'GOTY (올해의 게임)',

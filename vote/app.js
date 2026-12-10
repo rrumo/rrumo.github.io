@@ -159,9 +159,12 @@
   }
 
   function isCategoryVoted(cat) {
+    if (!cat) return false;
     const v = state.votes[cat.id];
     if (!v) return false;
     if (cat.type === "open") return Boolean(v.title && v.title.trim().length > 0);
+    if (cat.type === "member") return Boolean(v.id && Array.isArray(cat.nomineeIds) && cat.nomineeIds.includes(v.id));
+    if (Array.isArray(cat.nominees)) return Boolean(v.id && cat.nominees.some((n) => n.id === v.id));
     return Boolean(v.id);
   }
 
@@ -170,6 +173,7 @@
   }
 
   function getPickLabel(cat) {
+    if (!cat) return "";
     const v = state.votes[cat.id];
     if (!isCategoryVoted(cat)) return "";
     if (cat.type === "open") return v.title.trim();
@@ -177,7 +181,7 @@
       const m = getMember(v.id);
       return m ? m.name : "";
     }
-    const nom = cat.nominees.find((n) => n.id === v.id);
+    const nom = Array.isArray(cat.nominees) ? cat.nominees.find((n) => n.id === v.id) : null;
     return nom ? nom.title : "";
   }
 
@@ -267,25 +271,38 @@
 
     if (cat.type === "clip") {
       const selectedId = state.votes[cat.id]?.id;
+      const isFive = cat.fiveGrid || cat.nominees.length === 5;
       bodyHTML = `
-        <div class="nominee-grid">
+        <div class="nominee-grid${isFive ? " is-five" : ""}">
           ${cat.nominees
-            .map((nom) => {
+            .map((nom, idx) => {
               const sel = selectedId === nom.id;
+              const codeLabel = nom.code || String(idx + 1).padStart(2, "0");
+              const clipImg = nom.image || nom.thumbnail || "";
+              const clipUrl = nom.url || nom.watchUrl || nom.link || "";
               return `
-                <article class="nominee-card ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
-                  <div class="clip-media">
+                <article class="nominee-card nominee-card--clip ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
+                  <div class="clip-media${clipImg ? " has-thumb" : ""}">
+                    ${
+                      clipImg
+                        ? `<img class="clip-media__thumb" src="${esc(clipImg)}" alt="${esc(nom.title)}" width="480" height="270" loading="lazy" decoding="async">`
+                        : ""
+                    }
                     <span class="voted-seal">✓ 투표 완료</span>
                     <div class="clip-media__top">
-                      <span class="clip-media__code num">${esc(nom.code)}</span>
+                      <span class="clip-media__code num">${esc(codeLabel)}</span>
                     </div>
                     <div class="clip-media__bottom">
-                      <span class="clip-media__play" aria-hidden="true">▶</span>
+                      ${
+                        clipUrl
+                          ? `<a class="clip-ext-link" href="${esc(clipUrl)}" target="_blank" rel="noopener">원본 영상 보기 <span aria-hidden="true">↗</span></a>`
+                          : ""
+                      }
                     </div>
                   </div>
                   <div class="nominee-meta">
                     <h3>${esc(nom.title)}</h3>
-                    <p>${esc(nom.studio)}</p>
+                    ${nom.studio ? `<p>${esc(nom.studio)}</p>` : ""}
                   </div>
                   <button type="button" class="vote-cta" aria-pressed="${sel}">${sel ? "✓ 투표 완료" : "투표"}</button>
                 </article>
@@ -303,20 +320,23 @@
             .map((nom) => {
               const sel = selectedId === nom.id;
               const picker = nom.pickerId ? getMember(nom.pickerId) : null;
+              const isTbd = Boolean(nom.tbd || !nom.image || /assets\/members\//.test(nom.image));
+              const imgSrc = nom.image || (picker ? picker.avatar : "../assets/balguldan-logo.webp");
               return `
-                <article class="nominee-card ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
-                  <div class="poster-media">
+                <article class="nominee-card${isTbd ? " is-tbd" : ""} ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
+                  <div class="poster-media${isTbd ? " poster-media--tbd" : ""}">
+                    ${isTbd ? `<span class="tbd-badge num">12.16 공개</span>` : ""}
                     <span class="voted-seal">✓ 투표 완료</span>
                     ${
                       picker
                         ? `<span class="picker-badge"><img src="${esc(picker.avatar)}" alt="">${esc(picker.name)} PICK</span>`
                         : ""
                     }
-                    <img src="${esc(nom.image)}" alt="${esc(nom.title)}" width="460" height="215" loading="lazy" decoding="async">
+                    <img class="poster-media__img" src="${esc(imgSrc)}" alt="${esc(nom.title)}" width="${isTbd ? "128" : "460"}" height="${isTbd ? "128" : "215"}" loading="lazy" decoding="async">
                   </div>
                   <div class="nominee-meta">
                     <h3>${esc(nom.title)}</h3>
-                    <p>${esc(nom.studio)}</p>
+                    ${nom.studio ? `<p>${esc(nom.studio)}</p>` : ""}
                   </div>
                   <button type="button" class="vote-cta" aria-pressed="${sel}">${sel ? "✓ 투표 완료" : "투표"}</button>
                 </article>
@@ -452,11 +472,25 @@
 
   function bindBallotEvents(cat) {
     if (cat.type === "choice" || cat.type === "clip") {
+      document.querySelectorAll(".clip-media__thumb").forEach((img) => {
+        img.addEventListener("error", () => {
+          const media = img.closest(".clip-media");
+          if (media) media.classList.remove("has-thumb");
+          img.remove();
+        });
+      });
+      document.querySelectorAll(".clip-ext-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+      });
       const cards = [...document.querySelectorAll(".nominee-card")];
       cards.forEach((card) => {
-        card.addEventListener("click", () => {
+        card.addEventListener("click", (e) => {
+          if (e.target && e.target.closest && e.target.closest(".clip-ext-link")) return;
           const nomId = card.dataset.nomId;
           const nom = cat.nominees.find((n) => n.id === nomId);
+          if (!nom) return;
           state.votes[cat.id] = { id: nomId };
           saveState();
           cards.forEach((c) => {
@@ -810,12 +844,15 @@
   function buildVoteLabels() {
     const byId = Object.fromEntries(DATA.categories.map((c) => [c.id, c]));
     const goty = state.votes["goty-open"] || {};
+    const replayCat = byId["replay-of-the-year"] || byId["replay"] || byId["rediscovery"];
+    const replayLabel = getPickLabel(replayCat);
     return {
       clip: getPickLabel(byId["clip-of-the-year"]),
-      wizlo: getPickLabel(byId["wizlo-like"]),
-      rediscovery: getPickLabel(byId["rediscovery"]),
-      membersChoice: getPickLabel(byId["members-choice"]),
+      replay: replayLabel,
+      rediscovery: replayLabel,
       member: getPickLabel(byId["member-of-the-year"]),
+      wizlo: getPickLabel(byId["wizlo-like"]),
+      membersChoice: getPickLabel(byId["members-choice"]),
       gotyTitle: (goty.title || "").trim(),
       gotyReason: (goty.reason || "").trim()
     };
