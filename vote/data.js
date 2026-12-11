@@ -1,4 +1,4 @@
-// 2026 게임발굴단 GOTY 투표 데이터 (확정 01~06 방송 진행 순서 통일 + Q & A)
+// 2026 게임발굴단 GOTY 투표 데이터 (확정 01~06 방송 진행 순서 통일 + 전 부문 후보 가나다 순 정렬 + Q & A)
 
 window.GOTY_DATA = {
   homeUrl: "../",
@@ -6,7 +6,7 @@ window.GOTY_DATA = {
   // 비워두면 로컬 미리보기 모드로 동작합니다.
   apiUrl: "https://script.google.com/macros/s/AKfycbymLxTeNlPGUiIFZ4NfDrh61JndWB1isS9JoU1I97KjEIrI3ltj3SPuVkQ9Zrp9HUtg/exec",
 
-  // 질문 탭 대상 (전체 + 멤버 5인, 홈페이지 CAST 순서 통일)
+  // 질문 탭 대상 (전체 + 멤버 5인 가나다 순)
   qaTargets: [
     {
       id: "all",
@@ -14,23 +14,23 @@ window.GOTY_DATA = {
       avatar: "../assets/balguldan-logo.webp",
       isLogo: true
     },
-    { id: "sonyahee", name: "손야희", avatar: "../assets/members/sonyahee.png" },
-    { id: "rrumo", name: "루모", avatar: "../assets/members/rrumo.png" },
     { id: "nohpd", name: "노피디", avatar: "../assets/members/nohpd.png" },
+    { id: "rrumo", name: "루모", avatar: "../assets/members/rrumo.png" },
+    { id: "sonyahee", name: "손야희", avatar: "../assets/members/sonyahee.png" },
     { id: "weezlo", name: "위즐로", avatar: "../assets/members/weezlo.png" },
     { id: "aesop", name: "이솝", avatar: "../assets/members/aesop.png" }
   ],
 
-  // 발굴단 멤버 5인 (홈페이지 CAST 순서 통일)
+  // 발굴단 멤버 5인 (가나다 순)
   members: [
-    { id: "sonyahee", name: "손야희", avatar: "../assets/members/sonyahee.png" },
-    { id: "rrumo", name: "루모", avatar: "../assets/members/rrumo.png" },
     { id: "nohpd", name: "노피디", avatar: "../assets/members/nohpd.png" },
+    { id: "rrumo", name: "루모", avatar: "../assets/members/rrumo.png" },
+    { id: "sonyahee", name: "손야희", avatar: "../assets/members/sonyahee.png" },
     { id: "weezlo", name: "위즐로", avatar: "../assets/members/weezlo.png" },
     { id: "aesop", name: "이솝", avatar: "../assets/members/aesop.png" }
   ],
 
-  // 확정 6개 부문 (방송 진행 순서 01~06 통일: 전반 01~03 / 후반 04~06)
+  // 확정 6개 부문 (방송 진행 순서 01~06 통일: 전반 01~03 / 후반 04~06, 전 부문 후보 가나다 순)
   categories: [
     {
       id: "clip-of-the-year",
@@ -61,24 +61,24 @@ window.GOTY_DATA = {
           studio: "조회수 5.7천 · 노피디·클라크·루모"
         },
         {
-          id: "c3",
-          code: "03",
-          videoId: "vYvRg7cBs5g",
-          youtube_id: "vYvRg7cBs5g",
-          url: "https://www.youtube.com/watch?v=vYvRg7cBs5g",
-          image: "https://i.ytimg.com/vi/vYvRg7cBs5g/maxresdefault.jpg",
-          title: "열정과다 신입이 들어왔다...",
-          studio: "조회수 3.3만 · 손야희·노피디·루모·위즐로·이솝"
-        },
-        {
           id: "c4",
-          code: "04",
+          code: "03",
           videoId: "eTlaOFU4MD8",
           youtube_id: "eTlaOFU4MD8",
           url: "https://www.youtube.com/watch?v=eTlaOFU4MD8",
           image: "https://i.ytimg.com/vi/eTlaOFU4MD8/maxresdefault.jpg",
           title: "스위치2가 닌텐도다움을 잃었다고?",
           studio: "조회수 5.0만 · 위즐로·루모·이솝"
+        },
+        {
+          id: "c3",
+          code: "04",
+          videoId: "vYvRg7cBs5g",
+          youtube_id: "vYvRg7cBs5g",
+          url: "https://www.youtube.com/watch?v=vYvRg7cBs5g",
+          image: "https://i.ytimg.com/vi/vYvRg7cBs5g/maxresdefault.jpg",
+          title: "열정과다 신입이 들어왔다...",
+          studio: "조회수 3.3만 · 손야희·노피디·루모·위즐로·이솝"
         },
         {
           id: "c5",
@@ -109,17 +109,17 @@ window.GOTY_DATA = {
       type: "clip",
       fiveGrid: true,
       title: "올해의 리플레이",
-      description: "올해 발굴단 영상으로 다시 봤을 때 가장 재밌었던 작품은?",
+      description: "신작은 아니지만, 영상으로 다시 만나 가장 반가웠던 게임은?",
       nominees: [
         {
-          id: "r1",
+          id: "r5",
           code: "01",
-          videoId: "ihf5AdO3h_A",
-          youtube_id: "ihf5AdO3h_A",
-          url: "https://www.youtube.com/watch?v=ihf5AdO3h_A",
-          image: "https://i.ytimg.com/vi/ihf5AdO3h_A/maxresdefault.jpg",
-          title: "페르소나 4 골든",
-          studio: "조회수 2.2만 · 위즐로·루모"
+          videoId: "lx-C6RIZf2w",
+          youtube_id: "lx-C6RIZf2w",
+          url: "https://www.youtube.com/watch?v=lx-C6RIZf2w",
+          image: "https://i.ytimg.com/vi/lx-C6RIZf2w/maxresdefault.jpg",
+          title: "언더테일",
+          studio: "조회수 5.7천 · 루모·노피디"
         },
         {
           id: "r2",
@@ -132,18 +132,8 @@ window.GOTY_DATA = {
           studio: "조회수 2.0만 · 루모·노피디"
         },
         {
-          id: "r3",
-          code: "03",
-          videoId: "JkwT-IJGRns",
-          youtube_id: "JkwT-IJGRns",
-          url: "https://www.youtube.com/watch?v=JkwT-IJGRns",
-          image: "https://i.ytimg.com/vi/JkwT-IJGRns/maxresdefault.jpg",
-          title: "페르소나 5 로얄",
-          studio: "조회수 2.3만 · 위즐로·루모"
-        },
-        {
           id: "r4",
-          code: "04",
+          code: "03",
           videoId: "N97ISqq9glc",
           youtube_id: "N97ISqq9glc",
           url: "https://www.youtube.com/watch?v=N97ISqq9glc",
@@ -152,14 +142,24 @@ window.GOTY_DATA = {
           studio: "조회수 5.7만 · 위즐로·노피디·루모"
         },
         {
-          id: "r5",
+          id: "r1",
+          code: "04",
+          videoId: "ihf5AdO3h_A",
+          youtube_id: "ihf5AdO3h_A",
+          url: "https://www.youtube.com/watch?v=ihf5AdO3h_A",
+          image: "https://i.ytimg.com/vi/ihf5AdO3h_A/maxresdefault.jpg",
+          title: "페르소나 4 골든",
+          studio: "조회수 2.2만 · 위즐로·루모"
+        },
+        {
+          id: "r3",
           code: "05",
-          videoId: "lx-C6RIZf2w",
-          youtube_id: "lx-C6RIZf2w",
-          url: "https://www.youtube.com/watch?v=lx-C6RIZf2w",
-          image: "https://i.ytimg.com/vi/lx-C6RIZf2w/maxresdefault.jpg",
-          title: "언더테일",
-          studio: "조회수 5.7천 · 루모·노피디"
+          videoId: "JkwT-IJGRns",
+          youtube_id: "JkwT-IJGRns",
+          url: "https://www.youtube.com/watch?v=JkwT-IJGRns",
+          image: "https://i.ytimg.com/vi/JkwT-IJGRns/maxresdefault.jpg",
+          title: "페르소나 5 로얄",
+          studio: "조회수 2.3만 · 위즐로·루모"
         }
       ]
     },
@@ -170,7 +170,7 @@ window.GOTY_DATA = {
       type: "member",
       title: "올해의 멤버",
       description: "올해 가장 빛나는 활약을 보여준 멤버는?",
-      nomineeIds: ["sonyahee", "rrumo", "nohpd", "weezlo", "aesop"]
+      nomineeIds: ["nohpd", "rrumo", "sonyahee", "weezlo", "aesop"]
     },
     {
       id: "wizlo-like",
@@ -182,18 +182,11 @@ window.GOTY_DATA = {
       description: "위즐로가 엄선한 올해의 작품 중 시청자의 최고작은?",
       nominees: [
         {
-          id: "w1",
-          title: "하늘의 궤적 2nd",
-          studio: "니혼 팔콤",
-          steam_appid: "4225980",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4225980/bbb125533001618ca3cc9f3d1f56041a50411b3d/header_koreana.jpg?t=1790979567"
-        },
-        {
-          id: "w2",
-          title: "모험가 엘리엇의 천년 이야기",
-          studio: "스퀘어 에닉스",
-          steam_appid: "3483510",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3483510/9a89762942ab4c2a1c35b5b7cae6da407c0dcaf7/header_koreana.jpg"
+          id: "w4",
+          title: "007 퍼스트라이트",
+          studio: "IO 인터랙티브",
+          steam_appid: "3768760",
+          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/02b4d5a10e71ab41ed0258064800f9414852e90d/header_alt_assets_6.jpg?t=1796908549"
         },
         {
           id: "w3",
@@ -203,11 +196,11 @@ window.GOTY_DATA = {
           image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449410/637cea451261c30b65afe037ffe5fec6c901fd42/header_koreana.jpg?t=1793236123"
         },
         {
-          id: "w4",
-          title: "007 퍼스트라이트",
-          studio: "IO 인터랙티브",
-          steam_appid: "3768760",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/02b4d5a10e71ab41ed0258064800f9414852e90d/header_alt_assets_6.jpg?t=1796908549"
+          id: "w2",
+          title: "모험가 엘리엇의 천년 이야기",
+          studio: "스퀘어 에닉스",
+          steam_appid: "3483510",
+          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3483510/9a89762942ab4c2a1c35b5b7cae6da407c0dcaf7/header_koreana.jpg"
         },
         {
           id: "w5",
@@ -222,6 +215,13 @@ window.GOTY_DATA = {
           studio: "메가 크릿",
           steam_appid: "2868840",
           image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/b0958d387dc366211e0f353443710cfcf9fdb020/header.jpg"
+        },
+        {
+          id: "w1",
+          title: "하늘의 궤적 2nd",
+          studio: "니혼 팔콤",
+          steam_appid: "4225980",
+          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4225980/bbb125533001618ca3cc9f3d1f56041a50411b3d/header_koreana.jpg?t=1790979567"
         }
       ]
     },
@@ -235,12 +235,12 @@ window.GOTY_DATA = {
       description: "멤버들이 가장 인상 깊게 플레이한 게임 중 시청자의 최고작은?",
       nominees: [
         {
-          id: "m1",
-          pickerId: "sonyahee",
-          tbd: true,
-          title: "손야희의 픽 (수합 중)",
-          studio: "12.16 투표 오픈 시 공개",
-          image: "../assets/members/sonyahee.png"
+          id: "m3",
+          pickerId: "nohpd",
+          tbd: false,
+          title: "월희 -A piece of blue glass moon-",
+          studio: "TYPE-MOON",
+          image: "../assets/games/tsukihime.jpg"
         },
         {
           id: "m2",
@@ -252,12 +252,12 @@ window.GOTY_DATA = {
           image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/7f882f889630270d3d3fb93825ac6f55b55e7a6c/header.jpg?t=1793261976"
         },
         {
-          id: "m3",
-          pickerId: "nohpd",
+          id: "m1",
+          pickerId: "sonyahee",
           tbd: true,
-          title: "노피디의 픽 (수합 중)",
+          title: "손야희의 픽 (수합 중)",
           studio: "12.16 투표 오픈 시 공개",
-          image: "../assets/members/nohpd.png"
+          image: "../assets/members/sonyahee.png"
         },
         {
           id: "m4",
