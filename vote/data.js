@@ -43,6 +43,26 @@ window.GOTY_DATA = {
         {
           id: "c1",
           code: "01",
+          videoId: "t02Vm6sO6bs",
+          youtube_id: "t02Vm6sO6bs",
+          url: "https://www.youtube.com/watch?v=t02Vm6sO6bs",
+          image: "https://i.ytimg.com/vi/t02Vm6sO6bs/maxresdefault.jpg",
+          title: "28년 만에 돌아온 '창세기전 서풍의 광시곡 리마스터', 뭐가 달라졌나?",
+          studio: "조회수 13.7만 · 손야희·위즐로·노피디"
+        },
+        {
+          id: "c2",
+          code: "02",
+          videoId: "GrPmr_N8C5E",
+          youtube_id: "GrPmr_N8C5E",
+          url: "https://www.youtube.com/watch?v=GrPmr_N8C5E",
+          image: "https://i.ytimg.com/vi/GrPmr_N8C5E/maxresdefault.jpg",
+          title: "게임보다 먼저 기억나는 건 '패키지'였습니다",
+          studio: "조회수 2.9만 · 노피디·이솝"
+        },
+        {
+          id: "c3",
+          code: "03",
           videoId: "G_jnkopxwmU",
           youtube_id: "G_jnkopxwmU",
           url: "https://www.youtube.com/watch?v=G_jnkopxwmU",
@@ -51,34 +71,14 @@ window.GOTY_DATA = {
           studio: "조회수 2.7만 · 루모·이솝·노피디"
         },
         {
-          id: "c2",
-          code: "02",
+          id: "c4",
+          code: "04",
           videoId: "qaGwYIcXT8w",
           youtube_id: "qaGwYIcXT8w",
           url: "https://www.youtube.com/watch?v=qaGwYIcXT8w",
           image: "https://i.ytimg.com/vi/qaGwYIcXT8w/maxresdefault.jpg",
           title: "믿었던 친구에게 산 스팀덱이 벽돌이 되었습니다",
           studio: "조회수 5.7천 · 노피디·클라크·루모"
-        },
-        {
-          id: "c4",
-          code: "03",
-          videoId: "eTlaOFU4MD8",
-          youtube_id: "eTlaOFU4MD8",
-          url: "https://www.youtube.com/watch?v=eTlaOFU4MD8",
-          image: "https://i.ytimg.com/vi/eTlaOFU4MD8/maxresdefault.jpg",
-          title: "스위치2가 닌텐도다움을 잃었다고?",
-          studio: "조회수 5.0만 · 위즐로·루모·이솝"
-        },
-        {
-          id: "c3",
-          code: "04",
-          videoId: "vYvRg7cBs5g",
-          youtube_id: "vYvRg7cBs5g",
-          url: "https://www.youtube.com/watch?v=vYvRg7cBs5g",
-          image: "https://i.ytimg.com/vi/vYvRg7cBs5g/maxresdefault.jpg",
-          title: "열정과다 신입이 들어왔다...",
-          studio: "조회수 3.3만 · 손야희·노피디·루모·위즐로·이솝"
         },
         {
           id: "c5",
@@ -93,12 +93,12 @@ window.GOTY_DATA = {
         {
           id: "c6",
           code: "06",
-          videoId: "MuGKbFmmsOs",
-          youtube_id: "MuGKbFmmsOs",
-          url: "https://www.youtube.com/watch?v=MuGKbFmmsOs",
-          image: "https://i.ytimg.com/vi/MuGKbFmmsOs/maxresdefault.jpg",
-          title: "'포가튼사가 리메이크' 원작자에게 직접 물었습니다",
-          studio: "조회수 2.0만 · 노피디·손야희·이원술"
+          videoId: "d7hxijCGj6Y",
+          youtube_id: "d7hxijCGj6Y",
+          url: "https://www.youtube.com/watch?v=d7hxijCGj6Y",
+          image: "https://i.ytimg.com/vi/d7hxijCGj6Y/maxresdefault.jpg",
+          title: "지금해도 재밌는 메가드라이브 명작 TOP 7",
+          studio: "조회수 4.0만 · 손야희·노피디·이솝"
         }
       ]
     },
