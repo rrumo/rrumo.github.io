@@ -319,10 +319,11 @@
         {
           "id": "m1",
           "pickerId": "sonyahee",
-          "tbd": true,
-          "title": "손야희의 픽 (수합 중)",
-          "studio": "12.16 투표 오픈 시 공개",
-          "image": "../assets/members/sonyahee.png",
+          "tbd": false,
+          "title": "파이널 판타지 레조넌스",
+          "studio": "스퀘어 에닉스",
+          "steam_appid": "3259780",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3259780/710da43babb2043f9f6ad0e50023e31167d94708/header.jpg?t=1796385715",
           "votes": 356,
           "pct": 27.7
         },

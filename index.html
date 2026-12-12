@@ -468,6 +468,20 @@ h1, h2, h3, h4, p { margin: 0; }
   margin-top: 6px;
 }
 .hero-actions .tga-btn { min-width: 240px; }
+.tga-btn--ghost {
+  background: transparent;
+  color: var(--white);
+  box-shadow: inset 0 0 0 1.5px rgba(229, 184, 75, .55);
+}
+.tga-btn--ghost:hover { box-shadow: inset 0 0 0 1.5px rgba(229, 184, 75, .9), 0 12px 28px -12px rgba(229, 184, 75, .35); }
+.tga-btn.is-locked {
+  cursor: not-allowed;
+  opacity: .62;
+  filter: none;
+  transform: none;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22);
+}
+.tga-btn.is-locked .vote-cta__lock { font-size: 13px; }
 
 @media (max-width: 960px) {
   .home-hero__inner { grid-template-columns: 1fr; padding-block: 12px 36px; gap: 16px; }
@@ -1034,6 +1048,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
   .tga-card:hover, .tga-card:active, .rail-btn:hover, .rail-btn:active { transform: none; }
 }
 </style>
+<link rel="stylesheet" href="assets/motion/motion.css?v=1">
 </head>
 <body>
 <a class="skip-link visually-hidden" href="#main">본문 바로가기</a>
@@ -1097,7 +1112,27 @@ html.has-reveal [data-reveal]:not(.is-in) {
       </div>
       <div class="hero-actions">
         <a class="tga-btn" href="#categories">6개 시상 부문 보기</a>
+        <a class="tga-btn tga-btn--ghost is-locked" id="voteCta" role="link" aria-disabled="true" title="12월 16일 00:00 오픈"><span class="vote-cta__lock" aria-hidden="true">🔒</span><span class="vote-cta__label">12.16 투표 오픈</span></a>
       </div>
+      <script>
+      (function () {
+        var OPEN_AT = Date.parse('2026-12-16T00:00:00+09:00');
+        var cta = document.getElementById('voteCta');
+        if (!cta) return;
+        function unlock() {
+          cta.href = 'vote/';
+          cta.classList.remove('is-locked');
+          cta.removeAttribute('aria-disabled');
+          cta.removeAttribute('role');
+          cta.removeAttribute('title');
+          cta.innerHTML = '<span class="vote-cta__label">투표하러 가기 →</span>';
+        }
+        var wait = OPEN_AT - Date.now();
+        if (wait <= 0) return unlock();
+        cta.addEventListener('click', function (e) { if (cta.classList.contains('is-locked')) e.preventDefault(); });
+        if (wait < 2147483647) setTimeout(unlock, wait + 500);
+      })();
+      </script>
     </div>
   </div>
 </section>
@@ -1317,25 +1352,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
   addEventListener('resize', update, { passive: true });
   update();
 
-  // Progressive Apple scroll-triggered reveals (compositor-only, respects reduced-motion)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    document.querySelectorAll('.sec-bar, .cue-wrap, .credit-card').forEach((el, i) => {
-      if (!el.hasAttribute('data-reveal')) {
-        el.setAttribute('data-reveal', '');
-        if (el.classList.contains('credit-card')) el.style.setProperty('--rd', `${(i % 3) * 55}ms`);
-      }
-    });
-    document.documentElement.classList.add('has-reveal');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
-  }
+  // Scroll-linked motion (section hand-off, scrubbed reveals, parallax) lives in assets/motion/motion.js.
 })();
 
 // 3. Mobile navigation drawer.
@@ -1465,7 +1482,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
 
     if (animate && !reduceMotion && detail.animate) {
       detail.getAnimations().forEach((a) => a.cancel());
-      detail.animate(
+      if (!window.__VT_ACTIVE__) detail.animate(
         [
           { opacity: 0.35, transform: `translateX(${dir * 18}px)` },
           { opacity: 1, transform: 'translateX(0)' }
@@ -1485,7 +1502,9 @@ html.has-reveal [data-reveal]:not(.is-in) {
   }
 
   cards.forEach((btn, i) => btn.addEventListener('click', () => {
-    renderDetail(i, true);
+    if (i === current) return;
+    const run = () => renderDetail(i, true);
+    if (window.Motion) window.Motion.vt(run, { dir: i > current ? 1 : -1, scope: 'detail' }); else run();
     btn.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
   }));
 
@@ -1679,5 +1698,6 @@ html.has-reveal [data-reveal]:not(.is-in) {
   }
 })();
 </script>
+<script src="assets/motion/motion.js?v=1" defer></script>
 </body>
 </html>

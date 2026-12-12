@@ -208,7 +208,15 @@
     }
   }
 
+  /* Same-document hand-off via shared motion layer (falls back to instant swap). */
+  const withVT = (fn, opts) => (window.Motion ? window.Motion.vt(fn, opts) : fn());
+
   function switchView(view) {
+    if (view === state.view) { switchViewNow(view); return; }
+    withVT(() => switchViewNow(view), { dir: view === "qa" ? 1 : -1, scope: "view" });
+  }
+
+  function switchViewNow(view) {
     if (trophyCleanup) {
       trophyCleanup();
       trophyCleanup = null;
@@ -250,7 +258,7 @@
         const prev = state.catIndex;
         if (idx === prev) return;
         state.catIndex = idx;
-        renderBallot(idx > prev ? 1 : -1);
+        withVT(() => renderBallot(idx > prev ? 1 : -1), { dir: idx > prev ? 1 : -1, scope: "cat" });
       });
     });
   }
@@ -439,7 +447,7 @@
     if (!reduceMotion && $("#ballotStage").animate) {
       const stageEl = $("#ballotStage");
       stageEl.getAnimations().forEach((a) => a.cancel());
-      if (dir !== 0) {
+      if (dir !== 0 && !window.__VT_ACTIVE__) {
         stageEl.animate(
           [
             { opacity: 0.25, transform: `translateX(${dir * 22}px)` },
@@ -448,7 +456,8 @@
           { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
       }
-      stageEl.querySelectorAll(".nominee-card, .member-card, .goty-open-layout").forEach((el, i) => {
+      // Media develop-in is handled by the shared motion layer; keep the stagger only as a fallback.
+      if (!window.Motion) stageEl.querySelectorAll(".nominee-card, .member-card, .goty-open-layout").forEach((el, i) => {
         el.animate(
           [
             { opacity: 0, transform: "translateY(12px) scale(0.985)" },
@@ -838,7 +847,7 @@
   /* ---------------- GLOBAL EVENTS ---------------- */
   function moveCategory(delta) {
     state.catIndex = (state.catIndex + delta + DATA.categories.length) % DATA.categories.length;
-    renderBallot(delta >= 0 ? 1 : -1);
+    withVT(() => renderBallot(delta >= 0 ? 1 : -1), { dir: delta >= 0 ? 1 : -1, scope: "cat" });
   }
 
   function buildVoteLabels() {

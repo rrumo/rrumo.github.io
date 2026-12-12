@@ -243,6 +243,15 @@ window.GOTY_DATA = {
           image: "../assets/games/tsukihime.jpg"
         },
         {
+          id: "m1",
+          pickerId: "sonyahee",
+          tbd: false,
+          title: "파이널 판타지 레조넌스",
+          studio: "스퀘어 에닉스",
+          steam_appid: "3259780",
+          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3259780/710da43babb2043f9f6ad0e50023e31167d94708/header.jpg?t=1796385715"
+        },
+        {
           id: "m2",
           pickerId: "rrumo",
           tbd: false,
@@ -250,14 +259,6 @@ window.GOTY_DATA = {
           studio: "S-GAME",
           steam_appid: "4115450",
           image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/7f882f889630270d3d3fb93825ac6f55b55e7a6c/header.jpg?t=1793261976"
-        },
-        {
-          id: "m1",
-          pickerId: "sonyahee",
-          tbd: true,
-          title: "손야희의 픽 (수합 중)",
-          studio: "12.16 투표 오픈 시 공개",
-          image: "../assets/members/sonyahee.png"
         },
         {
           id: "m4",
