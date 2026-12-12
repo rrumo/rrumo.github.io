@@ -112,34 +112,6 @@ html.mx-arrive :is(main, .home-hero) { animation: mx-arrive .8s cubic-bezier(.22
   .mx [data-mx-scrub="cast"] { translate: 0 calc((1 - var(--p, 1)) * 48px); }
 }
 
-/* ===== 5. CONTEXT CURSOR ===== */
-.mx-cursor { position: fixed; inset: 0; z-index: 10000; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
-.mx-cursor-on .mx-cursor { opacity: 1; }
-.mx-cursor.is-out { opacity: 0; }
-.mx-cursor__ring {
-  position: absolute; left: 0; top: 0;
-  display: grid; place-items: center;
-  border: 1.5px solid rgba(229, 184, 75, .85);
-  will-change: transform, width, height;
-  transition: background-color .25s ease, border-color .25s ease, opacity .2s ease, scale .2s cubic-bezier(.34, 1.56, .64, 1);
-}
-.mx-cursor__dot {
-  position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--gold-hi);
-  transition: opacity .18s ease;
-}
-.mx-cursor__label { font: 700 11px/1 var(--sans); letter-spacing: .12em; color: var(--ink-dark); white-space: nowrap; opacity: 0; transition: opacity .18s ease; }
-.mx-cursor[data-mode="hover"] .mx-cursor__ring { background: rgba(229, 184, 75, .12); }
-.mx-cursor[data-mode="label"] .mx-cursor__ring { background: var(--gold); border-color: rgba(14, 13, 10, .55); box-shadow: 0 0 0 1px rgba(246, 220, 141, .5), 0 10px 30px -6px rgba(0, 0, 0, .7); }
-.mx-cursor__label { font-size: 12px; }
-.mx-cursor[data-mode="label"] .mx-cursor__label { opacity: 1; }
-.mx-cursor[data-mode="snap"] .mx-cursor__ring { background: rgba(246, 220, 141, .08); border-color: rgba(246, 220, 141, .6); }
-.mx-cursor:is([data-mode="label"], [data-mode="snap"], [data-mode="text"]) .mx-cursor__dot { opacity: 0; }
-.mx-cursor[data-mode="text"] .mx-cursor__ring { opacity: 0; }
-.mx-cursor.is-press .mx-cursor__ring { scale: .86; }
-html.mx-cursor-on, html.mx-cursor-on * { cursor: none !important; }
-html.mx-cursor-on :is(input, textarea, select, [contenteditable="true"]) { cursor: text !important; }
-
 /* ===== 6. MEDIA SHOWCASE: tilt + glare, develop-in, spotlight ===== */
 .mx .nominee-grid, .mx .cat-rail, .mx .cast-lineup { perspective: 1100px; }
 :where(.mx-tilt) { position: relative; }

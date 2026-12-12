@@ -1,6 +1,6 @@
 /* 발굴단 GOTY 2026 — shared motion layer (home + vote)
    1 section hand-off · 2 page/route transitions · 3 parallax · 4 scroll-scrubbed motion
-   5 context cursor · 6 media showcase (tilt, glare, develop, spotlight) · 7 micro-interactions
+   6 media showcase (tilt, glare, develop, spotlight) · 7 micro-interactions
    Uses individual transform properties (translate / rotate / scale) so existing hover transforms keep working. */
 (() => {
   'use strict';
@@ -117,45 +117,6 @@
     });
   }
 
-  /* ---------- 5. CURSOR ---------- */
-  const SNAP = '.rail-btn, .cat-dot, .mode-tab, .site-header__nav-link, .home-link, .tga-btn, .social-tile, .mobile-nav__toggle, .vote-cta, .site-header__brand';
-  let cur = null;
-  if (FINE) {
-    cur = { el: d.createElement('div'), x: -100, y: -100, rx: -100, ry: -100, w: 34, h: 34, tw: 34, th: 34, rad: 999, mode: 'default', label: '', snapEl: null, shown: false };
-    cur.el.className = 'mx-cursor';
-    cur.el.setAttribute('aria-hidden', 'true');
-    cur.el.innerHTML = '<div class="mx-cursor__ring"><span class="mx-cursor__label"></span></div><div class="mx-cursor__dot"></div>';
-    d.body.appendChild(cur.el);
-    cur.ring = cur.el.firstChild; cur.lab = cur.ring.firstChild; cur.dot = cur.el.lastChild;
-  }
-  function resolveCursor(t) {
-    if (!t || !t.closest) return { m: 'default' };
-    let el;
-    if ((el = t.closest('[data-cursor]'))) return { m: 'label', label: el.dataset.cursor };
-    if (t.closest('input, textarea, select, [contenteditable="true"]')) return { m: 'text' };
-    if (t.closest('.clip-ext-link')) return { m: 'label', label: 'WATCH ↗' };
-    if ((el = t.closest(SNAP))) return el.disabled ? { m: 'default' } : { m: 'snap', el };
-    if (t.closest('.stage, .trophy-stage')) return { m: 'label', label: '‹ DRAG ›' };
-    if ((el = t.closest('.nominee-card, .member-card'))) {
-      return { m: 'label', label: el.classList.contains('selected') ? '✓ PICKED' : el.classList.contains('is-tbd') ? 'SOON' : 'VOTE' };
-    }
-    if (t.closest('.tga-card')) return { m: 'label', label: 'OPEN' };
-    if (t.closest('.cast-member')) return { m: 'label', label: 'CAST' };
-    if (t.closest('a, button, [role="tab"], label, summary')) return { m: 'hover' };
-    return { m: 'default' };
-  }
-  function applyCursor(st) {
-    if (!cur) return;
-    cur.mode = st.m; cur.snapEl = st.el || null;
-    cur.el.dataset.mode = st.m;
-    const label = st.label || '';
-    if (label !== cur.label) { cur.label = label; cur.lab.textContent = label; }
-    if (st.m === 'label') { cur.tw = cur.th = Math.max(76, 22 + label.length * 8.2); cur.rad = 999; }
-    else if (st.m === 'hover') { cur.tw = cur.th = 54; cur.rad = 999; }
-    else if (st.m === 'default') { cur.tw = cur.th = 34; cur.rad = 999; }
-    else if (st.m === 'snap') { const cs = getComputedStyle(st.el); cur.rad = (parseFloat(cs.borderTopLeftRadius) || 4) + 4; }
-  }
-
   /* ---------- 6. MEDIA: tilt + glare ---------- */
   const TILT = '.nominee-card, .member-card, .tga-card, .cast-member';
   const tilts = new Map(); // el -> {x,y,tx,ty,gx,gy}
@@ -171,19 +132,13 @@
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       px = e.clientX; py = e.clientY; lastTarget = e.target; pointerDirty = true;
-      if (cur && !cur.shown) { cur.shown = true; cur.rx = px; cur.ry = py; root.classList.add('mx-cursor-on'); }
       if (IS_HOME) { thx = px / innerWidth * 2 - 1; thy = py / innerHeight * 2 - 1; }
     }, { passive: true });
-    d.documentElement.addEventListener('mouseleave', () => cur && cur.el.classList.add('is-out'));
-    d.documentElement.addEventListener('mouseenter', () => cur && cur.el.classList.remove('is-out'));
-    addEventListener('pointerdown', () => cur && cur.el.classList.add('is-press'));
-    addEventListener('pointerup', () => { if (cur) cur.el.classList.remove('is-press'); setTimeout(() => { pointerDirty = true; }, 30); });
+    addEventListener('pointerup', () => { setTimeout(() => { pointerDirty = true; }, 30); });
   }
 
   function pointerFrame() {
     const t = lastTarget;
-    // cursor state
-    if (cur) applyCursor(resolveCursor(t && t.isConnected ? t : d.elementFromPoint(px, py)));
     if (RM) return;
     // tilt target
     const te = t && t.closest ? t.closest(TILT) : null;
@@ -222,22 +177,6 @@
   function frame() {
     if (pointerDirty) { pointerDirty = false; pointerFrame(); }
     if (scrollDirty && !RM) { scrollDirty = false; computeScroll(); }
-
-    // cursor
-    if (cur && cur.shown) {
-      let cx = px, cy = py;
-      if (cur.mode === 'snap' && cur.snapEl && cur.snapEl.isConnected) {
-        const r = cur.snapEl.getBoundingClientRect();
-        cur.tw = r.width + 10; cur.th = r.height + 10;
-        cx = r.left + r.width / 2 + (px - (r.left + r.width / 2)) * 0.14;
-        cy = r.top + r.height / 2 + (py - (r.top + r.height / 2)) * 0.14;
-      }
-      const k = RM ? 1 : 0.22;
-      cur.rx += (cx - cur.rx) * k; cur.ry += (cy - cur.ry) * k;
-      cur.w += (cur.tw - cur.w) * k; cur.h += (cur.th - cur.h) * k;
-      cur.ring.style.cssText = `width:${cur.w.toFixed(1)}px;height:${cur.h.toFixed(1)}px;border-radius:${cur.rad}px;transform:translate3d(${(cur.rx - cur.w / 2).toFixed(1)}px,${(cur.ry - cur.h / 2).toFixed(1)}px,0)`;
-      cur.dot.style.transform = `translate3d(${px - 3}px,${py - 3}px,0)`;
-    }
 
     if (!RM) {
       // tilt springs
