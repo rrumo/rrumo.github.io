@@ -180,6 +180,7 @@ button, input, textarea { font: inherit; color: inherit; }
   z-index: 100;
 }
 .site-header__bar {
+  position: relative;
   min-height: var(--header-h);
   background: rgba(8, 8, 9, .78);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -215,12 +216,22 @@ button, input, textarea { font: inherit; color: inherit; }
   width: auto;
   object-fit: contain;
 }
+.site-header__titles {
+  display: grid;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, .2);
+}
 .site-header__wordmark {
   font: 700 15px/1 var(--sans);
   letter-spacing: .12em;
   text-transform: uppercase;
-  padding-left: 14px;
-  border-left: 1px solid rgba(255, 255, 255, .2);
+}
+.site-header__period {
+  font: 600 12.5px/1 var(--kr);
+  letter-spacing: .02em;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 /* Apple-style Segmented Control with physical sliding spring pill */
@@ -314,30 +325,14 @@ button, input, textarea { font: inherit; color: inherit; }
   color: var(--gold-hi);
 }
 
-/* White Announcement Bar + Gold Ballot Progress Hairline */
-.site-ticker {
-  position: relative;
-  min-height: var(--ticker-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 9px 20px;
-  background: var(--white);
-  color: var(--ink-dark);
-  font: 600 clamp(13px, 1.3vw, 15.5px)/1.25 var(--kr);
-  letter-spacing: .03em;
-  text-align: center;
-}
-.site-ticker strong { font-weight: 700; }
-.site-ticker__sep { color: var(--gold-end); font-weight: 700; }
+/* Gold Ballot Progress Hairline (header bottom) */
 .progress-rail {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(14, 13, 10, .12);
+  bottom: -1px;
+  height: 2px;
+  background: transparent;
   overflow: hidden;
 }
 .progress-fill {
@@ -600,21 +595,6 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
 .nominee-card.is-tbd:hover .poster-media--tbd .poster-media__img {
   transform: scale(1.06);
 }
-.tbd-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border-radius: var(--radius-btn);
-  background: rgba(8, 8, 9, .84);
-  border: 1px dashed rgba(229, 184, 75, .48);
-  font: 700 11.5px/1 var(--sans);
-  letter-spacing: .06em;
-  color: var(--gold-hi);
-}
 @media (prefers-reduced-motion: reduce) {
   .nominee-card:hover .poster-media__img,
   .nominee-card.is-tbd:hover .poster-media--tbd .poster-media__img { transform: none; }
@@ -628,7 +608,7 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   background:
     radial-gradient(circle at 22% 84%, rgba(229, 184, 75, .28), transparent 58%),
     var(--surface);
@@ -659,31 +639,9 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
   background:
     linear-gradient(180deg, rgba(8, 8, 9, .58) 0%, rgba(8, 8, 9, .08) 42%, rgba(8, 8, 9, .62) 100%);
 }
-.clip-media__top,
 .clip-media__bottom {
   position: relative;
   z-index: 2;
-}
-.clip-media__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.clip-media__code {
-  font: 700 20px/1 var(--serif);
-  color: var(--gold-hi);
-}
-.clip-media.has-thumb .clip-media__code {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border-radius: var(--radius-btn);
-  background: rgba(8, 8, 9, .86);
-  border: 1px solid var(--line-gold);
-  font: 700 12.5px/1 var(--sans);
-  letter-spacing: .1em;
-  color: var(--gold-hi);
 }
 .clip-media__bottom {
   display: flex;
@@ -707,7 +665,7 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
 .picker-badge {
   position: absolute;
   left: 10px;
-  bottom: 10px;
+  top: 10px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -853,7 +811,7 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
   .member-card:hover .member-stage img { transform: none; }
 }
 .member-name-box {
-  padding: 18px 16px;
+  padding: 18px 20px;
   text-align: center;
 }
 .member-name-box h3 {
@@ -1199,7 +1157,7 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 960px) {
-  :root { --header-h: 68px; --ticker-h: 42px; }
+  :root { --header-h: 68px; }
   .nominee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nominee-grid.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nominee-grid.is-five .nominee-card,
@@ -1222,7 +1180,9 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
 }
 @media (max-width: 680px) {
   .site-header__inner { flex-wrap: wrap; row-gap: 6px; }
-  .site-header__wordmark { display: none; }
+  .site-header__titles { padding-left: 12px; gap: 5px; }
+  .site-header__wordmark { font-size: 13px; }
+  .site-header__period { font-size: 11.5px; }
   .mode-tabs { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; }
   .mode-tab { justify-content: center; }
   .nominee-grid,

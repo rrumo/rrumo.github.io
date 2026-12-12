@@ -285,7 +285,6 @@
           ${cat.nominees
             .map((nom, idx) => {
               const sel = selectedId === nom.id;
-              const codeLabel = nom.code || String(idx + 1).padStart(2, "0");
               const clipImg = nom.image || nom.thumbnail || "";
               const clipUrl = nom.url || nom.watchUrl || nom.link || "";
               return `
@@ -297,9 +296,6 @@
                         : ""
                     }
                     <span class="voted-seal">✓ 투표 완료</span>
-                    <div class="clip-media__top">
-                      <span class="clip-media__code num">${esc(codeLabel)}</span>
-                    </div>
                     <div class="clip-media__bottom">
                       ${
                         clipUrl
@@ -333,7 +329,6 @@
               return `
                 <article class="nominee-card${isTbd ? " is-tbd" : ""} ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
                   <div class="poster-media${isTbd ? " poster-media--tbd" : ""}">
-                    ${isTbd ? `<span class="tbd-badge num">12.16 공개</span>` : ""}
                     <span class="voted-seal">✓ 투표 완료</span>
                     ${
                       picker
@@ -410,7 +405,7 @@
       <div class="cat-header">
         <div class="cat-head-left">
           <div class="cat-kicker-row">
-            <span class="sec-kicker num">${esc(cat.indexLabel)} · ${esc(cat.en)}</span>
+            <span class="sec-kicker">${esc(cat.en)}</span>
             ${
               curator
                 ? `<span class="curator-chip"><img src="${esc(curator.avatar)}" alt="">${esc(curator.name)} 선정</span>`
@@ -418,7 +413,6 @@
             }
           </div>
           <h1 class="cat-title${cat.isGoty ? " is-goty" : ""}">${esc(cat.title)}</h1>
-          <p class="cat-desc">${esc(cat.description)}</p>
         </div>
         <span class="status-pill ${voted ? "done" : ""}" id="catStatusPill">
           ${voted ? `✓ ${esc(pickLabel)}` : "미선택"}

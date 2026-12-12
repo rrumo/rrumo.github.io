@@ -186,42 +186,42 @@ window.GOTY_DATA = {
           title: "007 퍼스트라이트",
           studio: "IO 인터랙티브",
           steam_appid: "3768760",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/02b4d5a10e71ab41ed0258064800f9414852e90d/header_alt_assets_6.jpg?t=1796908549"
+          image: "../assets/games/007-first-light.webp"
         },
         {
           id: "w3",
           title: "교토 재너두 앵화한무",
           studio: "니혼 팔콤",
           steam_appid: "4449410",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449410/637cea451261c30b65afe037ffe5fec6c901fd42/header_koreana.jpg?t=1793236123"
+          image: "../assets/games/kyoto-xanadu.webp"
         },
         {
           id: "w2",
           title: "모험가 엘리엇의 천년 이야기",
           studio: "스퀘어 에닉스",
           steam_appid: "3483510",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3483510/9a89762942ab4c2a1c35b5b7cae6da407c0dcaf7/header_koreana.jpg"
+          image: "../assets/games/adventurer-elliot.webp"
         },
         {
           id: "w5",
           title: "뮤제닉스",
           studio: "에드먼드 맥밀런 · 타일러 글레이엘",
           steam_appid: "686060",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/686060/aa8075d11165fef4d4d0d09c156f0da0623b5da1/header.jpg"
+          image: "../assets/games/mewgenics.webp"
         },
         {
           id: "w6",
           title: "슬레이 더 스파이어 2",
           studio: "메가 크릿",
           steam_appid: "2868840",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/b0958d387dc366211e0f353443710cfcf9fdb020/header.jpg"
+          image: "../assets/games/slay-the-spire-2.webp"
         },
         {
           id: "w1",
           title: "하늘의 궤적 2nd",
           studio: "니혼 팔콤",
           steam_appid: "4225980",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4225980/bbb125533001618ca3cc9f3d1f56041a50411b3d/header_koreana.jpg?t=1790979567"
+          image: "../assets/games/trails-sky-2nd.webp"
         }
       ]
     },
@@ -240,7 +240,7 @@ window.GOTY_DATA = {
           tbd: false,
           title: "월희 -A piece of blue glass moon-",
           studio: "TYPE-MOON",
-          image: "../assets/games/tsukihime.jpg"
+          image: "../assets/games/tsukihime.webp"
         },
         {
           id: "m1",
@@ -249,7 +249,7 @@ window.GOTY_DATA = {
           title: "파이널 판타지 레조넌스",
           studio: "스퀘어 에닉스",
           steam_appid: "3259780",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3259780/710da43babb2043f9f6ad0e50023e31167d94708/header.jpg?t=1796385715"
+          image: "../assets/games/ff-resonance.webp"
         },
         {
           id: "m2",
@@ -258,7 +258,7 @@ window.GOTY_DATA = {
           title: "팬텀 블레이드 제로",
           studio: "S-GAME",
           steam_appid: "4115450",
-          image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/7f882f889630270d3d3fb93825ac6f55b55e7a6c/header.jpg?t=1793261976"
+          image: "../assets/games/phantom-blade-zero.webp"
         },
         {
           id: "m4",

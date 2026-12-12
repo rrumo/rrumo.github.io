@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
@@ -38,44 +38,34 @@
           <span>추첨 대상</span>
           <b id="stageEligibleCount">0</b><small>명</small>
         </div>
-        <button type="button" class="util-btn" id="muteBtn" title="효과음 켜기/끄기 (단축키 M)">🔊 효과음 ON</button>
-        <button type="button" class="util-btn drawer-trigger" id="drawerToggleBtn" title="명단·경품 설정 열기/닫기 (단축키 H)">⚙️ 명단·설정 [H]</button>
+        <button type="button" class="util-btn" id="muteBtn" title="효과음 켜기/끄기 (M)" aria-label="효과음">🔊</button>
+        <button type="button" class="util-btn drawer-trigger" id="drawerToggleBtn" title="명단·경품 설정 (H)" aria-label="설정">⚙️</button>
       </div>
     </header>
 
-    <!-- ACTIVE PRIZE SHOWCASE -->
-    <section class="prize-showcase" aria-label="현재 추첨 경품">
-      <div class="prize-kicker-row">
-        <span class="gold-chip" id="roundBadgeLabel">ROUND 1</span>
-        <span class="exclude-note">이전 라운드 당첨자 자동 제외 적용 중</span>
-      </div>
-      <h1 class="prize-headline gold-text" id="stagePrizeTitle">CDPR 사이버펑크: 엣지러너 2 음료수 &amp; 굿즈</h1>
-    </section>
-
-    <!-- CENTER DECELERATING SLOT / REEL WINDOW -->
+    <!-- PRIZE + CENTER DECELERATING SLOT / REEL WINDOW -->
     <section class="reel-section" aria-label="슬롯 추첨기">
+      <h1 class="prize-headline gold-text" id="stagePrizeTitle">CDPR 사이버펑크: 엣지러너 2 음료수 &amp; 굿즈</h1>
       <div class="reel-cabinet" id="reelCabinet">
         <div class="reel-pointer left" aria-hidden="true">▶</div>
         <div class="reel-pointer right" aria-hidden="true">◀</div>
 
         <div class="reel-viewport">
-          <div class="reel-ghost" id="reelPrevText">BALGULDAN GOTY 2026</div>
+          <div class="reel-ghost" id="reelPrevText">&nbsp;</div>
           <div class="reel-main" id="reelMainText">READY TO DRAW</div>
-          <div class="reel-ghost" id="reelNextText">12.30 WED · 20:00 LIVE</div>
+          <div class="reel-ghost" id="reelNextText">&nbsp;</div>
         </div>
       </div>
 
       <div class="spin-controls">
-        <button type="button" class="spin-btn primary" id="spinOneBtn">🎰 1명 추첨 (Space)</button>
+        <button type="button" class="spin-btn primary" id="spinOneBtn">추첨</button>
       </div>
-      <div class="status-toast" id="statusToast" role="status" aria-live="polite">구글폼 닉네임 명단 입력 후 추첨 시작 가능 (단축키 H: 설정 서랍 숨기기)</div>
     </section>
 
     <!-- PERSISTENT ROUND WINNER SLOTS -->
     <section class="slots-section" aria-label="라운드 당첨자 슬롯">
       <div class="slots-header">
-        <span class="slots-title" id="slotsSectionTitle">ROUND 1 당첨자 슬롯 (0 / 3)</span>
-        <span class="slots-hint">슬롯 우측 [↺ 재추첨] 클릭 시 채팅 노쇼 인원 제외 후 즉시 대체 추첨</span>
+        <span class="slots-title" id="slotsSectionTitle">당첨자 0 / 3</span>
       </div>
       <div class="winner-slots" id="winnerSlotsGrid"></div>
     </section>
@@ -154,6 +144,6 @@
     </div>
   </aside>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

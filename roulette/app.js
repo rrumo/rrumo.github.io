@@ -38,7 +38,7 @@
 
   const $ = (id) => document.getElementById(id);
   const escHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const setToast = (msg) => { const el = $("statusToast"); if (el) el.textContent = msg; };
+  const setToast = () => {};
 
   function loadState() {
     try {
@@ -205,45 +205,44 @@
     $("uniqueCountLabel").textContent = stats.uniqueList.length;
     $("eligibleCountLabel").textContent = stats.eligible.length;
 
-    $("roundBadgeLabel").textContent = roundDef.badge;
+    const badgeEl = $("roundBadgeLabel"); if (badgeEl) badgeEl.textContent = roundDef.badge;
     $("stagePrizeTitle").textContent = state.prizeText || roundDef.defaultPrize;
     if (document.activeElement !== $("prizeCustomInput")) $("prizeCustomInput").value = state.prizeText;
     const sel = $("prizePresetSelect");
     if (Array.from(sel.options).some((o) => o.value === state.prizeText)) sel.value = state.prizeText;
 
-    $("muteBtn").textContent = state.muted ? "🔇 효과음 OFF" : "🔊 효과음 ON";
+    $("muteBtn").textContent = state.muted ? "🔇" : "🔊";
     $("autoDedupeCheck").checked = Boolean(state.autoDedupe);
     $("fastSpinCheck").checked = Boolean(state.fastSpin);
 
     const grid = $("winnerSlotsGrid");
     grid.style.setProperty("--slot-cols", String(roundDef.slots));
-    $("slotsSectionTitle").textContent = `${roundDef.shortTitle} 당첨자 슬롯 (${roundList.length} / ${roundDef.slots})`;
+    $("slotsSectionTitle").textContent = `당첨자 ${roundList.length} / ${roundDef.slots}`;
 
     const cards = [];
     for (let i = 0; i < roundDef.slots; i++) {
       const entry = roundList[i];
       const isGrand = roundDef.hasGrandSlot && i === roundDef.slots - 1;
-      const slotBadge = isGrand ? `👑 SLOT ${i + 1}/${roundDef.slots} · 1등 상품` : `SLOT ${i + 1}/${roundDef.slots}`;
+      const slotBadge = isGrand ? "👑" : "";
       cards.push(entry ? `
         <div class="slot-card filled ${isGrand ? "is-grand" : ""}" data-slot-index="${i}" data-winner-name="${escHtml(entry.name)}">
           <div class="slot-top">
             <span class="slot-idx">${slotBadge}</span>
-            <button type="button" class="redraw-btn" data-redraw="${i}" ${isSpinning ? "disabled" : ""}>↺ 재추첨</button>
+            <button type="button" class="redraw-btn" data-redraw="${i}" title="재추첨" aria-label="재추첨" ${isSpinning ? "disabled" : ""}>↺</button>
           </div>
           <div class="slot-winner-name">${escHtml(entry.name)}</div>
           <div class="slot-prize-sub">${escHtml(entry.prize)}</div>
         </div>` : `
         <div class="slot-card ${isGrand ? "is-grand" : ""}" data-slot-index="${i}">
           <div class="slot-top"><span class="slot-idx">${slotBadge}</span></div>
-          <div class="slot-winner-name">추첨 대기</div>
-          <div class="slot-prize-sub">${isGrand ? "피날레 1등 스페셜 슬롯" : "실시간 추첨 슬롯"}</div>
+          <div class="slot-winner-name">—</div>
         </div>`);
     }
     grid.innerHTML = cards.join("");
 
     const remainingSlots = roundDef.slots - roundList.length;
     $("spinOneBtn").disabled = isSpinning || remainingSlots <= 0 || stats.eligible.length === 0;
-    $("spinOneBtn").textContent = remainingSlots <= 0 ? "✅ 라운드 추첨 완료" : "🎰 1명 추첨 (Space)";
+    $("spinOneBtn").textContent = remainingSlots <= 0 ? "완료" : "추첨";
 
     const summaryLines = [1, 2, 3]
       .filter((r) => (state.winners[r] || []).length > 0)
