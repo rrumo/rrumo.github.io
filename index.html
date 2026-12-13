@@ -474,14 +474,178 @@ h1, h2, h3, h4, p { margin: 0; }
   box-shadow: inset 0 0 0 1.5px rgba(229, 184, 75, .55);
 }
 .tga-btn--ghost:hover { box-shadow: inset 0 0 0 1.5px rgba(229, 184, 75, .9), 0 12px 28px -12px rgba(229, 184, 75, .35); }
-.tga-btn.is-locked {
-  cursor: not-allowed;
-  opacity: .62;
-  filter: none;
-  transform: none;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22);
+.site-header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
-.tga-btn.is-locked .vote-cta__lock { font-size: 13px; }
+.site-header__vote-btn {
+  min-height: 40px;
+  padding: 10px 20px;
+  font-size: 13.5px;
+  letter-spacing: .04em;
+}
+.site-ticker__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: var(--ink-dark);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--gold-end);
+  padding-bottom: 1px;
+  transition: opacity .2s ease;
+}
+.site-ticker__cta:hover { opacity: .72; }
+.cat-detail__cta {
+  justify-self: start;
+  min-height: 44px;
+  padding: 12px 22px;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* Floating Vote CTA (visible after scrolling past hero during voting period) */
+.vote-fab {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 95;
+  min-height: 48px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, .75), 0 0 0 1px rgba(246, 220, 141, .45);
+  opacity: 0;
+  transform: translateY(16px) scale(.96);
+  pointer-events: none;
+  transition:
+    opacity .32s var(--ease),
+    transform .46s var(--spring-smooth),
+    filter .22s var(--ease),
+    box-shadow .32s var(--ease);
+}
+.vote-fab.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.vote-fab.is-visible:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* Voting Open Entrance Modal (active during voting period) */
+.vote-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 8, 9, .78);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s var(--ease);
+}
+.vote-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.vote-modal__sheet {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 36px 32px 28px;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(229, 184, 75, .18), transparent 72%),
+    var(--surface);
+  border: 1px solid var(--line-gold);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, .82);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+  transform: translateY(14px) scale(.97);
+  transition: transform .42s var(--spring-smooth);
+}
+.vote-modal.is-open .vote-modal__sheet {
+  transform: translateY(0) scale(1);
+}
+.vote-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: var(--radius-btn);
+  background: rgba(255, 255, 255, .04);
+  color: var(--ink-soft);
+  font: 600 20px/1 var(--sans);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.vote-modal__close:hover {
+  color: var(--white);
+  border-color: var(--line-gold);
+  background: rgba(229, 184, 75, .12);
+}
+.vote-modal__logo {
+  height: 44px;
+  width: auto;
+}
+.vote-modal__kicker {
+  font: 700 12px/1 var(--sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.vote-modal__title {
+  font: 700 clamp(24px, 3vw, 30px)/1.2 var(--kr);
+  color: var(--white);
+}
+.vote-modal__period {
+  font: 700 16px/1.2 var(--sans);
+  letter-spacing: .08em;
+  color: var(--gold-hi);
+}
+.vote-modal__cta {
+  width: 100%;
+  margin-top: 8px;
+}
+.vote-modal__footer {
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.vote-modal__text-btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 4px;
+  color: var(--ink-muted);
+  font: 500 13px/1.2 var(--kr);
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.vote-modal__text-btn:hover { color: var(--white); }
+@media (max-width: 560px) {
+  .site-header__vote-btn { min-height: 36px; padding: 8px 14px; font-size: 12.5px; }
+  .vote-modal__sheet { padding: 32px 22px 24px; }
+  .vote-fab { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); padding: 12px 20px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vote-fab, .vote-modal, .vote-modal__sheet { transition: opacity .2s ease; transform: none; }
+}
 
 @media (max-width: 960px) {
   .home-hero__inner { grid-template-columns: 1fr; padding-block: 12px 36px; gap: 16px; }
@@ -1068,13 +1232,17 @@ html.has-reveal [data-reveal]:not(.is-in) {
           <li><a class="site-header__nav-link" href="#cast">Cast</a></li>
         </ul>
       </nav>
-      <button type="button" class="mobile-nav__toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="메뉴 열기">
-        <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1.5h20M4 12.5h16" stroke="currentColor" stroke-width="2"/></svg>
-      </button>
+      <div class="site-header__actions">
+        <a class="tga-btn site-header__vote-btn" href="vote/">투표하기</a>
+        <button type="button" class="mobile-nav__toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="메뉴 열기">
+          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1.5h20M4 12.5h16" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
     </div>
   </div>
   <nav class="mobile-nav__panel" id="mobileNav" aria-label="모바일 메뉴">
     <ul>
+      <li><a href="vote/">Vote · 투표하러 가기 →</a></li>
       <li><a href="#top">Home</a></li>
       <li><a href="#categories">Categories · 6개 부문</a></li>
       <li><a href="#rundown">Time Table · 타임테이블</a></li>
@@ -1082,6 +1250,8 @@ html.has-reveal [data-reveal]:not(.is-in) {
     </ul>
   </nav>
   <div class="site-ticker" role="status" aria-live="polite">
+    <a class="site-ticker__cta" id="tickerVoteLink" href="vote/">투표 진행 중 (12.14 – 12.21) →</a>
+    <span class="site-ticker__sep" id="tickerVoteSep" aria-hidden="true">·</span>
     <span id="ddayWrap">라이브까지 <strong class="num" id="dday">23</strong>일</span>
     <span class="site-ticker__sep" aria-hidden="true">·</span>
     <span class="num">12.30 (수) 20:00</span>
@@ -1111,28 +1281,9 @@ html.has-reveal [data-reveal]:not(.is-in) {
         <strong class="hero-voting__dates num">12.14 – 12.21</strong>
       </div>
       <div class="hero-actions">
-        <a class="tga-btn" href="#categories">6개 시상 부문 보기</a>
-        <a class="tga-btn tga-btn--ghost is-locked" id="voteCta" role="link" aria-disabled="true" title="12월 14일 00:00 오픈"><span class="vote-cta__lock" aria-hidden="true">🔒</span><span class="vote-cta__label">12.14 투표 오픈</span></a>
+        <a class="tga-btn" id="voteCta" href="vote/">투표하러 가기 →</a>
+        <a class="tga-btn tga-btn--ghost" href="#categories">6개 시상 부문 보기</a>
       </div>
-      <script>
-      (function () {
-        var OPEN_AT = Date.parse('2026-12-14T00:00:00+09:00');
-        var cta = document.getElementById('voteCta');
-        if (!cta) return;
-        function unlock() {
-          cta.href = 'vote/';
-          cta.classList.remove('is-locked');
-          cta.removeAttribute('aria-disabled');
-          cta.removeAttribute('role');
-          cta.removeAttribute('title');
-          cta.innerHTML = '<span class="vote-cta__label">투표하러 가기 →</span>';
-        }
-        var wait = OPEN_AT - Date.now();
-        if (wait <= 0) return unlock();
-        cta.addEventListener('click', function (e) { if (cta.classList.contains('is-locked')) e.preventDefault(); });
-        if (wait < 2147483647) setTimeout(unlock, wait + 500);
-      })();
-      </script>
     </div>
   </div>
 </section>
@@ -1297,6 +1448,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
         </div>
       </div>
       <ul class="site-footer__menu">
+        <li><a href="vote/">Vote</a></li>
         <li><a href="#categories">Categories</a></li>
         <li><a href="#rundown">Time Table</a></li>
         <li><a href="#cast">Cast</a></li>
@@ -1314,6 +1466,24 @@ html.has-reveal [data-reveal]:not(.is-in) {
   </div>
 </footer>
 
+<a class="tga-btn vote-fab" id="voteFab" href="vote/" aria-label="투표하러 가기">투표하러 가기 →</a>
+
+<div class="vote-modal" id="voteModal" role="dialog" aria-modal="true" aria-labelledby="voteModalTitle" hidden>
+  <div class="vote-modal__sheet">
+    <button type="button" class="vote-modal__close" id="voteModalClose" aria-label="팝업 닫기">×</button>
+    <img class="vote-modal__logo" src="assets/balguldan-logo.webp" alt="게임발굴단" width="75" height="44">
+    <span class="vote-modal__kicker">2026 BALGULDAN GOTY</span>
+    <h2 class="vote-modal__title" id="voteModalTitle">시청자 투표 진행 중</h2>
+    <p class="vote-modal__period num">12.14 – 12.21</p>
+    <a class="tga-btn vote-modal__cta" href="vote/">투표하러 가기 →</a>
+    <div class="vote-modal__footer">
+      <button type="button" class="vote-modal__text-btn" id="voteModalHideToday">오늘 하루 보지 않기</button>
+      <button type="button" class="vote-modal__text-btn" id="voteModalBrowse">홈페이지 둘러보기</button>
+    </div>
+  </div>
+</div>
+
+<script src="vote/data.js?v=18"></script>
 <script>
 // 1. D-day counter in KST targeting confirmed live show: 2026-12-30 20:00 KST.
 (function () {
@@ -1440,11 +1610,15 @@ html.has-reveal [data-reveal]:not(.is-in) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0;
 
+  const GOTY_CATS = (window.GOTY_DATA && Array.isArray(window.GOTY_DATA.categories)) ? window.GOTY_DATA.categories : [];
+  const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
   function renderDetail(idx, animate = false) {
     const prevIdx = current;
     current = (idx + CATS.length) % CATS.length;
     const dir = current >= prevIdx ? 1 : -1;
     const c = CATS[current];
+    const dataCat = GOTY_CATS[current];
     cards.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === current)));
 
     let rightHtml = '';
@@ -1455,18 +1629,22 @@ html.has-reveal [data-reveal]:not(.is-in) {
         </div>
       `;
     } else if (c.members) {
-      rightHtml = `<div class="nom-grid is-five">` + c.members.map((m, i) => `
+      rightHtml = `<div class="nom-grid is-five">` + c.members.map((m) => `
         <div class="nom-tile nom-tile--member">
-          <span class="nom-tile__idx num">0${i + 1}</span>
           <img class="nom-tile__avatar" src="${m.img}" alt="${m.name}" width="72" height="72" loading="lazy" decoding="async">
           <span class="nom-tile__name">${m.name}</span>
         </div>
       `).join('') + `</div>`;
-    } else {
-      rightHtml = `<div class="nom-grid${c.slots === 5 ? ' is-five' : ''}">` + Array.from({ length: c.slots }, (_, i) => `
+    } else if (dataCat && Array.isArray(dataCat.nominees) && dataCat.nominees.length) {
+      rightHtml = `<div class="nom-grid${dataCat.nominees.length === 5 ? ' is-five' : ''}">` + dataCat.nominees.map((nom) => `
         <div class="nom-tile">
-          <span class="nom-tile__idx num">NOMINEE 0${i + 1}</span>
-          <span class="nom-tile__name num">12.14 공개</span>
+          <span class="nom-tile__name">${escHtml(nom.title)}</span>
+        </div>
+      `).join('') + `</div>`;
+    } else {
+      rightHtml = `<div class="nom-grid${c.slots === 5 ? ' is-five' : ''}">` + Array.from({ length: c.slots }, () => `
+        <div class="nom-tile">
+          <span class="nom-tile__name">후보 보기</span>
         </div>
       `).join('') + `</div>`;
     }
@@ -1476,6 +1654,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
         <span class="cat-detail__tag">${c.num} · ${c.en}</span>
         <h3 class="cat-detail__title${c.goty ? ' is-goty' : ''}">${c.goty ? 'GAME OF THE YEAR' : c.title}</h3>
         <p class="cat-detail__copy">${c.desc}</p>
+        <a class="tga-btn cat-detail__cta" href="vote/">투표하러 가기 →</a>
       </div>
       <div>${rightHtml}</div>
     `;
@@ -1519,6 +1698,60 @@ html.has-reveal [data-reveal]:not(.is-in) {
 
   renderDetail(current);
   updateRailArrows();
+})();
+
+// 5. Voting Period Entrance Modal + Floating Vote CTA (active through 2026-12-21 23:59:59 KST).
+(function () {
+  const VOTE_CLOSE_AT = Date.parse('2026-12-21T23:59:59+09:00');
+  const isVotingOpen = Date.now() <= VOTE_CLOSE_AT;
+  const modal = document.getElementById('voteModal');
+  const fab = document.getElementById('voteFab');
+  const tickerLink = document.getElementById('tickerVoteLink');
+  const tickerSep = document.getElementById('tickerVoteSep');
+
+  if (!isVotingOpen) {
+    if (fab) fab.remove();
+    if (modal) modal.remove();
+    if (tickerLink) tickerLink.remove();
+    if (tickerSep) tickerSep.remove();
+    return;
+  }
+
+  // Floating Vote CTA appears after scrolling past the hero CTA.
+  const hero = document.getElementById('top');
+  if (fab && hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      fab.classList.toggle('is-visible', !entry.isIntersecting);
+    }, { threshold: 0.15 }).observe(hero);
+  }
+
+  // Entrance Modal (respects "오늘 하루 보지 않기" in KST).
+  if (!modal) return;
+  const HIDE_KEY = 'goty2026_vote_modal_hide_kst';
+  const kstDate = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let hiddenToday = false;
+  try { hiddenToday = localStorage.getItem(HIDE_KEY) === kstDate; } catch (_) {}
+
+  const closeModal = (hideForToday) => {
+    if (hideForToday) {
+      try { localStorage.setItem(HIDE_KEY, kstDate); } catch (_) {}
+    }
+    modal.classList.remove('is-open');
+    setTimeout(() => { modal.hidden = true; }, 280);
+  };
+
+  if (!hiddenToday) {
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+  }
+
+  document.getElementById('voteModalClose')?.addEventListener('click', () => closeModal(false));
+  document.getElementById('voteModalBrowse')?.addEventListener('click', () => closeModal(false));
+  document.getElementById('voteModalHideToday')?.addEventListener('click', () => closeModal(true));
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(false);
+  });
 })();
 </script>
 
