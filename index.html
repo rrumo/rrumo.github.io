@@ -487,9 +487,9 @@ h1, h2, h3, h4, p { margin: 0; }
   letter-spacing: .04em;
 }
 .site-ticker__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  display: inline-block;
+  text-align: center;
+  line-height: 1.3;
   font-weight: 700;
   color: var(--ink-dark);
   text-decoration: none;
@@ -497,6 +497,7 @@ h1, h2, h3, h4, p { margin: 0; }
   padding-bottom: 1px;
   transition: opacity .2s ease;
 }
+.site-ticker__cta-dates { white-space: nowrap; }
 .site-ticker__cta:hover { opacity: .72; }
 .cat-detail__cta {
   justify-self: start;
@@ -1251,7 +1252,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
     </ul>
   </nav>
   <div class="site-ticker" role="status" aria-live="polite">
-    <a class="site-ticker__cta" id="tickerVoteLink" href="vote/">투표 진행 중 (12.14 – 12.21) →</a>
+    <a class="site-ticker__cta" id="tickerVoteLink" href="vote/">투표 진행 중<br><span class="site-ticker__cta-dates num">(12.14 – 12.21) →</span></a>
     <span class="site-ticker__sep" id="tickerVoteSep" aria-hidden="true">·</span>
     <span id="ddayWrap">라이브까지 <strong class="num" id="dday">23</strong>일</span>
     <span class="site-ticker__sep" aria-hidden="true">·</span>
