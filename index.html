@@ -1108,15 +1108,15 @@ html.has-reveal [data-reveal]:not(.is-in) {
       <div class="hero-voting">
         <span class="hero-voting__label">투표 기간</span>
         <span class="hero-voting__divider" aria-hidden="true"></span>
-        <strong class="hero-voting__dates num">12.16 – 12.23</strong>
+        <strong class="hero-voting__dates num">12.14 – 12.21</strong>
       </div>
       <div class="hero-actions">
         <a class="tga-btn" href="#categories">6개 시상 부문 보기</a>
-        <a class="tga-btn tga-btn--ghost is-locked" id="voteCta" role="link" aria-disabled="true" title="12월 16일 00:00 오픈"><span class="vote-cta__lock" aria-hidden="true">🔒</span><span class="vote-cta__label">12.16 투표 오픈</span></a>
+        <a class="tga-btn tga-btn--ghost is-locked" id="voteCta" role="link" aria-disabled="true" title="12월 14일 00:00 오픈"><span class="vote-cta__lock" aria-hidden="true">🔒</span><span class="vote-cta__label">12.14 투표 오픈</span></a>
       </div>
       <script>
       (function () {
-        var OPEN_AT = Date.parse('2026-12-16T00:00:00+09:00');
+        var OPEN_AT = Date.parse('2026-12-14T00:00:00+09:00');
         var cta = document.getElementById('voteCta');
         if (!cta) return;
         function unlock() {
@@ -1149,7 +1149,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
           <h2 class="home-l-title">CATEGORIES</h2>
         </div>
         <div class="sec-actions">
-          <span class="rundown-meta num">투표 12.16 – 12.23</span>
+          <span class="rundown-meta num">투표 12.14 – 12.21</span>
           <div class="rail-arrows" aria-label="부문 목록 스크롤">
             <button type="button" class="rail-btn" id="railPrev" aria-label="이전 부문으로 이동">‹</button>
             <button type="button" class="rail-btn" id="railNext" aria-label="다음 부문으로 이동">›</button>
@@ -1466,7 +1466,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
       rightHtml = `<div class="nom-grid${c.slots === 5 ? ' is-five' : ''}">` + Array.from({ length: c.slots }, (_, i) => `
         <div class="nom-tile">
           <span class="nom-tile__idx num">NOMINEE 0${i + 1}</span>
-          <span class="nom-tile__name num">12.16 공개</span>
+          <span class="nom-tile__name num">12.14 공개</span>
         </div>
       `).join('') + `</div>`;
     }

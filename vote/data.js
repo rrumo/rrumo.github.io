@@ -182,18 +182,18 @@ window.GOTY_DATA = {
       description: "위즐로가 엄선한 올해의 작품 중 시청자의 최고작은?",
       nominees: [
         {
-          id: "w4",
-          title: "007 퍼스트라이트",
-          studio: "IO 인터랙티브",
-          steam_appid: "3768760",
-          image: "../assets/games/007-first-light.webp"
-        },
-        {
           id: "w3",
           title: "교토 재너두 앵화한무",
           studio: "니혼 팔콤",
           steam_appid: "4449410",
           image: "../assets/games/kyoto-xanadu.webp"
+        },
+        {
+          id: "w5",
+          title: "명일방주: 엔드필드",
+          studio: "하이퍼그리프",
+          steam_appid: "4732690",
+          image: "../assets/games/arknights-endfield.webp"
         },
         {
           id: "w2",
@@ -203,25 +203,24 @@ window.GOTY_DATA = {
           image: "../assets/games/adventurer-elliot.webp"
         },
         {
-          id: "w5",
-          title: "뮤제닉스",
-          studio: "에드먼드 맥밀런 · 타일러 글레이엘",
-          steam_appid: "686060",
-          image: "../assets/games/mewgenics.webp"
+          id: "w4",
+          title: "창세기전 외전: 서풍의 광시곡 리마스터",
+          studio: "나인서클즈",
+          steam_appid: "5099430",
+          image: "../assets/games/rhapsody-of-zephyr.webp"
         },
         {
           id: "w6",
-          title: "슬레이 더 스파이어 2",
-          studio: "메가 크릿",
-          steam_appid: "2868840",
-          image: "../assets/games/slay-the-spire-2.webp"
+          title: "킹덤 러쉬 6: 제네시스",
+          studio: "아이언하이드 게임 스튜디오",
+          steam_appid: "4259190",
+          image: "../assets/games/kingdom-rush-6.webp"
         },
         {
           id: "w1",
-          title: "하늘의 궤적 2nd",
-          studio: "니혼 팔콤",
-          steam_appid: "4225980",
-          image: "../assets/games/trails-sky-2nd.webp"
+          title: "파이어 엠블렘 만자천홍",
+          studio: "인텔리전트 시스템즈 · 닌텐도",
+          image: "../assets/games/fire-emblem-fortunes-weave.webp"
         }
       ]
     },
@@ -272,10 +271,11 @@ window.GOTY_DATA = {
         {
           id: "m4",
           pickerId: "weezlo",
-          tbd: true,
-          title: "위즐로의 픽 (수합 중)",
-          studio: "12.16 투표 오픈 시 공개",
-          image: "../assets/members/weezlo.png"
+          tbd: false,
+          title: "하늘의 궤적 2nd",
+          studio: "니혼 팔콤",
+          steam_appid: "4225980",
+          image: "../assets/games/trails-sky-2nd.webp"
         }
       ]
     },
