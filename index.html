@@ -550,6 +550,9 @@ h1, h2, h3, h4, p { margin: 0; }
   pointer-events: none;
   transition: opacity .28s var(--ease);
 }
+.vote-modal[hidden] {
+  display: none;
+}
 .vote-modal.is-open {
   opacity: 1;
   pointer-events: auto;
@@ -1647,7 +1650,8 @@ html.has-reveal [data-reveal]:not(.is-in) {
 
   if (!hiddenToday) {
     modal.hidden = false;
-    requestAnimationFrame(() => modal.classList.add('is-open'));
+    void modal.offsetWidth;
+    modal.classList.add('is-open');
   }
 
   document.getElementById('voteModalClose')?.addEventListener('click', () => closeModal(false));
