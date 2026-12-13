@@ -20,18 +20,23 @@
     return id;
   }
 
+  const QA_INDEX = DATA.categories.length;
+  const TOTAL_STEPS = QA_INDEX + 1;
+
   const state = {
-    view: "vote", // 'vote' | 'qa'
-    catIndex: 0,
+    stepIndex: window.location.hash === "#qa" ? QA_INDEX : 0, // 0..5 = categories, 6 = Q&A
     voterId: getOrCreateVoterId(),
     votes: loadJSON(STORAGE_VOTES, {}),
     voteMeta: loadJSON(STORAGE_VOTE_META, null),
+    voteDirty: false,
     questions: loadJSON(STORAGE_QA, []),
     qaTargetId: DATA.qaTargets[0].id,
     qaShowAll: false,
     submittingVote: false,
     submittingQa: false
   };
+
+  const isQaStep = () => state.stepIndex === QA_INDEX;
 
   let localWarned = false;
   let trophyCleanup = null;
@@ -53,27 +58,6 @@
       document.head.appendChild(s);
     });
     return threePromise;
-  }
-
-  function syncModePill(instant = false) {
-    const pill = $("#modeTabPill");
-    const activeTab = document.querySelector(".mode-tab.active");
-    if (!pill || !activeTab) return;
-    const x = activeTab.offsetLeft;
-    const w = activeTab.offsetWidth;
-    if (instant) {
-      const prev = pill.style.transition;
-      pill.style.transition = "none";
-      pill.style.width = `${w}px`;
-      pill.style.transform = `translateX(${x}px)`;
-      pill.classList.add("is-ready");
-      void pill.offsetWidth;
-      pill.style.transition = prev;
-    } else {
-      pill.style.width = `${w}px`;
-      pill.style.transform = `translateX(${x}px)`;
-      pill.classList.add("is-ready");
-    }
   }
 
   const $ = (sel) => document.querySelector(sel);
@@ -190,76 +174,91 @@
     const done = countVoted();
     const ratio = total ? done / total : 0;
     const hasSubmitted = Boolean(state.voteMeta && state.voteMeta.submittedAt);
+    const qaCount = state.questions.length;
+    const onQa = isQaStep();
 
-    $("#voteProgressBadge").textContent = `${done}/${total}`;
-    $("#qaCountBadge").textContent = String(state.questions.length);
     $("#topProgressFill").style.transform = `scaleX(${ratio})`;
-    $("#bottomProgressText").textContent = hasSubmitted
-      ? `${done}/${total} 부문 완료 · 제출됨`
+    const votePart = hasSubmitted
+      ? (state.voteDirty ? `${done}/${total} 부문 수정 중` : `${done}/${total} 부문 제출됨`)
       : `${done}/${total} 부문 완료`;
+    $("#bottomProgressText").textContent = qaCount > 0 ? `${votePart} · 질문 ${qaCount}건` : votePart;
 
-    const isVoteView = state.view === "vote";
-    $("#bottomBar").classList.toggle("is-hidden", !isVoteView);
+    const atStart = state.stepIndex <= 0;
+    const atEnd = state.stepIndex >= QA_INDEX;
+    ["#prevCatBtn", "#bottomPrevBtn"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.disabled = atStart;
+    });
+    ["#nextCatBtn", "#bottomNextBtn"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.disabled = atEnd;
+    });
 
     const submitBtn = $("#submitBallotBtn");
-    if (!state.submittingVote) {
+    if (!state.submittingVote && submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.textContent = hasSubmitted ? "투표 수정 제출" : "투표 제출하기";
+      if (onQa && hasSubmitted && !state.voteDirty) {
+        submitBtn.textContent = "참여 완료";
+      } else {
+        submitBtn.textContent = hasSubmitted ? "투표 수정 제출" : "투표 제출하기";
+      }
     }
   }
 
   /* Same-document hand-off via shared motion layer (falls back to instant swap). */
   const withVT = (fn, opts) => (window.Motion ? window.Motion.vt(fn, opts) : fn());
 
-  function switchView(view) {
-    if (view === state.view) { switchViewNow(view); return; }
-    withVT(() => switchViewNow(view), { dir: view === "qa" ? 1 : -1, scope: "view" });
+  function goToStep(nextIdx, scrollTop = false) {
+    const clamped = Math.max(0, Math.min(QA_INDEX, nextIdx));
+    if (clamped === state.stepIndex) return;
+    const prevIdx = state.stepIndex;
+    const dir = clamped > prevIdx ? 1 : -1;
+    const switchingPanel = (prevIdx === QA_INDEX) !== (clamped === QA_INDEX);
+    state.stepIndex = clamped;
+    withVT(() => renderCurrentStep(dir), { dir, scope: switchingPanel ? "view" : "cat" });
+    if (scrollTop || switchingPanel) {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    }
   }
 
-  function switchViewNow(view) {
-    if (trophyCleanup) {
+  function renderCurrentStep(dir = 0) {
+    const onQa = isQaStep();
+    if (onQa && trophyCleanup) {
       trophyCleanup();
       trophyCleanup = null;
     }
-    state.view = view;
-    document.querySelectorAll(".mode-tab").forEach((btn) => {
-      const active = btn.dataset.view === view;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-selected", String(active));
-    });
-    syncModePill();
     document.querySelectorAll(".view-panel").forEach((p) => {
-      p.classList.toggle("active", p.id === `view-${view}`);
+      p.classList.toggle("active", p.id === (onQa ? "view-qa" : "view-vote"));
     });
-
-    if (view === "vote") renderBallot(0);
-    if (view === "qa") renderQA();
+    renderStepper();
+    if (onQa) {
+      renderQA();
+    } else {
+      renderBallot(dir);
+    }
     updateGlobalProgress();
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   }
 
-  /* ---------------- VIEW 1: BALLOT ---------------- */
+  /* ---------------- STEPPER & VIEW 1: BALLOT ---------------- */
   function renderStepper() {
     const container = $("#catDots");
-    container.innerHTML = DATA.categories
+    const catDots = DATA.categories
       .map((cat, idx) => {
         const voted = isCategoryVoted(cat);
-        const current = idx === state.catIndex;
+        const current = idx === state.stepIndex;
         return `<button type="button" class="cat-dot num ${voted ? "voted" : ""} ${current ? "current" : ""}" data-idx="${idx}" title="${esc(cat.title)}">${cat.indexLabel}</button>`;
       })
       .join("");
+    const hasQa = state.questions.length > 0;
+    const qaDot = `<button type="button" class="cat-dot cat-dot--qa num ${hasQa ? "voted" : ""} ${isQaStep() ? "current" : ""}" data-idx="${QA_INDEX}" title="멤버에게 질문 남기기">Q&amp;A</button>`;
+    container.innerHTML = catDots + qaDot;
 
     container.querySelectorAll(".cat-dot").forEach((btn) => {
       const idx = Number(btn.dataset.idx);
       if (DATA.categories[idx] && DATA.categories[idx].type === "open") {
         btn.addEventListener("pointerenter", () => { ensureThree().catch(() => {}); }, { once: true });
       }
-      btn.addEventListener("click", () => {
-        const prev = state.catIndex;
-        if (idx === prev) return;
-        state.catIndex = idx;
-        withVT(() => renderBallot(idx > prev ? 1 : -1), { dir: idx > prev ? 1 : -1, scope: "cat" });
-      });
+      btn.addEventListener("click", () => goToStep(idx));
     });
   }
 
@@ -268,9 +267,8 @@
       trophyCleanup();
       trophyCleanup = null;
     }
-    renderStepper();
 
-    const cat = DATA.categories[state.catIndex];
+    const cat = DATA.categories[state.stepIndex];
     const voted = isCategoryVoted(cat);
     const pickLabel = getPickLabel(cat);
     const curator = cat.curatorId ? getMember(cat.curatorId) : null;
@@ -495,6 +493,7 @@
           const nom = cat.nominees.find((n) => n.id === nomId);
           if (!nom) return;
           state.votes[cat.id] = { id: nomId };
+          state.voteDirty = true;
           saveState();
           cards.forEach((c) => {
             const sel = c.dataset.nomId === nomId;
@@ -516,6 +515,7 @@
           const mId = card.dataset.memberId;
           const m = getMember(mId);
           state.votes[cat.id] = { id: mId };
+          state.voteDirty = true;
           saveState();
           cards.forEach((c) => {
             const sel = c.dataset.memberId === mId;
@@ -552,6 +552,7 @@
           pillEl.textContent = "미선택";
           pillEl.classList.remove("done");
         }
+        state.voteDirty = true;
         saveState();
         renderStepper();
         updateGlobalProgress();
@@ -777,7 +778,10 @@
     });
 
     const target = getQaTarget(state.qaTargetId);
-    $("#qaTotalStatus").textContent = `작성한 질문 ${state.questions.length}건`;
+    const hasSubmitted = Boolean(state.voteMeta && state.voteMeta.submittedAt);
+    $("#qaTotalStatus").textContent = hasSubmitted && !state.voteDirty
+      ? `✓ 투표 제출됨 · 질문 ${state.questions.length}건`
+      : `작성한 질문 ${state.questions.length}건`;
     $("#qaProfileBanner").innerHTML = `
       <img src="${esc(target.avatar)}" alt="${esc(target.name)}" class="${target.isLogo ? "logo-av" : ""}">
       <h2>${esc(target.name)}에게 질문하기</h2>
@@ -825,6 +829,7 @@
             });
             state.questions = state.questions.filter((q) => q.id !== qid);
             saveState();
+            renderStepper();
             renderQA();
             updateGlobalProgress();
             showToast("질문을 삭제했습니다.");
@@ -839,9 +844,48 @@
   }
 
   /* ---------------- GLOBAL EVENTS ---------------- */
-  function moveCategory(delta) {
-    state.catIndex = (state.catIndex + delta + DATA.categories.length) % DATA.categories.length;
-    withVT(() => renderBallot(delta >= 0 ? 1 : -1), { dir: delta >= 0 ? 1 : -1, scope: "cat" });
+  function moveStep(delta) {
+    goToStep(state.stepIndex + delta);
+  }
+
+  function openCompletionModal(done, total) {
+    const qaCount = state.questions.length;
+    $("#submitModalTitle").textContent = "참여가 완료되었습니다";
+    $("#submitModalDesc").textContent = qaCount > 0
+      ? `총 ${done}/${total}개 부문 투표와 질문 ${qaCount}건이 접수되었습니다. 12월 30일 (수) 20:00 라이브에서 결과를 확인해 주세요.`
+      : `총 ${done}/${total}개 부문 투표가 접수되었습니다. 12월 30일 (수) 20:00 라이브에서 결과를 확인해 주세요.`;
+    $("#submitModal").classList.add("open");
+  }
+
+  async function submitPendingQaDraft() {
+    const contentEl = $("#qaContent");
+    const content = contentEl ? contentEl.value.trim() : "";
+    if (!content) return false;
+
+    const target = getQaTarget(state.qaTargetId);
+    const nickname = ($("#qaNickname") && $("#qaNickname").value.trim()) || "익명";
+    const questionId = `q_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+    await postToApi({
+      type: "qa",
+      voterId: state.voterId,
+      questionId,
+      targetId: state.qaTargetId,
+      targetName: target ? target.name : state.qaTargetId,
+      nickname,
+      content
+    });
+    state.questions.unshift({
+      id: questionId,
+      targetId: state.qaTargetId,
+      nickname,
+      content
+    });
+    contentEl.value = "";
+    saveState();
+    renderStepper();
+    renderQA();
+    return true;
   }
 
   function buildVoteLabels() {
@@ -865,8 +909,29 @@
     if (state.submittingVote) return;
     const done = countVoted();
     const total = DATA.categories.length;
+    const hasSubmitted = Boolean(state.voteMeta && state.voteMeta.submittedAt);
+    const onQa = isQaStep();
+
+    if (onQa && hasSubmitted && !state.voteDirty) {
+      const submitBtn = $("#submitBallotBtn");
+      state.submittingVote = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "마무리 중...";
+      try {
+        await submitPendingQaDraft();
+        openCompletionModal(done, total);
+      } catch (err) {
+        showToast((err && err.message) || "질문 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
+      } finally {
+        state.submittingVote = false;
+        updateGlobalProgress();
+      }
+      return;
+    }
+
     if (done === 0) {
       showToast("최소 1개 부문 이상 투표해 주세요.", true);
+      if (onQa) goToStep(0, true);
       return;
     }
 
@@ -883,17 +948,21 @@
         labels: buildVoteLabels(),
         votes: state.votes
       });
-      const updated = res.mode === "updated" || Boolean(state.voteMeta && state.voteMeta.submittedAt);
+      const updated = res.mode === "updated" || hasSubmitted;
       state.voteMeta = {
         submittedAt: res.submittedAt || new Date().toISOString(),
         mode: updated ? "updated" : "created"
       };
+      state.voteDirty = false;
       saveState();
 
-      $("#submitModalTitle").textContent = updated ? "투표가 수정되었습니다" : "투표가 제출되었습니다";
-      $("#submitModalDesc").textContent =
-        `총 ${done}/${total}개 부문 투표가 접수되었습니다. 멤버에게 남길 질문이 있다면 Q & A 탭에서 따로 남길 수 있습니다.`;
-      $("#submitModal").classList.add("open");
+      if (onQa) {
+        await submitPendingQaDraft();
+        openCompletionModal(done, total);
+      } else {
+        goToStep(QA_INDEX, true);
+        showToast(updated ? "투표가 수정되었습니다. 멤버에게 질문도 남겨보세요." : "투표가 제출되었습니다! 멤버에게 질문도 남겨보세요.");
+      }
     } catch (err) {
       showToast((err && err.message) || "투표 제출에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
     } finally {
@@ -906,25 +975,20 @@
     $("#topHomeLink").href = DATA.homeUrl;
     $("#goHomeAfterSubmit").href = DATA.homeUrl;
 
-    document.querySelectorAll(".mode-tab").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
-    });
-
     $("#brandHome").addEventListener("click", (e) => {
       e.preventDefault();
-      switchView("vote");
+      goToStep(0, true);
     });
 
-    $("#prevCatBtn").addEventListener("click", () => moveCategory(-1));
-    $("#nextCatBtn").addEventListener("click", () => moveCategory(1));
-    $("#bottomPrevBtn").addEventListener("click", () => moveCategory(-1));
-    $("#bottomNextBtn").addEventListener("click", () => moveCategory(1));
+    $("#prevCatBtn").addEventListener("click", () => moveStep(-1));
+    $("#nextCatBtn").addEventListener("click", () => moveStep(1));
+    $("#bottomPrevBtn").addEventListener("click", () => moveStep(-1));
+    $("#bottomNextBtn").addEventListener("click", () => moveStep(1));
 
     document.addEventListener("keydown", (e) => {
-      if (state.view !== "vote") return;
       if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-      if (e.key === "ArrowLeft") moveCategory(-1);
-      if (e.key === "ArrowRight") moveCategory(1);
+      if (e.key === "ArrowLeft") moveStep(-1);
+      if (e.key === "ArrowRight") moveStep(1);
     });
 
     $("#qaForm").addEventListener("submit", async (e) => {
@@ -933,11 +997,7 @@
       const content = $("#qaContent").value.trim();
       if (!content) return;
 
-      const target = getQaTarget(state.qaTargetId);
-      const nickname = $("#qaNickname").value.trim() || "익명";
-      const questionId = `q_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
       const submitBtn = $("#qaSubmitBtn");
-
       state.submittingQa = true;
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -945,24 +1005,7 @@
       }
 
       try {
-        await postToApi({
-          type: "qa",
-          voterId: state.voterId,
-          questionId,
-          targetId: state.qaTargetId,
-          targetName: target ? target.name : state.qaTargetId,
-          nickname,
-          content
-        });
-        state.questions.unshift({
-          id: questionId,
-          targetId: state.qaTargetId,
-          nickname,
-          content
-        });
-        $("#qaContent").value = "";
-        saveState();
-        renderQA();
+        await submitPendingQaDraft();
         updateGlobalProgress();
         showToast("질문이 접수되었습니다.");
       } catch (err) {
@@ -982,10 +1025,6 @@
     });
 
     $("#submitBallotBtn").addEventListener("click", handleSubmitBallot);
-    $("#goQaAfterSubmit").addEventListener("click", () => {
-      $("#submitModal").classList.remove("open");
-      switchView("qa");
-    });
     $("#closeSubmitModalBtn").addEventListener("click", () => $("#submitModal").classList.remove("open"));
     $("#submitModal").addEventListener("click", (e) => {
       if (e.target.id === "submitModal") $("#submitModal").classList.remove("open");
@@ -1011,13 +1050,7 @@
     },
     { passive: true }
   );
-  window.addEventListener("resize", () => syncModePill(true), { passive: true });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => syncModePill(true));
-  }
 
   initEvents();
-  renderBallot(0);
-  updateGlobalProgress();
-  requestAnimationFrame(() => syncModePill(true));
+  renderCurrentStep(0);
 })();
