@@ -243,6 +243,15 @@ window.GOTY_DATA = {
           image: "../assets/games/tsukihime.webp"
         },
         {
+          id: "m5",
+          pickerId: "aesop",
+          tbd: false,
+          title: "캐슬바니아: 벨몬트의 저주",
+          studio: "코나미 · 이블 엠파이어",
+          steam_appid: "4231820",
+          image: "../assets/games/castlevania-belmonts-curse.webp"
+        },
+        {
           id: "m1",
           pickerId: "sonyahee",
           tbd: false,
@@ -267,14 +276,6 @@ window.GOTY_DATA = {
           title: "위즐로의 픽 (수합 중)",
           studio: "12.16 투표 오픈 시 공개",
           image: "../assets/members/weezlo.png"
-        },
-        {
-          id: "m5",
-          pickerId: "aesop",
-          tbd: true,
-          title: "이솝의 픽 (수합 중)",
-          studio: "12.16 투표 오픈 시 공개",
-          image: "../assets/members/aesop.png"
         }
       ]
     },
