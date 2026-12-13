@@ -754,6 +754,7 @@ main section {
   display: flex;
   flex-direction: column;
   text-align: left;
+  text-decoration: none;
   padding: 0;
   background: transparent;
   color: var(--white);
@@ -1309,7 +1310,6 @@ html.has-reveal [data-reveal]:not(.is-in) {
       </div>
 
       <div class="cat-rail" id="catRail" role="region" aria-label="6개 시상 부문 카드"></div>
-      <div class="cat-detail" id="catDetail" aria-live="polite"></div>
     </div>
   </section>
 
@@ -1483,7 +1483,6 @@ html.has-reveal [data-reveal]:not(.is-in) {
   </div>
 </div>
 
-<script src="vote/data.js?v=18"></script>
 <script>
 // 1. D-day counter in KST targeting confirmed live show: 2026-12-30 20:00 KST.
 (function () {
@@ -1540,61 +1539,48 @@ html.has-reveal [data-reveal]:not(.is-in) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) { setOpen(false); btn.focus(); } });
 })();
 
-// 4. 6 Confirmed Categories Rail & Detail Panel.
+// 4. 6 Confirmed Categories Rail (categories only; nominees live on vote/).
 (function () {
   const CATS = [
     {
       num: '01', en: 'VIDEO OF THE YEAR', title: '올해의 영상',
       desc: '올해 게임발굴단 채널 최고의 명영상은?',
-      art: 'radial-gradient(circle at 22% 82%, rgba(229,184,75,.38), transparent 58%), #131210',
-      slots: 6
+      art: 'radial-gradient(circle at 22% 82%, rgba(229,184,75,.38), transparent 58%), #131210'
     },
     {
       num: '02', en: 'REPLAY OF THE YEAR', title: '올해의 리플레이',
       desc: '신작은 아니지만, 영상으로 다시 만나 가장 반가웠던 게임은?',
-      art: 'radial-gradient(circle at 28% 24%, rgba(255,255,255,.14), transparent 52%), radial-gradient(circle at 80% 90%, rgba(229,184,75,.32), transparent 58%), #111114',
-      slots: 5
+      art: 'radial-gradient(circle at 28% 24%, rgba(255,255,255,.14), transparent 52%), radial-gradient(circle at 80% 90%, rgba(229,184,75,.32), transparent 58%), #111114'
     },
     {
       num: '03', en: 'MEMBER OF THE YEAR', title: '올해의 멤버',
       desc: '올해 가장 빛나는 활약을 보여준 멤버는?',
-      art: 'radial-gradient(circle at 50% 18%, rgba(246,220,141,.32), transparent 58%), #131211',
-      members: [
-        { name: '손야희', img: 'assets/members/sonyahee.png' },
-        { name: '루모', img: 'assets/members/rrumo.png' },
-        { name: '노피디', img: 'assets/members/nohpd.png' },
-        { name: '위즐로', img: 'assets/members/weezlo.png' },
-        { name: '이솝', img: 'assets/members/aesop.png' }
-      ]
+      art: 'radial-gradient(circle at 50% 18%, rgba(246,220,141,.32), transparent 58%), #131211'
     },
     {
       num: '04', en: 'WIZLO-LIKE OF THE YEAR', title: '올해의 위즐로라이크',
       desc: '위즐로가 엄선한 올해의 작품 중 시청자의 최고작은?',
-      art: 'radial-gradient(circle at 78% 18%, rgba(246,220,141,.34), transparent 56%), #14120f',
-      slots: 6
+      art: 'radial-gradient(circle at 78% 18%, rgba(246,220,141,.34), transparent 56%), #14120f'
     },
     {
       num: '05', en: "MEMBER'S CHOICE", title: '멤버스 초이스',
       desc: '멤버들이 가장 인상 깊게 플레이한 게임 중 시청자의 최고작은?',
-      art: 'radial-gradient(circle at 50% 100%, rgba(229,184,75,.38), transparent 60%), linear-gradient(180deg, #171510 0%, #0d0d0f 100%)',
-      slots: 5
+      art: 'radial-gradient(circle at 50% 100%, rgba(229,184,75,.38), transparent 60%), linear-gradient(180deg, #171510 0%, #0d0d0f 100%)'
     },
     {
       num: '06', en: 'GAME OF THE YEAR', title: 'GOTY (올해의 게임)',
       desc: '시청자가 직접 적는 단 하나의 최고작은?',
-      art: 'radial-gradient(circle at 50% 50%, rgba(246,220,141,.48), rgba(229,184,75,.14) 48%, transparent 78%), #120f09',
-      goty: true
+      art: 'radial-gradient(circle at 50% 50%, rgba(246,220,141,.48), rgba(229,184,75,.14) 48%, transparent 78%), #120f09'
     }
   ];
 
   const rail = document.getElementById('catRail');
-  const detail = document.getElementById('catDetail');
   const prevBtn = document.getElementById('railPrev');
   const nextBtn = document.getElementById('railNext');
-  if (!rail || !detail) return;
+  if (!rail) return;
 
-  rail.innerHTML = CATS.map((c, idx) => `
-    <button type="button" class="tga-card" data-idx="${idx}" aria-pressed="false">
+  rail.innerHTML = CATS.map((c) => `
+    <a class="tga-card" href="vote/">
       <div class="tga-card__media" style="--card-art:${c.art}">
         <span class="tga-card__num num">${c.num}</span>
         <span class="tga-card__en">${c.en}</span>
@@ -1603,89 +1589,8 @@ html.has-reveal [data-reveal]:not(.is-in) {
         <span class="tga-card__title">${c.title}</span>
         <span class="tga-card__desc">${c.desc}</span>
       </div>
-    </button>
+    </a>
   `).join('');
-
-  const cards = [...rail.querySelectorAll('.tga-card')];
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let current = 0;
-
-  const GOTY_CATS = (window.GOTY_DATA && Array.isArray(window.GOTY_DATA.categories)) ? window.GOTY_DATA.categories : [];
-  const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-  function renderDetail(idx, animate = false) {
-    const prevIdx = current;
-    current = (idx + CATS.length) % CATS.length;
-    const dir = current >= prevIdx ? 1 : -1;
-    const c = CATS[current];
-    const dataCat = GOTY_CATS[current];
-    cards.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === current)));
-
-    let rightHtml = '';
-    if (c.goty) {
-      rightHtml = `
-        <div class="goty-box">
-          <p class="goty-box__big">라이브에서 TOP 6가 공개됩니다.</p>
-        </div>
-      `;
-    } else if (c.members) {
-      rightHtml = `<div class="nom-grid is-five">` + c.members.map((m) => `
-        <div class="nom-tile nom-tile--member">
-          <img class="nom-tile__avatar" src="${m.img}" alt="${m.name}" width="72" height="72" loading="lazy" decoding="async">
-          <span class="nom-tile__name">${m.name}</span>
-        </div>
-      `).join('') + `</div>`;
-    } else if (dataCat && Array.isArray(dataCat.nominees) && dataCat.nominees.length) {
-      rightHtml = `<div class="nom-grid${dataCat.nominees.length === 5 ? ' is-five' : ''}">` + dataCat.nominees.map((nom) => `
-        <div class="nom-tile">
-          <span class="nom-tile__name">${escHtml(nom.title)}</span>
-        </div>
-      `).join('') + `</div>`;
-    } else {
-      rightHtml = `<div class="nom-grid${c.slots === 5 ? ' is-five' : ''}">` + Array.from({ length: c.slots }, () => `
-        <div class="nom-tile">
-          <span class="nom-tile__name">후보 보기</span>
-        </div>
-      `).join('') + `</div>`;
-    }
-
-    detail.innerHTML = `
-      <div class="cat-detail__head">
-        <span class="cat-detail__tag">${c.num} · ${c.en}</span>
-        <h3 class="cat-detail__title${c.goty ? ' is-goty' : ''}">${c.goty ? 'GAME OF THE YEAR' : c.title}</h3>
-        <p class="cat-detail__copy">${c.desc}</p>
-        <a class="tga-btn cat-detail__cta" href="vote/">투표하러 가기 →</a>
-      </div>
-      <div>${rightHtml}</div>
-    `;
-
-    if (animate && !reduceMotion && detail.animate) {
-      detail.getAnimations().forEach((a) => a.cancel());
-      if (!window.__VT_ACTIVE__) detail.animate(
-        [
-          { opacity: 0.35, transform: `translateX(${dir * 18}px)` },
-          { opacity: 1, transform: 'translateX(0)' }
-        ],
-        { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-      );
-      detail.querySelectorAll('.nom-tile, .goty-box').forEach((tile, i) => {
-        tile.animate(
-          [
-            { opacity: 0, transform: 'translateY(10px) scale(0.97)' },
-            { opacity: 1, transform: 'translateY(0) scale(1)' }
-          ],
-          { duration: 360, delay: i * 24, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
-        );
-      });
-    }
-  }
-
-  cards.forEach((btn, i) => btn.addEventListener('click', () => {
-    if (i === current) return;
-    const run = () => renderDetail(i, true);
-    if (window.Motion) window.Motion.vt(run, { dir: i > current ? 1 : -1, scope: 'detail' }); else run();
-    btn.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
-  }));
 
   function updateRailArrows() {
     prevBtn.disabled = rail.scrollLeft <= 4;
@@ -1696,7 +1601,6 @@ html.has-reveal [data-reveal]:not(.is-in) {
   rail.addEventListener('scroll', updateRailArrows, { passive: true });
   addEventListener('resize', updateRailArrows, { passive: true });
 
-  renderDetail(current);
   updateRailArrows();
 })();
 
