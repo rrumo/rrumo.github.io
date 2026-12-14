@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 리캡 — Smooth 60fps OBS Stage Controller, Progressive Preloader & 3D Trophy Turntable */
+/* 발굴단 GOTY 2026 리캡 — Alive 60fps OBS Stage Controller, Direct-Manipulation Swipe & Celebratory Ambient Engine */
 (() => {
   'use strict';
 
@@ -30,9 +30,10 @@
   }
 
   // 2. Exact 1920x1080 centered viewport scaling (1:1 pixel-exact on 1080p OBS)
+  let stageScale = 1;
   function fitStage() {
-    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    stage.style.transform = `translate3d(-50%, -50%, 0) scale(${s.toFixed(6)})`;
+    stageScale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate3d(-50%, -50%, 0) scale(${stageScale.toFixed(6)})`;
   }
   window.addEventListener('resize', fitStage, { passive: true });
   fitStage();
@@ -50,69 +51,7 @@
   window.addEventListener('pointerdown', pokeCursor, { passive: true });
   pokeCursor();
 
-  // 4. Progressive 24-frame 3D Gold Trophy loader (frame 0 immediately, frames 1-23 after first paint!)
-  const coverCanvas = document.getElementById('coverTrophyCanvas');
-  const finaleCanvas = document.getElementById('finaleTrophyCanvas');
-  const coverCtx = coverCanvas ? coverCanvas.getContext('2d') : null;
-  const finaleCtx = finaleCanvas ? finaleCanvas.getContext('2d') : null;
-
-  const trophyBitmaps = new Array(24).fill(null);
-
-  function drawTrophySource(src, targetCtx) {
-    if (!src || !targetCtx) return;
-    targetCtx.clearRect(0, 0, 680, 680);
-    targetCtx.drawImage(src, 0, 0, 680, 680);
-  }
-
-  function loadTrophyFrame(i, onReady) {
-    const im = new Image();
-    im.decoding = 'async';
-    im.src = `assets/trophy/tt_${String(i).padStart(2, '0')}.webp`;
-    const finish = () => {
-      if (typeof createImageBitmap === 'function') {
-        createImageBitmap(im)
-          .then((bmp) => {
-            trophyBitmaps[i] = bmp;
-            if (onReady) onReady(bmp);
-          })
-          .catch(() => {
-            trophyBitmaps[i] = im;
-            if (onReady) onReady(im);
-          });
-      } else {
-        trophyBitmaps[i] = im;
-        if (onReady) onReady(im);
-      }
-    };
-    im.addEventListener('load', finish, { once: true });
-    if (im.complete && im.naturalWidth > 0) finish();
-  }
-
-  // Load frame 0 right away for instant crisp Cover trophy
-  loadTrophyFrame(0, (src) => {
-    drawTrophySource(src, coverCtx);
-    drawTrophySource(src, finaleCtx);
-  });
-
-  // Stagger frames 1..23 after initial render so page boot has zero decode spike
-  let trophyPreloadStarted = false;
-  function startTrophyPreload() {
-    if (trophyPreloadStarted || K.RM) return;
-    trophyPreloadStarted = true;
-    let idx = 1;
-    function loadNextBatch() {
-      const end = Math.min(24, idx + 4);
-      for (; idx < end; idx++) {
-        loadTrophyFrame(idx);
-      }
-      if (idx < 24) {
-        window.setTimeout(loadNextBatch, 90);
-      }
-    }
-    window.setTimeout(loadNextBatch, 220);
-  }
-
-  // 5. Smart Adjacent Slide Image Pre-decoder (zero synchronous JPEG decode jank on slide switch)
+  // 4. Smart Adjacent Slide Image Pre-decoder (zero synchronous JPEG/PNG decode jank on slide switch)
   const warmedSlides = new Set();
   function warmSlideImages(idx) {
     if (idx < 0 || idx >= COUNT || warmedSlides.has(idx)) return;
@@ -129,7 +68,7 @@
 
   function warmAround(idx) {
     warmSlideImages(idx);
-    const schedule = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 140));
+    const schedule = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 120));
     schedule(() => {
       warmSlideImages(idx + 1);
       warmSlideImages(idx + 2);
@@ -137,7 +76,7 @@
     });
   }
 
-  // 6. Slide Navigation & Zero-Reflow Kinetic Choreography
+  // 5. Slide Navigation & Zero-Reflow Kinetic Choreography
   let currentIdx = -1;
   let enterRaf1 = 0;
   let enterRaf2 = 0;
@@ -153,10 +92,19 @@
     }
   }
 
-  function enterSlideContent(slide) {
+  function enterSlideContent(slide, idx) {
     cancelPendingEnter();
     slide.classList.remove('is-entered');
     K.resetSlotOdometers(slide);
+
+    // Replay Slide 04 SVG spline draw-in when entering Slide 04 (index 3)
+    if (idx === 3) {
+      const waveSvg = document.getElementById('s04WaveSvg');
+      if (waveSvg && typeof waveSvg._replayWave === 'function') {
+        waveSvg._replayWave();
+      }
+    }
+
     // Double-rAF hands style state to compositor cleanly without a forced synchronous offsetHeight reflow
     enterRaf1 = requestAnimationFrame(() => {
       enterRaf1 = 0;
@@ -197,7 +145,7 @@
         if (i !== nextIdx) s.classList.remove('is-entered');
       });
       updateRailAndSurface(nextIdx);
-      enterSlideContent(nextSlide);
+      enterSlideContent(nextSlide, nextIdx);
       return;
     }
 
@@ -218,7 +166,7 @@
           }
         });
         updateRailAndSurface(nextIdx);
-        enterSlideContent(nextSlide);
+        enterSlideContent(nextSlide, nextIdx);
       },
       onComplete: () => {
         slides.forEach((s, i) => {
@@ -235,10 +183,10 @@
     if (currentIdx > 0) goTo(currentIdx - 1);
   }
   function replay() {
-    if (currentIdx >= 0) enterSlideContent(slides[currentIdx]);
+    if (currentIdx >= 0) enterSlideContent(slides[currentIdx], currentIdx);
   }
 
-  // Deterministic QA helper: jump instantly & settle all CSS transitions / odometers
+  // Deterministic QA helper: jump instantly & settle all CSS transitions / odometers / SVG line
   function settleAll(idx) {
     if (typeof idx === 'number') goTo(idx, { instant: true });
     cancelPendingEnter();
@@ -249,6 +197,11 @@
       strip.style.transition = 'none';
       strip.style.transform = 'translate3d(0, 0, 0)';
     });
+    const waveLine = s.querySelector('#s04WaveLine');
+    if (waveLine) {
+      waveLine.style.transition = 'none';
+      waveLine.style.strokeDashoffset = '0';
+    }
   }
 
   // Wire rail & invisible edge hotzones
@@ -289,7 +242,7 @@
     }
   });
 
-  // Wheel & pointer swipe navigation with cooldown / velocity threshold
+  // Wheel navigation with cooldown
   let lastWheelAt = 0;
   window.addEventListener(
     'wheel',
@@ -305,39 +258,126 @@
     { passive: true }
   );
 
-  let dragStartX = null;
-  let dragStartT = 0;
+  // 6. Apple Fluid Direct-Manipulation Horizontal Swipe with Rubber-Banding & Velocity Projection
+  function rubberband(overshoot, dimension, constant = 0.42) {
+    return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+  }
+
+  let dragActive = false;
+  let dragStartX = 0;
+  let dragLastX = 0;
+  let dragLastT = 0;
+  let dragVel = 0;
+  let dragCommitted = false;
+
   stage.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button, .s04-bar')) return;
+    if (e.target.closest('button, .s04-bar') || K.isTransitioning()) return;
+    dragActive = true;
+    dragCommitted = false;
     dragStartX = e.clientX;
-    dragStartT = performance.now();
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (dragStartX === null) return;
-    const dx = e.clientX - dragStartX;
-    const dt = Math.max(16, performance.now() - dragStartT);
-    const vx = (dx / dt) * 1000;
-    dragStartX = null;
-    if (dx < -70 || vx < -420) next();
-    else if (dx > 70 || vx > 420) prev();
+    dragLastX = e.clientX;
+    dragLastT = performance.now();
+    dragVel = 0;
   });
 
-  // 7. Lightweight 960x540 Ambient Gold Dust (30fps, pauses during transitions & light slides) + 3D Trophy Loop
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!dragActive || K.RM) return;
+      const now = performance.now();
+      const dt = Math.max(8, now - dragLastT);
+      const vx = ((e.clientX - dragLastX) / dt) * 1000;
+      dragVel = dragVel * 0.45 + vx * 0.55;
+      dragLastX = e.clientX;
+      dragLastT = now;
+
+      const rawDx = (e.clientX - dragStartX) / Math.max(0.25, stageScale);
+      if (!dragCommitted && Math.abs(rawDx) > 14) {
+        dragCommitted = true;
+      }
+      if (!dragCommitted) return;
+
+      const slide = slides[currentIdx];
+      if (!slide) return;
+      const atEdge = (currentIdx === 0 && rawDx > 0) || (currentIdx === COUNT - 1 && rawDx < 0);
+      const offset = atEdge ? rubberband(rawDx, 320, 0.35) : rubberband(rawDx, 960, 0.52);
+      slide.style.transform = `translate3d(${offset.toFixed(1)}px, 0, 0)`;
+    },
+    { passive: true }
+  );
+
+  function finishDrag(e) {
+    if (!dragActive) return;
+    dragActive = false;
+    const rawDx = (e.clientX - dragStartX) / Math.max(0.25, stageScale);
+    // Apple momentum projection: projected = current + (v / 1000) * d / (1 - d)
+    const projected = rawDx + (dragVel / 1000) * 0.16;
+    const slide = slides[currentIdx];
+
+    if (projected < -140 && currentIdx < COUNT - 1) {
+      if (slide) slide.style.transform = '';
+      next();
+      return;
+    }
+    if (projected > 140 && currentIdx > 0) {
+      if (slide) slide.style.transform = '';
+      prev();
+      return;
+    }
+
+    // Spring-snap back cleanly if swipe did not cross threshold
+    if (slide && dragCommitted && !K.RM) {
+      const currentTransform = slide.style.transform || 'translate3d(0, 0, 0)';
+      const snap = slide.animate(
+        [
+          { transform: currentTransform },
+          { transform: 'translate3d(0, 0, 0)' },
+        ],
+        { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+      );
+      snap.onfinish = () => {
+        slide.style.transform = '';
+      };
+    } else if (slide) {
+      slide.style.transform = '';
+    }
+  }
+
+  window.addEventListener('pointerup', finishDrag);
+  window.addEventListener('pointercancel', finishDrag);
+
+  // 7. Subtle Damped Pointer Parallax for Slide 01 Static Front-Facing Trophy
+  const coverTrophyStage = document.getElementById('coverTrophyStage');
+  if (coverTrophyStage && !K.RM) {
+    coverTrophyStage.addEventListener('pointermove', (e) => {
+      const r = coverTrophyStage.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      coverTrophyStage.style.setProperty('--tx', `${(nx * 14).toFixed(1)}px`);
+      coverTrophyStage.style.setProperty('--ty', `${(ny * 10).toFixed(1)}px`);
+    });
+    coverTrophyStage.addEventListener('pointerleave', () => {
+      coverTrophyStage.style.setProperty('--tx', '0px');
+      coverTrophyStage.style.setProperty('--ty', '0px');
+    });
+  }
+
+  // 8. Lightweight 960x540 Ambient Gold Dust & Finale Celebratory Embers (30fps, pauses during cuts & light slides)
   const canvas = document.getElementById('stageCanvas');
   const ctx = canvas.getContext('2d');
   const CW = 960;
   const CH = 540;
-  const motes = Array.from({ length: 28 }, (_, i) => ({
-    x: (i * 107) % CW,
-    y: (i * 151) % CH,
-    r: 0.8 + (i % 3) * 0.45,
-    vx: 0.16 + (i % 5) * 0.05,
-    vy: -0.12 - (i % 4) * 0.04,
-    a: 0.16 + (i % 6) * 0.05,
+  const motes = Array.from({ length: 36 }, (_, i) => ({
+    x: (i * 97) % CW,
+    y: (i * 149) % CH,
+    r: 0.9 + (i % 4) * 0.48,
+    vx: 0.14 + (i % 5) * 0.05,
+    vy: -0.18 - (i % 4) * 0.07,
+    phase: i * 0.7,
+    a: 0.18 + (i % 6) * 0.06,
+    warm: i % 3 === 0,
   }));
 
-  let trophyFrame = 0;
-  let lastTrophyTick = 0;
   let lastDustTick = 0;
   let dustClearedOnLight = false;
   let rafId = 0;
@@ -347,31 +387,26 @@
     if (document.hidden) return;
 
     if (!K.RM && !K.isTransitioning()) {
-      // Rotate 3D Trophy on Slide 1 or Slide 15 via decoded ImageBitmap blits
-      if ((currentIdx === 0 || currentIdx === COUNT - 1) && ts - lastTrophyTick > 80) {
-        lastTrophyTick = ts;
-        trophyFrame = (trophyFrame + 1) % 24;
-        const src = trophyBitmaps[trophyFrame];
-        const tCtx = currentIdx === 0 ? coverCtx : finaleCtx;
-        if (src && tCtx) {
-          drawTrophySource(src, tCtx);
-        }
-      }
-
-      // Draw subtle golden dust only on dark obsidian slides at ~30fps
       const surface = stage.dataset.surface;
       if (surface === 'obsidian') {
         dustClearedOnLight = false;
         if (ts - lastDustTick > 33) {
           lastDustTick = ts;
+          const isFinale = currentIdx === COUNT - 1;
+          const activeCount = isFinale ? 36 : 24;
+          const speedMul = isFinale ? 1.45 : 1;
           ctx.clearRect(0, 0, CW, CH);
-          for (let i = 0; i < motes.length; i++) {
+          const tSec = ts * 0.001;
+          for (let i = 0; i < activeCount; i++) {
             const m = motes[i];
-            m.x = (m.x + m.vx + CW) % CW;
-            m.y = (m.y + m.vy + CH) % CH;
+            m.x = (m.x + (m.vx + Math.sin(tSec + m.phase) * 0.14) * speedMul + CW) % CW;
+            m.y = (m.y + m.vy * speedMul + CH) % CH;
+            const twinkle = 0.65 + 0.35 * Math.sin(tSec * 2.1 + m.phase);
             ctx.beginPath();
-            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(229, 184, 75, ${m.a})`;
+            ctx.arc(m.x, m.y, m.r * (isFinale ? 1.15 : 1), 0, Math.PI * 2);
+            ctx.fillStyle = m.warm
+              ? `rgba(245, 214, 123, ${(m.a * twinkle).toFixed(3)})`
+              : `rgba(229, 184, 75, ${(m.a * twinkle).toFixed(3)})`;
             ctx.fill();
           }
         }
@@ -389,9 +424,8 @@
     }
   });
 
-  // Boot slide 0 immediately, then stagger trophy frames + remaining thumbnails smoothly
+  // Boot slide 0 immediately
   goTo(0, { instant: true });
-  startTrophyPreload();
   rafId = requestAnimationFrame(tick);
 
   window.RecapOBS = {

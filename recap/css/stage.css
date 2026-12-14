@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 리캡 — 1920x1080 OBS Stage, Kinetic Cut Shutters & Elastic Typography */
+/* 발굴단 GOTY 2026 리캡 — 1920x1080 OBS Stage, Kinetic Cut Shutters, Choreography & Zero-Clip Odometers */
 
 .viewport {
   position: fixed;
@@ -33,10 +33,10 @@
 
 .stage[data-surface="gold"] #stageCanvas,
 .stage[data-surface="cream"] #stageCanvas {
-  opacity: 0.22;
+  opacity: 0;
 }
 
-/* Oversized Background Kinetic Watermark Ticker (Spotify Wrapped signature spatial rhythm) */
+/* Oversized Background Kinetic Watermark Ticker */
 .bg-kinetic-ribbon {
   position: absolute;
   inset: 0;
@@ -80,6 +80,10 @@
   animation-duration: 40s;
 }
 
+.stage.is-cutting .bg-kinetic-ribbon__track {
+  animation-play-state: paused;
+}
+
 @keyframes ribbonDrift {
   0% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(-50%, 0, 0); }
@@ -109,6 +113,11 @@ body.obs-clean .story-rail {
   height: 16px;
   display: flex;
   align-items: center;
+  transition: transform 0.1s ease-out;
+}
+
+.story-seg:active {
+  transform: scale(0.95);
 }
 
 .story-seg__track {
@@ -139,10 +148,7 @@ body.obs-clean .story-rail {
   transition: transform 0.42s var(--spring-snappy), background-color 0.25s ease;
 }
 
-.stage[data-surface="gold"] .story-seg__fill {
-  background: var(--ink-black);
-}
-
+.stage[data-surface="gold"] .story-seg__fill,
 .stage[data-surface="cream"] .story-seg__fill {
   background: var(--ink-black);
 }
@@ -177,7 +183,7 @@ body.obs-clean .story-rail {
   width: 1920px;
   height: 1080px;
   padding: 74px 72px 60px;
-  display: none;
+  display: flex;
   flex-direction: column;
   justify-content: space-between;
   opacity: 0;
@@ -187,27 +193,26 @@ body.obs-clean .story-rail {
 }
 
 .slide--obsidian {
-  background: radial-gradient(ellipse 68% 58% at 72% 24%, rgba(229, 184, 75, 0.1), transparent 70%), var(--obsidian);
+  background: radial-gradient(ellipse 68% 58% at 72% 24%, rgba(229, 184, 75, 0.11), transparent 70%), var(--obsidian);
   color: var(--ink-white);
 }
 
 .slide--obsidian-bronze {
-  background: radial-gradient(ellipse 70% 62% at 24% 22%, rgba(229, 184, 75, 0.13), transparent 68%), var(--obsidian-bronze);
+  background: radial-gradient(ellipse 70% 62% at 24% 22%, rgba(229, 184, 75, 0.14), transparent 68%), var(--obsidian-bronze);
   color: var(--ink-white);
 }
 
 .slide--gold {
-  background: var(--gold-field);
+  background: radial-gradient(ellipse 75% 60% at 85% 16%, rgba(255, 240, 184, 0.34), transparent 62%), var(--gold-field);
   color: var(--ink-black);
 }
 
 .slide--cream {
-  background: var(--cream-field);
+  background: radial-gradient(ellipse 70% 55% at 18% 18%, rgba(229, 184, 75, 0.12), transparent 64%), var(--cream-field);
   color: var(--ink-black);
 }
 
 .slide.is-active {
-  display: flex;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -215,7 +220,6 @@ body.obs-clean .story-rail {
 }
 
 .slide.is-exiting {
-  display: flex;
   opacity: 1;
   visibility: visible;
   pointer-events: none;
@@ -246,7 +250,25 @@ body.obs-clean .story-rail {
   will-change: transform;
 }
 
-/* Shared Slide Header Architecture (NO Eyebrow Above Heading! Subtitle Sits Cleanly Below!) */
+.cut-iris-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1680px;
+  height: 1680px;
+  border-radius: 50%;
+  border: 6px solid rgba(229, 184, 75, 0.72);
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cut-iris-ring.is-running {
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* Shared Slide Header Architecture */
 .slide-head {
   display: flex;
   align-items: flex-end;
@@ -270,14 +292,18 @@ body.obs-clean .story-rail {
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.036em;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 
 .slide-sub {
   margin-top: 10px;
   font-size: 22px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.38;
   color: var(--ink-silver);
+  word-break: keep-all;
+  text-wrap: balance;
 }
 
 .slide--gold .slide-sub {
@@ -322,7 +348,32 @@ body.obs-clean .story-rail {
   color: var(--ink-warm-muted);
 }
 
-/* ===== ELASTIC KINETIC TYPOGRAPHY & SLOT-REEL DIGIT ROLLERS ===== */
+/* Intuitive Analogy Callout Pills (Clean Architectural Typography) */
+.analogy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--r-sharp);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.analogy-pill--on-gold {
+  background: var(--ink-black);
+  color: var(--gold-bright);
+}
+
+.analogy-pill--on-dark {
+  background: rgba(229, 184, 75, 0.14);
+  border: 1px solid rgba(229, 184, 75, 0.45);
+  color: var(--gold-bright);
+}
+
+/* ===== CHOREOGRAPHED KINETIC ENTRANCES (VARIED PHYSICS PER ELEMENT ROLE) ===== */
 .k-line {
   display: inline-block;
   overflow: hidden;
@@ -334,10 +385,10 @@ body.obs-clean .story-rail {
 .k-word {
   display: inline-block;
   opacity: 0;
-  transform: translate3d(0, 118%, 0) rotate(2.4deg) scale(0.94);
+  transform: translate3d(0, 122%, 0) rotate(2.6deg) scale(0.94);
   transform-origin: left bottom;
   transition:
-    transform 0.56s var(--spring-elastic),
+    transform 0.58s var(--spring-elastic),
     opacity 0.24s ease-out;
   transition-delay: var(--d, 0ms);
 }
@@ -349,9 +400,9 @@ body.obs-clean .story-rail {
 
 .k-pop {
   opacity: 0;
-  transform: translate3d(0, 34px, 0) scale(0.95);
+  transform: translate3d(0, 36px, 0) scale(0.95);
   transition:
-    transform 0.54s var(--spring-snappy),
+    transform 0.56s var(--spring-snappy),
     opacity 0.26s ease-out;
   transition-delay: var(--d, 0ms);
 }
@@ -361,11 +412,55 @@ body.obs-clean .story-rail {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+.k-slide-r {
+  opacity: 0;
+  transform: translate3d(44px, 0, 0) scale(0.97);
+  transition:
+    transform 0.56s var(--spring-snappy),
+    opacity 0.26s ease-out;
+  transition-delay: var(--d, 0ms);
+}
+
+.slide.is-entered .k-slide-r {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.k-card-fan {
+  opacity: 0;
+  transform: translate3d(0, 56px, 0) rotate(var(--fan-rot, 0deg)) scale(0.92);
+  transform-origin: center bottom;
+  transition:
+    transform 0.66s var(--spring-elastic),
+    opacity 0.28s ease-out;
+  transition-delay: var(--d, 0ms);
+}
+
+.slide.is-entered .k-card-fan {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+}
+
+.k-rule-draw {
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0.2;
+  transition:
+    transform 0.72s var(--ease-out-expo),
+    opacity 0.28s ease-out;
+  transition-delay: var(--d, 220ms);
+}
+
+.slide.is-entered .k-rule-draw {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
 .k-slam {
   opacity: 0;
-  transform: scale(1.24) translate3d(0, -18px, 0);
+  transform: scale(1.26) translate3d(0, -22px, 0);
   transition:
-    transform 0.52s var(--spring-elastic),
+    transform 0.54s var(--spring-elastic),
     opacity 0.22s ease-out;
   transition-delay: var(--d, 0ms);
 }
@@ -404,7 +499,7 @@ body.obs-clean .story-rail {
   display: flex;
   flex-direction: column;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.72s var(--spring-elastic);
+  transition: transform 0.74s var(--spring-elastic);
   transition-delay: var(--d, 0ms);
 }
 
@@ -428,9 +523,23 @@ body.obs-clean .story-rail {
   letter-spacing: 0;
 }
 
-html.reduced-motion .bg-kinetic-ribbon__track { animation: none !important; }
+/* Reduced Motion Graceful Fallback (?rm=1) */
+html.reduced-motion .bg-kinetic-ribbon__track,
+html.reduced-motion .s01-trophy-img,
+html.reduced-motion .s01-trophy-aura,
+html.reduced-motion .s01-sheen,
+html.reduced-motion .s02-ambient-glow,
+html.reduced-motion .s04-beacon,
+html.reduced-motion .s05-bg-img,
+html.reduced-motion .s15-trophy,
+html.reduced-motion .s15-trophy-aura {
+  animation: none !important;
+}
 html.reduced-motion .k-word,
 html.reduced-motion .k-pop,
+html.reduced-motion .k-slide-r,
+html.reduced-motion .k-card-fan,
+html.reduced-motion .k-rule-draw,
 html.reduced-motion .k-slam {
   transition: opacity 0.2s ease !important;
   transform: none !important;

@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 리캡 — GPU Compositor-Only Cut Engine, Elastic Type & Zero-Clip Slot Odometers */
+/* 발굴단 GOTY 2026 리캡 — Alive GPU Compositor Cut Engine, Kinetic Typography & Zero-Clip Slot Odometers */
 (() => {
   'use strict';
 
@@ -6,19 +6,28 @@
   const RM = new URLSearchParams(window.location.search).get('rm') === '1';
   if (RM) document.documentElement.classList.add('reduced-motion');
 
-  /* 1. Word-by-word kinetic spring wrapper */
-  function kineticWords(text, baseDelay = 60, step = 42) {
-    const tokens = String(text).trim().split(/\s+/);
-    return tokens
-      .map(
-        (word, idx) =>
-          `<span class="k-line"><span class="k-word" style="--d:${baseDelay + idx * step}ms">${word}</span></span>`
+  /* 1. Word-by-word kinetic spring wrapper (preserves intentional \n line breaks!) */
+  function kineticWords(text, baseDelay = 55, step = 38) {
+    const lines = String(text).split('\n');
+    let idx = 0;
+    return lines
+      .map((line) =>
+        line
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((word) => {
+            const d = baseDelay + idx * step;
+            idx++;
+            return `<span class="k-line"><span class="k-word" style="--d:${d}ms">${word}</span></span>`;
+          })
+          .join(' ')
       )
-      .join(' ');
+      .join('<br />');
   }
 
   /* 2. Mechanical vertical digit-wheel slot odometer */
-  function createSlotOdometer(numValue, { baseDelay = 90, step = 36 } = {}) {
+  function createSlotOdometer(numValue, { baseDelay = 85, step = 34 } = {}) {
     const formatted = Number(numValue).toLocaleString('ko-KR');
     let col = 0;
     const parts = [...formatted].map((ch) => {
@@ -66,40 +75,45 @@
     });
   }
 
-  /* 3. Pre-allocated GPU Shutter Pool (0 DOM allocations during transitions) */
+  /* 3. Pre-allocated GPU Shutter & Broadcast Flash Pool (0 DOM allocations during transitions) */
   let slashBands = null;
   let blindBands = null;
+  let irisRing = null;
 
   function ensureShutterPool(shutter) {
-    if (!shutter || (slashBands && blindBands)) return;
+    if (!shutter || (slashBands && blindBands && irisRing)) return;
     const slashColors = ['#e5b84b', '#0b0a08', '#f5d67b', '#070709'];
     slashBands = [];
     for (let i = 0; i < 4; i++) {
       const band = document.createElement('div');
       band.className = 'cut-band';
-      band.style.cssText = `left:-220px;top:${i * 270}px;width:2360px;height:274px;background:${slashColors[i]};`;
+      band.style.cssText = `left:-240px;top:${i * 270}px;width:2400px;height:276px;background:${slashColors[i]};`;
       shutter.appendChild(band);
       slashBands.push(band);
     }
     blindBands = [];
     const cols = 5;
-    const w = Math.ceil(1920 / cols) + 2;
+    const w = Math.ceil(1920 / cols) + 4;
     for (let i = 0; i < cols; i++) {
       const blind = document.createElement('div');
       blind.className = 'cut-band';
       const bg = i % 2 === 0 ? '#e5b84b' : '#0c0b09';
-      blind.style.cssText = `left:${i * 384}px;top:0;width:${w}px;height:1080px;background:${bg};`;
+      blind.style.cssText = `left:${i * 384 - 2}px;top:0;width:${w}px;height:1080px;background:${bg};`;
       shutter.appendChild(blind);
       blindBands.push(blind);
     }
+    irisRing = document.createElement('div');
+    irisRing.className = 'cut-iris-ring';
+    shutter.appendChild(irisRing);
   }
 
   function hideAllBands() {
     if (slashBands) slashBands.forEach((b) => b.classList.remove('is-running'));
     if (blindBands) blindBands.forEach((b) => b.classList.remove('is-running'));
+    if (irisRing) irisRing.classList.remove('is-running');
   }
 
-  /* 4. Interruptible 5-Mode GPU-Compositor Transition Engine (Zero clip-path repaints!) */
+  /* 4. Interruptible 5-Mode High-Energy GPU-Compositor Transition Engine */
   let activeAnims = [];
   let pendingSwapTimer = 0;
   let pendingCleanupTimer = 0;
@@ -107,6 +121,12 @@
 
   function isTransitioning() {
     return transitioning;
+  }
+
+  function setCuttingState(flag) {
+    transitioning = flag;
+    const st = document.getElementById('stage');
+    if (st) st.classList.toggle('is-cutting', flag);
   }
 
   function cancelActiveTransition(slides) {
@@ -124,7 +144,7 @@
       } catch (_) {}
     });
     activeAnims = [];
-    transitioning = false;
+    setCuttingState(false);
     hideAllBands();
     slides.forEach((s) => {
       s.classList.remove('is-exiting', 'is-transitioning');
@@ -147,33 +167,53 @@
     }
 
     ensureShutterPool(shutter);
-    transitioning = true;
+    setCuttingState(true);
     fromSlide.classList.add('is-exiting', 'is-transitioning');
 
     if (mode === 'slash-gold' && slashBands) {
+      const aOut = fromSlide.animate(
+        [
+          { transform: 'scale(1)', opacity: 1 },
+          { transform: `translate3d(${dir > 0 ? '-64px' : '64px'}, 0, 0) scale(0.95)`, opacity: 0.7 },
+        ],
+        { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+      );
+      activeAnims.push(aOut);
+
       for (let i = 0; i < slashBands.length; i++) {
         const band = slashBands[i];
         band.classList.add('is-running');
         const anim = band.animate(
           [
-            { transform: `skewX(-16deg) translate3d(${dir > 0 ? '-105%' : '105%'}, 0, 0)` },
-            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.45 },
-            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.55 },
-            { transform: `skewX(-16deg) translate3d(${dir > 0 ? '105%' : '-105%'}, 0, 0)` },
+            { transform: `skewX(-16deg) translate3d(${dir > 0 ? '-106%' : '106%'}, 0, 0)` },
+            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.44 },
+            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.56 },
+            { transform: `skewX(-16deg) translate3d(${dir > 0 ? '106%' : '-106%'}, 0, 0)` },
           ],
           {
             duration: 460,
-            delay: i * 22,
+            delay: i * 24,
             easing: 'cubic-bezier(0.76, 0, 0.24, 1)',
             fill: 'forwards',
           }
         );
         activeAnims.push(anim);
       }
+
       pendingSwapTimer = window.setTimeout(() => {
         pendingSwapTimer = 0;
+        toSlide.classList.add('is-transitioning');
         onMidpoint();
-      }, 220);
+        const aIn = toSlide.animate(
+          [
+            { transform: `translate3d(${dir > 0 ? '48px' : '-48px'}, 0, 0) scale(1.045)`, opacity: 0.85 },
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+          ],
+          { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+        );
+        activeAnims.push(aIn);
+      }, 215);
+
       pendingCleanupTimer = window.setTimeout(() => {
         pendingCleanupTimer = 0;
         activeAnims.forEach((a) => {
@@ -184,9 +224,14 @@
         activeAnims = [];
         hideAllBands();
         fromSlide.classList.remove('is-exiting', 'is-transitioning');
-        transitioning = false;
+        toSlide.classList.remove('is-transitioning');
+        fromSlide.style.transform = '';
+        fromSlide.style.opacity = '';
+        toSlide.style.transform = '';
+        toSlide.style.opacity = '';
+        setCuttingState(false);
         onComplete();
-      }, 550);
+      }, 590);
       return;
     }
 
@@ -196,24 +241,35 @@
         blind.classList.add('is-running');
         const anim = blind.animate(
           [
-            { transform: 'translate3d(0, 102%, 0)' },
-            { transform: 'translate3d(0, 0%, 0)', offset: 0.45 },
-            { transform: 'translate3d(0, 0%, 0)', offset: 0.55 },
-            { transform: 'translate3d(0, -102%, 0)' },
+            { transform: `translate3d(0, ${dir > 0 ? '104%' : '-104%'}, 0)` },
+            { transform: 'translate3d(0, 0%, 0)', offset: 0.44 },
+            { transform: 'translate3d(0, 0%, 0)', offset: 0.56 },
+            { transform: `translate3d(0, ${dir > 0 ? '-104%' : '104%'}, 0)` },
           ],
           {
-            duration: 440,
-            delay: i * 20,
+            duration: 450,
+            delay: i * 24,
             easing: 'cubic-bezier(0.72, 0, 0.24, 1)',
             fill: 'forwards',
           }
         );
         activeAnims.push(anim);
       }
+
       pendingSwapTimer = window.setTimeout(() => {
         pendingSwapTimer = 0;
+        toSlide.classList.add('is-transitioning');
         onMidpoint();
+        const aIn = toSlide.animate(
+          [
+            { transform: 'scale(1.038)', opacity: 0.9 },
+            { transform: 'scale(1)', opacity: 1 },
+          ],
+          { duration: 350, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+        );
+        activeAnims.push(aIn);
       }, 210);
+
       pendingCleanupTimer = window.setTimeout(() => {
         pendingCleanupTimer = 0;
         activeAnims.forEach((a) => {
@@ -224,57 +280,75 @@
         activeAnims = [];
         hideAllBands();
         fromSlide.classList.remove('is-exiting', 'is-transitioning');
-        transitioning = false;
+        toSlide.classList.remove('is-transitioning');
+        fromSlide.style.transform = '';
+        fromSlide.style.opacity = '';
+        toSlide.style.transform = '';
+        toSlide.style.opacity = '';
+        setCuttingState(false);
         onComplete();
-      }, 530);
+      }, 575);
       return;
     }
 
-    // Pure GPU transform + opacity cross-cuts (curtain-up, iris-frame, split-shear)
+    // Pure GPU transform + opacity kinetic cuts with depth & momentum
     toSlide.classList.add('is-transitioning');
     onMidpoint();
 
     let inKeyframes;
     let outKeyframes;
+    let inDur = 440;
+    let outDur = 340;
 
     if (mode === 'curtain-up') {
       outKeyframes = [
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(0, ${dir > 0 ? '-52px' : '52px'}, 0) scale(0.965)`, opacity: 0 },
+        { transform: `translate3d(0, ${dir > 0 ? '-110px' : '110px'}, 0) scale(0.93)`, opacity: 0 },
       ];
       inKeyframes = [
-        { transform: `translate3d(0, ${dir > 0 ? '68px' : '-68px'}, 0) scale(0.985)`, opacity: 0 },
+        { transform: `translate3d(0, ${dir > 0 ? '130px' : '-130px'}, 0) scale(0.96)`, opacity: 0 },
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
       ];
     } else if (mode === 'iris-frame') {
       outKeyframes = [
         { transform: 'scale(1)', opacity: 1 },
-        { transform: 'scale(0.94)', opacity: 0 },
+        { transform: 'scale(0.89)', opacity: 0 },
       ];
       inKeyframes = [
-        { transform: 'scale(1.045)', opacity: 0 },
+        { transform: 'scale(1.09)', opacity: 0 },
         { transform: 'scale(1)', opacity: 1 },
       ];
+      if (irisRing) {
+        irisRing.classList.add('is-running');
+        const aRing = irisRing.animate(
+          [
+            { transform: 'translate3d(-50%, -50%, 0) scale(0.45)', opacity: 0.72 },
+            { transform: 'translate3d(-50%, -50%, 0) scale(1.25)', opacity: 0 },
+          ],
+          { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+        );
+        activeAnims.push(aRing);
+      }
     } else {
-      // split-shear
+      // split-shear — energetic broadcast horizontal whip
       outKeyframes = [
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(${dir > 0 ? '-84px' : '84px'}, 0, 0) scale(0.965)`, opacity: 0 },
+        { transform: `translate3d(${dir > 0 ? '-170px' : '170px'}, 0, 0) scale(0.935)`, opacity: 0 },
       ];
       inKeyframes = [
-        { transform: `translate3d(${dir > 0 ? '84px' : '-84px'}, 0, 0) scale(1.015)`, opacity: 0 },
+        { transform: `translate3d(${dir > 0 ? '180px' : '-180px'}, 0, 0) scale(1.025)`, opacity: 0 },
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
       ];
     }
 
     const aOut = fromSlide.animate(outKeyframes, {
-      duration: 340,
-      easing: 'cubic-bezier(0.32, 0, 0.2, 1)',
+      duration: outDur,
+      easing: 'cubic-bezier(0.36, 0, 0.2, 1)',
       fill: 'forwards',
     });
     const aIn = toSlide.animate(inKeyframes, {
-      duration: 380,
-      easing: 'cubic-bezier(0.18, 1, 0.3, 1)',
+      duration: inDur,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
       fill: 'forwards',
     });
     activeAnims.push(aOut, aIn);
@@ -287,6 +361,7 @@
         } catch (_) {}
       });
       activeAnims = [];
+      hideAllBands();
       fromSlide.classList.remove('is-exiting', 'is-transitioning');
       toSlide.classList.remove('is-transitioning');
       fromSlide.style.transform = '';
@@ -295,7 +370,7 @@
       toSlide.style.opacity = '';
       transitioning = false;
       onComplete();
-    }, 395);
+    }, 455);
   }
 
   window.RecapKinetic = {

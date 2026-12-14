@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 리캡 — Slides 09–15 Component & Poster Layouts (Part 2: 커뮤니티 · 분기 타임라인 · 게스트 · 피날레) */
+/* 발굴단 GOTY 2026 리캡 — Slides 09–15 Component & Poster Layouts (Part 2: 커뮤니티 · 분기 타임라인 · 게스트 · 12인 픽셀 피날레) */
 
 /* ===== SLIDE 9: COMMUNITY & MARATHON RECORDS (EDITORIAL CREAM) ===== */
 .s09-body {
@@ -20,7 +20,7 @@
 }
 
 .s09-metric {
-  padding: 26px 32px;
+  padding: 26px 30px;
   border-right: 1.5px solid var(--line-on-cream);
 }
 .s09-metric:last-child { border-right: 0; }
@@ -52,14 +52,15 @@
 
 .s09-metric__title {
   margin-top: 10px;
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 800;
   color: var(--ink-black);
+  word-break: keep-all;
 }
 
 .s09-metric__sub {
-  margin-top: 4px;
-  font-size: 19px;
+  margin-top: 5px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--ink-warm-muted);
 }
@@ -87,27 +88,37 @@
   width: 100%;
   height: 292px;
   object-fit: cover;
+  transform: scale(1.05);
+  transition: transform 0.85s var(--ease-out-expo) 0.16s;
+}
+
+.slide.is-entered .s09-marathon__hero img {
+  transform: scale(1);
 }
 
 .s09-marathon__stamp {
-  padding: 14px 18px;
+  padding: 13px 16px;
   background: #17140d;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .s09-marathon__stamp strong {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 900;
   color: var(--gold-solid);
+  white-space: nowrap;
 }
 
 .s09-marathon__stamp span {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--ink-ivory);
+  text-align: right;
+  word-break: keep-all;
 }
 
 .s09-ruler-head {
@@ -129,12 +140,14 @@
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 7px;
+  gap: 16px;
 }
 
 .s09-ruler-row__title {
   font-size: 21px;
   font-weight: 700;
   color: var(--ink-white);
+  word-break: keep-all;
 }
 
 .s09-ruler-row__time {
@@ -142,6 +155,7 @@
   font-size: 25px;
   font-weight: 900;
   color: var(--gold-solid);
+  white-space: nowrap;
 }
 
 .s09-ruler-row__bar {
@@ -157,7 +171,7 @@
   background: var(--gold-solid);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.72s var(--spring-snappy);
+  transition: transform 0.76s var(--spring-snappy);
   transition-delay: var(--d, 200ms);
 }
 
@@ -201,6 +215,12 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center center;
+  transform: scale(1.06);
+  transition: transform 0.9s var(--ease-out-expo) 0.12s;
+}
+
+.slide.is-entered .sq-hero-photo img {
+  transform: scale(1);
 }
 
 .sq-photo-cap {
@@ -241,6 +261,11 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center center;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.sq-sub-photo:hover img {
+  transform: scale(1.04);
 }
 
 .sq-sub-photo .sq-photo-cap {
@@ -267,11 +292,11 @@
 
 .sq-spotlight-card {
   flex: 1;
-  padding: 40px 42px;
+  padding: 36px 40px;
   border: 1.5px solid var(--line-gold);
   border-radius: var(--r-frame);
   background:
-    radial-gradient(ellipse 75% 65% at 88% 18%, rgba(229, 184, 75, 0.14), transparent 70%),
+    radial-gradient(ellipse 75% 65% at 88% 18%, rgba(229, 184, 75, 0.15), transparent 70%),
     var(--obsidian-2);
   display: flex;
   flex-direction: column;
@@ -280,16 +305,16 @@
 
 .sq-spotlight-date {
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 900;
   color: var(--gold-solid);
   letter-spacing: -0.02em;
 }
 
 .sq-spotlight-big {
-  margin-top: 18px;
+  margin-top: 14px;
   font-family: var(--font-display);
-  font-size: 126px;
+  font-size: 120px;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -297,28 +322,30 @@
 }
 
 .sq-spotlight-title {
-  margin-top: 22px;
+  margin-top: 18px;
   font-family: var(--font-display);
   font-size: 38px;
   font-weight: 800;
   line-height: 1.24;
   letter-spacing: -0.025em;
   color: var(--gold-bright);
+  word-break: keep-all;
 }
 
 .sq-spotlight-desc {
-  margin-top: 12px;
-  font-size: 24px;
+  margin-top: 10px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.44;
   color: var(--ink-silver);
+  word-break: keep-all;
 }
 
 .sq-spotlight-ledger {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
-  padding-top: 24px;
+  padding-top: 22px;
   border-top: 1px solid var(--line-dark-strong);
 }
 
@@ -348,10 +375,16 @@
   grid-template-columns: 128px 1fr;
   align-items: center;
   gap: 20px;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.sq-event:hover {
+  border-color: var(--gold-solid);
+  background: rgba(229, 184, 75, 0.07);
 }
 
 .sq-events--dense .sq-event {
-  padding: 12px 22px;
+  padding: 11px 22px;
   grid-template-columns: 132px 1fr;
   gap: 16px;
 }
@@ -360,6 +393,11 @@
   background: var(--ink-black);
   border-color: var(--ink-black);
   color: var(--ink-white);
+}
+
+.slide--gold .sq-event:hover {
+  background: #1a1711;
+  border-color: var(--ink-black);
 }
 
 .sq-event__date {
@@ -376,15 +414,16 @@
 }
 
 .sq-event__text {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 600;
-  line-height: 1.36;
+  line-height: 1.38;
   color: var(--ink-ivory);
+  word-break: keep-all;
 }
 
 .sq-events--dense .sq-event__text {
-  font-size: 20px;
-  line-height: 1.32;
+  font-size: 19.5px;
+  line-height: 1.34;
 }
 
 .slide--gold .sq-event__text {
@@ -411,14 +450,18 @@
   display: grid;
   grid-template-columns: 427px 1fr;
   text-align: left;
-  transition: transform 0.36s var(--spring-snappy), border-color 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.34s var(--spring-snappy), border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .s14-card:hover,
 .s14-card.is-selected {
-  transform: translateY(-4px);
+  transform: translate3d(0, -4px, 0);
   border-color: var(--ink-black);
   background: #ffffff;
+}
+
+.s14-card:active {
+  transform: translate3d(0, -2px, 0) scale(0.99);
 }
 
 .s14-card__thumb {
@@ -433,6 +476,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+
+.s14-card:hover .s14-card__thumb img {
+  transform: scale(1.045);
 }
 
 .s14-card__body {
@@ -465,117 +513,164 @@
 
 .s14-card__work {
   margin-top: 4px;
-  font-size: 18.5px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--ink-charcoal);
-  line-height: 1.25;
+  line-height: 1.28;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 
 .s14-card__desc {
   margin-top: 8px;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 600;
-  line-height: 1.38;
+  line-height: 1.42;
   color: var(--ink-warm-muted);
+  word-break: keep-all;
 }
 
-/* ===== SLIDE 15: GRAND FINALE CAST LINEUP & GOTY 2026 BRIDGE ===== */
+/* ===== SLIDE 15: WARM 12-MEMBER PIXEL-ART FAMILY WALL & STATIC FRONT TROPHY FINALE ===== */
 .s15-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 1020px 1fr;
-  gap: 48px;
+  grid-template-columns: 1040px 1fr;
+  gap: 44px;
   align-items: center;
   height: 100%;
 }
 
 .s15-cast-stage {
   position: relative;
-  height: 830px;
-  border: 1px solid var(--line-gold);
+  height: 850px;
+  border: 1.5px solid rgba(229, 184, 75, 0.52);
   border-radius: var(--r-frame);
   background:
-    radial-gradient(ellipse 68% 54% at 50% 48%, rgba(229, 184, 75, 0.24), transparent 72%),
-    linear-gradient(180deg, #111015 0%, #070709 100%);
+    radial-gradient(ellipse 76% 58% at 50% 42%, rgba(229, 184, 75, 0.18), transparent 72%),
+    linear-gradient(180deg, #13110d 0%, #090807 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: 32px 34px 28px;
+  padding: 28px 32px 24px;
 }
 
 .s15-cast-headline {
   font-family: var(--font-display);
-  font-size: 46px;
+  font-size: 44px;
   font-weight: 900;
   letter-spacing: -0.03em;
   color: var(--ink-white);
+  line-height: 1.08;
 }
 
-.s15-cast-cutout-wrap {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-height: 0;
-}
-
-.s15-cast-cutout {
-  max-height: 500px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.8));
-}
-
-.s15-cast-tally {
-  padding-top: 18px;
-  border-top: 1px solid var(--line-dark-strong);
-}
-
-.s15-core-row {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.s15-member-chip {
-  padding: 10px 14px;
-  border: 1px solid var(--line-dark-strong);
-  border-radius: var(--r-sharp);
-  background: rgba(255, 255, 255, 0.04);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.s15-member-chip strong {
-  font-size: 21px;
-  font-weight: 800;
-  color: var(--ink-white);
-}
-
-.s15-member-chip span {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--gold-bright);
-}
-
-.s15-together {
-  font-size: 17.5px;
+.s15-cast-sub {
+  margin-top: 7px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--ink-silver);
 }
 
+.s15-member-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 192px);
+  gap: 14px;
+  margin: 18px 0 14px;
+}
+
+.s15-member-card {
+  border: 1px solid rgba(229, 184, 75, 0.24);
+  border-radius: var(--r-frame);
+  background: rgba(255, 248, 232, 0.045);
+  padding: 12px 14px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color 0.24s ease, background-color 0.24s ease, transform 0.34s var(--spring-elastic);
+}
+
+.s15-member-card.is-core {
+  border-color: rgba(229, 184, 75, 0.42);
+  background: rgba(229, 184, 75, 0.08);
+}
+
+.s15-member-card:hover {
+  border-color: var(--gold-bright);
+  background: rgba(229, 184, 75, 0.15);
+  transform: translate3d(0, -5px, 0) scale(1.03);
+}
+
+.s15-member-frame {
+  width: 128px;
+  height: 128px;
+  background: #000000;
+  border: 2px solid rgba(229, 184, 75, 0.55);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s15-pixel-img,
+.s15-pixel-svg {
+  width: 128px;
+  height: 128px;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.s15-member-info {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.s15-member-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s15-member-count {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.s15-warm-footer {
+  padding-top: 14px;
+  border-top: 1px solid rgba(229, 184, 75, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: -0.015em;
+}
+
 .s15-bridge {
-  height: 830px;
+  height: 850px;
   border: 1.5px solid var(--gold-solid);
   border-radius: var(--r-frame);
   background:
-    radial-gradient(circle at 50% 28%, rgba(229, 184, 75, 0.22), transparent 64%),
+    radial-gradient(circle at 50% 34%, rgba(229, 184, 75, 0.24), transparent 64%),
     var(--obsidian-2);
-  padding: 44px 44px;
+  padding: 40px 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -583,21 +678,42 @@
   text-align: center;
 }
 
-.s15-trophy {
-  width: 320px;
-  height: 320px;
-  object-fit: contain;
-}
-
 .s15-logo {
-  height: 62px;
+  height: 60px;
   width: auto;
   object-fit: contain;
 }
 
+.s15-trophy-wrap {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  display: grid;
+  place-items: center;
+}
+
+.s15-trophy-aura {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 184, 75, 0.34) 0%, transparent 68%);
+  pointer-events: none;
+  animation: auraPulse 5.2s ease-in-out infinite;
+}
+
+.s15-trophy {
+  position: relative;
+  z-index: 2;
+  width: 320px;
+  height: 320px;
+  object-fit: contain;
+  animation: trophyFloat 5.6s ease-in-out infinite;
+}
+
 .s15-goty-title {
   font-family: var(--font-display);
-  font-size: 74px;
+  font-size: 72px;
   font-weight: 900;
   line-height: 1.02;
   letter-spacing: -0.036em;
