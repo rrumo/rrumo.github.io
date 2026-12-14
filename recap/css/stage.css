@@ -1,0 +1,442 @@
+/* 발굴단 GOTY 2026 리캡 — 1920x1080 OBS Stage, Kinetic Cut Shutters & Elastic Typography */
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  background: var(--void);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--obsidian);
+  transform-origin: center center;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+}
+
+/* Ambient Stage Canvas (subtle reactive particle & light field on dark slides) */
+#stageCanvas {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.35s var(--ease-out-expo);
+}
+
+.stage[data-surface="gold"] #stageCanvas,
+.stage[data-surface="cream"] #stageCanvas {
+  opacity: 0.22;
+}
+
+/* Oversized Background Kinetic Watermark Ticker (Spotify Wrapped signature spatial rhythm) */
+.bg-kinetic-ribbon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 54px 0;
+  opacity: 0.042;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 168px;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  contain: strict;
+  transition: color 0.3s ease, opacity 0.3s ease;
+}
+
+.stage[data-surface="gold"] .bg-kinetic-ribbon {
+  color: var(--ink-black);
+  opacity: 0.055;
+}
+
+.stage[data-surface="cream"] .bg-kinetic-ribbon {
+  color: var(--ink-black);
+  opacity: 0.038;
+}
+
+.bg-kinetic-ribbon__track {
+  display: inline-block;
+  width: max-content;
+  will-change: transform;
+  animation: ribbonDrift 34s linear infinite;
+}
+
+.bg-kinetic-ribbon__track--rev {
+  animation-direction: reverse;
+  animation-duration: 40s;
+}
+
+@keyframes ribbonDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Top Razor-Thin Segmented Broadcast Progress Rail (15 segments · H key hides for pure OBS feed) */
+.story-rail {
+  position: absolute;
+  top: 22px;
+  left: 72px;
+  right: 72px;
+  height: 16px;
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 8px;
+  z-index: 90;
+  transition: opacity 0.25s ease;
+}
+
+body.obs-clean .story-rail {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.story-seg {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.story-seg__track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+  transition: height 0.18s ease, background-color 0.25s ease;
+}
+
+.stage[data-surface="gold"] .story-seg__track,
+.stage[data-surface="cream"] .story-seg__track {
+  background: rgba(11, 10, 8, 0.16);
+}
+
+.story-seg:hover .story-seg__track {
+  height: 5px;
+}
+
+.story-seg__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--gold-solid);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.42s var(--spring-snappy), background-color 0.25s ease;
+}
+
+.stage[data-surface="gold"] .story-seg__fill {
+  background: var(--ink-black);
+}
+
+.stage[data-surface="cream"] .story-seg__fill {
+  background: var(--ink-black);
+}
+
+.story-seg.is-past .story-seg__fill,
+.story-seg.is-active .story-seg__fill {
+  transform: scaleX(1);
+}
+
+/* Invisible Left/Right OBS Tap Hotzones (Zero Visible Web Buttons!) */
+.edge-hotzone {
+  position: absolute;
+  top: 56px;
+  bottom: 0;
+  width: 64px;
+  z-index: 80;
+  background: transparent;
+}
+.edge-hotzone--prev { left: 0; }
+.edge-hotzone--next { right: 0; }
+
+/* ===== SLIDES STACK & SURFACE FIELDS ===== */
+.slides-deck {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  padding: 74px 72px 60px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  contain: layout style paint;
+}
+
+.slide--obsidian {
+  background: radial-gradient(ellipse 68% 58% at 72% 24%, rgba(229, 184, 75, 0.1), transparent 70%), var(--obsidian);
+  color: var(--ink-white);
+}
+
+.slide--obsidian-bronze {
+  background: radial-gradient(ellipse 70% 62% at 24% 22%, rgba(229, 184, 75, 0.13), transparent 68%), var(--obsidian-bronze);
+  color: var(--ink-white);
+}
+
+.slide--gold {
+  background: var(--gold-field);
+  color: var(--ink-black);
+}
+
+.slide--cream {
+  background: var(--cream-field);
+  color: var(--ink-black);
+}
+
+.slide.is-active {
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.slide.is-exiting {
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.slide.is-transitioning {
+  will-change: transform, opacity;
+}
+
+/* ===== 5 SPOTIFY-WRAPPED GEOMETRIC CUT WIPE OVERLAYS ===== */
+.cut-shutter {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cut-band {
+  position: absolute;
+  display: none;
+  transform: translate3d(-120%, 0, 0);
+}
+
+.cut-band.is-running {
+  display: block;
+  will-change: transform;
+}
+
+/* Shared Slide Header Architecture (NO Eyebrow Above Heading! Subtitle Sits Cleanly Below!) */
+.slide-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  padding-bottom: 22px;
+  border-bottom: 1.5px solid var(--line-dark);
+}
+
+.slide--gold .slide-head {
+  border-bottom-color: var(--line-on-gold-strong);
+}
+
+.slide--cream .slide-head {
+  border-bottom-color: var(--line-on-cream-strong);
+}
+
+.slide-title {
+  font-family: var(--font-display);
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.036em;
+}
+
+.slide-sub {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-silver);
+}
+
+.slide--gold .slide-sub {
+  color: rgba(11, 10, 8, 0.78);
+}
+
+.slide--cream .slide-sub {
+  color: var(--ink-warm-muted);
+}
+
+.slide-head__stat {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.slide-head__big {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--gold-bright);
+}
+
+.slide--gold .slide-head__big,
+.slide--cream .slide-head__big {
+  color: var(--ink-black);
+}
+
+.slide-head__meta {
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink-silver);
+}
+
+.slide--gold .slide-head__meta {
+  color: rgba(11, 10, 8, 0.75);
+}
+
+.slide--cream .slide-head__meta {
+  color: var(--ink-warm-muted);
+}
+
+/* ===== ELASTIC KINETIC TYPOGRAPHY & SLOT-REEL DIGIT ROLLERS ===== */
+.k-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.1em 0.14em 0.14em;
+  margin: -0.1em -0.14em -0.14em;
+}
+
+.k-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 118%, 0) rotate(2.4deg) scale(0.94);
+  transform-origin: left bottom;
+  transition:
+    transform 0.56s var(--spring-elastic),
+    opacity 0.24s ease-out;
+  transition-delay: var(--d, 0ms);
+}
+
+.slide.is-entered .k-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+}
+
+.k-pop {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.95);
+  transition:
+    transform 0.54s var(--spring-snappy),
+    opacity 0.26s ease-out;
+  transition-delay: var(--d, 0ms);
+}
+
+.slide.is-entered .k-pop {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.k-slam {
+  opacity: 0;
+  transform: scale(1.24) translate3d(0, -18px, 0);
+  transition:
+    transform 0.52s var(--spring-elastic),
+    opacity 0.22s ease-out;
+  transition-delay: var(--d, 0ms);
+}
+
+.slide.is-entered .k-slam {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+/* Mechanical Slot-Reel Odometer — zero horizontal/vertical glyph clipping */
+.slot-odo {
+  --slot-h: 1.14em;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.14;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  padding-inline: 0.16em;
+  margin-left: -0.16em;
+}
+
+.slot-digit {
+  display: inline-block;
+  height: var(--slot-h);
+  line-height: 1.14;
+  padding-inline: 0.16em;
+  margin-inline: -0.175em;
+  overflow: hidden;
+  vertical-align: bottom;
+  letter-spacing: 0;
+}
+
+.slot-digit__strip {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.72s var(--spring-elastic);
+  transition-delay: var(--d, 0ms);
+}
+
+.slide.is-active .slot-digit__strip {
+  will-change: transform;
+}
+
+.slot-digit__strip > i {
+  display: block;
+  flex-shrink: 0;
+  font-style: normal;
+  height: var(--slot-h);
+  line-height: 1.14;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.slot-sep {
+  display: inline-block;
+  padding: 0 0.03em;
+  letter-spacing: 0;
+}
+
+html.reduced-motion .bg-kinetic-ribbon__track { animation: none !important; }
+html.reduced-motion .k-word,
+html.reduced-motion .k-pop,
+html.reduced-motion .k-slam {
+  transition: opacity 0.2s ease !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+html.reduced-motion .slot-digit__strip {
+  transition: none !important;
+  transform: translate3d(0, 0, 0) !important;
+}
