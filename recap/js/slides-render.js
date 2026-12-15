@@ -113,8 +113,8 @@
             <h1 class="s01-main-title">${K.kineticWords('게임발굴단 리캡', 190, 52)}</h1>
             <div class="s01-rule k-rule-draw" style="--d:290ms"></div>
             <div class="s01-meta-strip k-pop" style="--d:360ms">
-              <div>공개 261편 <span>· 232시간 1분</span></div>
-              <div>조회수 7,481,272회 <span>· +54.24%</span></div>
+              <div>공개 ${D.volume.publicCount}편 <span>· ${D.volume.publicHours}시간 1분</span></div>
+              <div>조회수 ${fmt(D.heroViews.views2026)}회 <span>· ${D.heroViews.yoyPct}</span></div>
               <div><span>집계</span> 2026. 01. 01 — 12. 10</div>
             </div>
           </div>
@@ -124,7 +124,7 @@
 
     /* SLIDE 02: 7,481,272 DRENCHED GOLD SLAM + INTUITIVE ANALOGIES */
     html.push(`
-      <section class="slide slide--gold" data-surface="gold" data-cut="slash-gold" data-ribbon="7,481,272 VIEWS +54.24%" aria-label="연간 채널 조회수">
+      <section class="slide slide--gold" data-surface="gold" data-cut="slash-gold" data-ribbon="${fmt(D.heroViews.views2026)} VIEWS ${D.heroViews.yoyPct}" aria-label="연간 채널 조회수">
         <div class="s02-wrap">
           <div>
             <div class="s02-hero-num-row">
@@ -132,7 +132,7 @@
               <span class="s02-unit k-slam" style="--d:270ms">회</span>
             </div>
             <div class="s02-headline-row">
-              <h2 class="s02-headline">${K.kineticWords('연간 채널 조회수 · 전년 대비 +54.24% (+2,630,759회 증가)', 160, 28)}</h2>
+              <h2 class="s02-headline">${K.kineticWords(`연간 채널 조회수 · 전년 대비 ${D.heroViews.yoyPct} (${D.heroViews.deltaViews} 증가)`, 160, 28)}</h2>
               <span class="analogy-pill analogy-pill--on-gold k-pop" style="--d:260ms">${D.heroViews.viewsAnalogy}</span>
             </div>
           </div>
@@ -142,8 +142,8 @@
               <div class="s02-bar-year">2026</div>
               <div class="s02-bar-track">
                 <div class="s02-bar-fill s02-bar-fill--2026" style="--d:200ms">
-                  <span>7,481,272회</span>
-                  <span>+54.24%</span>
+                  <span>${fmt(D.heroViews.views2026)}회</span>
+                  <span>${D.heroViews.yoyPct}</span>
                 </div>
               </div>
             </div>
@@ -151,7 +151,7 @@
               <div class="s02-bar-year">2025</div>
               <div class="s02-bar-track">
                 <div class="s02-bar-fill s02-bar-fill--2025" style="--d:310ms">
-                  <span>4,850,513회</span>
+                  <span>${fmt(D.heroViews.views2025)}회</span>
                   <span>동일 344일 기준</span>
                 </div>
               </div>
@@ -201,21 +201,21 @@
       .join('');
 
     html.push(`
-      <section class="slide slide--obsidian" data-surface="obsidian" data-cut="split-shear" data-ribbon="261 VIDEOS 232 HOURS" aria-label="연간 제작 편수와 분량">
+      <section class="slide slide--obsidian" data-surface="obsidian" data-cut="split-shear" data-ribbon="${D.volume.publicCount} VIDEOS ${D.volume.publicHours} HOURS" aria-label="연간 제작 편수와 분량">
         ${renderHead(
-          '261편 · 232시간 1분의 기록',
-          '쉬지 않고 9일 16시간 연속 재생 분량 · 회원 전용 라이브 19편 합산 시 총 280편 (266시간 28분)',
-          '280편',
-          '공개 261 + 회원 19'
+          `${D.volume.publicCount}편 · ${D.volume.publicHours}시간 1분의 기록`,
+          `쉬지 않고 9일 16시간 연속 재생 분량 · 회원 전용 라이브 ${D.volume.totalWithMemberCount - D.volume.publicCount}편 합산 시 총 ${D.volume.totalWithMemberCount}편 (266시간 28분)`,
+          `${D.volume.totalWithMemberCount}편`,
+          `공개 ${D.volume.publicCount} + 회원 ${D.volume.totalWithMemberCount - D.volume.publicCount}`
         )}
         <div class="s03-body">
           <div class="s03-left k-pop" style="--d:130ms">
             <div class="s03-giant-pair">
               <div>
-                <div class="s03-giant-num">${K.createSlotOdometer(261, { baseDelay: 110, step: 42 })}<small>편&nbsp;공개</small></div>
+                <div class="s03-giant-num">${K.createSlotOdometer(D.volume.publicCount, { baseDelay: 110, step: 42 })}<small>편&nbsp;공개</small></div>
               </div>
               <div>
-                <div class="s03-giant-num">${K.createSlotOdometer(232, { baseDelay: 200, step: 42 })}<small>시간&nbsp;01분</small></div>
+                <div class="s03-giant-num">${K.createSlotOdometer(D.volume.publicHours, { baseDelay: 200, step: 42 })}<small>시간&nbsp;01분</small></div>
               </div>
               <div class="s03-analogy-box k-pop" style="--d:290ms">
                 <strong>${D.volume.analogy}</strong>
@@ -424,18 +424,21 @@
       )
       .join('');
 
+    const shortsSum = D.shortsTop3.reduce((acc, s) => acc + s.views, 0);
+    const shortsPeak = D.shortsTop3[0].views;
+    const shortsFormat = D.volume.formats.find((f) => f.id === 'shorts');
     html.push(`
-      <section class="slide slide--gold" data-surface="gold" data-cut="slash-gold" data-ribbon="SHORTS 512,461 PEAK" aria-label="쇼츠 조회수 TOP 3">
+      <section class="slide slide--gold" data-surface="gold" data-cut="slash-gold" data-ribbon="SHORTS ${fmt(shortsPeak)} PEAK" aria-label="쇼츠 조회수 TOP 3">
         ${renderHead(
           '쇼츠 조회수 TOP 3',
-          '연간 101편의 쇼츠 중 상위 3편만으로 누적 873,820회 달성',
-          '873,820회',
+          `연간 ${shortsFormat ? shortsFormat.count : 101}편의 쇼츠 중 상위 3편만으로 누적 ${fmt(shortsSum)}회 달성`,
+          `${fmt(shortsSum)}회`,
           '상위 3편 합산 조회수'
         )}
         <div class="s07-grid">
           <div class="s07-left">
             <div>
-              <div class="s07-hero-num">${K.createSlotOdometer(512461, { baseDelay: 85, step: 34 })}<small>회</small></div>
+              <div class="s07-hero-num">${K.createSlotOdometer(shortsPeak, { baseDelay: 85, step: 34 })}<small>회</small></div>
               <p class="s07-hero-lead k-pop" style="--d:190ms">35초 단일 쇼츠로 51.2만 돌파<br />2026년 전체 영상 중 최다 조회수</p>
               <div class="analogy-pill analogy-pill--on-gold k-pop" style="--d:250ms;margin-top:16px">35초 영상 하나로 합산 207일치 시청 유발</div>
             </div>
@@ -472,7 +475,7 @@
       <section class="slide slide--obsidian" data-surface="obsidian" data-cut="split-shear" data-ribbon="TOP GAME SERIES 2026" aria-label="올해 가장 많이 다룬 게임 시리즈">
         ${renderHead(
           '올해 가장 많이 다룬 게임 · 시리즈',
-          '공개 261편 제목 및 설명란 1차 색인 기준 (한 영상 내 중복 등장은 1편으로 합산)',
+          `공개 ${D.volume.publicCount}편 제목 및 설명란 1차 색인 기준 (한 영상 내 중복 등장은 1편으로 합산)`,
           '30편 1위',
           '파이널 판타지 최다 등장'
         )}
@@ -711,7 +714,7 @@
           <div class="s15-cast-stage k-pop" style="--d:90ms">
             <div class="s15-cast-header">
               <h2 class="s15-cast-headline">${K.kineticWords('함께 만든 2026 게임발굴단', 70, 42)}</h2>
-              <p class="s15-cast-sub">${D.castCredits.note} · 공개 261편과 회원 방송 19편의 여정</p>
+              <p class="s15-cast-sub">${D.castCredits.note} · 공개 ${D.volume.publicCount}편과 회원 방송 ${D.volume.totalWithMemberCount - D.volume.publicCount}편의 여정</p>
             </div>
             <div class="s15-member-grid">${memberTiles}</div>
             <div class="s15-warm-footer k-pop" style="--d:420ms">
@@ -730,11 +733,11 @@
               <p class="s15-goty-sub">본 시상식 개막 · ${D.meta.ceremonyDate}</p>
             </div>
             <div class="s15-goty-summary">
-              <span>748만 조회수</span>
+              <span>${Math.round(D.heroViews.views2026 / 10000)}만 조회수</span>
               <span>·</span>
-              <span>261편 공개</span>
+              <span>${D.volume.publicCount}편 공개</span>
               <span>·</span>
-              <span>232시간의 기록</span>
+              <span>${D.volume.publicHours}시간의 기록</span>
             </div>
           </div>
         </div>

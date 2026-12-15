@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=cb18a294">
 </head>
 <body>
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
@@ -90,9 +90,10 @@
         </div>
         <textarea id="entrantInput" rows="6" placeholder="구글 시트 닉네임 열 전체 복사 후 붙여넣기&#10;예:&#10;발굴단원_루모&#10;세가의아들&#10;페르소나마스터"></textarea>
         <div class="btn-row">
-          <button type="button" class="sm-btn gold-fill" id="sample30Btn">리허설용 샘플 30명 채우기</button>
-          <button type="button" class="sm-btn" id="dedupeBtn">중복 닉네임 1클릭 제거</button>
-          <button type="button" class="sm-btn" id="clearEntrantsBtn">명단 비우기</button>
+          <button type="button" class="sm-btn gold-fill" id="syncSheetBtn">시트 명단 불러오기</button>
+          <button type="button" class="sm-btn" id="sample30Btn">샘플 30명</button>
+          <button type="button" class="sm-btn" id="dedupeBtn">중복 제거</button>
+          <button type="button" class="sm-btn" id="clearEntrantsBtn">비우기</button>
         </div>
         <label class="check-row">
           <input type="checkbox" id="autoDedupeCheck" checked>
@@ -144,6 +145,9 @@
     </div>
   </aside>
 
-  <script src="app.js?v=4"></script>
+  <div class="roulette-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../shared/event-config.js?v=c948d872"></script>
+  <script src="app.js?v=5715041b"></script>
 </body>
 </html>

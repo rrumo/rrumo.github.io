@@ -1,7 +1,5 @@
 /* 발굴단 GOTY 2026 — shared motion layer (home + vote)
-   1 section hand-off · 2 page/route transitions · 3 parallax · 4 scroll-scrubbed motion
-   6 media showcase (tilt, glare, develop, spotlight) · 7 micro-interactions
-   Uses individual transform properties (translate / rotate / scale) so existing hover transforms keep working. */
+   On-Demand rAF wake model (0 CPU when idle or hidden) + detached DOM safety. */
 (() => {
   'use strict';
   const d = document, root = d.documentElement, W = window;
@@ -16,7 +14,6 @@
   if (RM) root.classList.add('mx-rm');
 
   /* ---------- 2. PAGE TRANSITIONS ---------- */
-  // Cross-document: CSS @view-transition handles it natively. Same-document: Motion.vt().
   const crossDoc = 'onpagereveal' in W;
   function vt(fn, { dir = 1, scope = 'cat' } = {}) {
     if (RM || !d.startViewTransition) { fn(); return; }
@@ -29,7 +26,6 @@
     t.finished.finally(() => { delete root.dataset.vt; delete root.dataset.vtDir; queueScan(); });
   }
 
-  // Fallback curtain for browsers without cross-document view transitions.
   const curtain = d.createElement('div');
   curtain.className = 'mx-curtain';
   curtain.setAttribute('aria-hidden', 'true');
@@ -57,9 +53,26 @@
   /* ---------- registry: sections / scrub / parallax ---------- */
   const live = new Set();
   const sections = [];
+  let rafId = 0;
+  let scrollDirty = true;
+  let pointerDirty = false;
+
+  const wake = () => {
+    if (RM || d.hidden || rafId) return;
+    rafId = requestAnimationFrame(frame);
+  };
+
   const io = 'IntersectionObserver' in W
-    ? new IntersectionObserver((es) => { es.forEach((en) => (en.isIntersecting ? live.add(en.target) : live.delete(en.target))); scrollDirty = true; }, { rootMargin: '25% 0px 25% 0px' })
+    ? new IntersectionObserver((es) => {
+        es.forEach((en) => {
+          if (en.isIntersecting) live.add(en.target);
+          else live.delete(en.target);
+        });
+        scrollDirty = true;
+        wake();
+      }, { rootMargin: '25% 0px 25% 0px' })
     : null;
+
   function reg(el, type, extra) {
     if (!el || el.__mx) return;
     el.__mx = Object.assign({ type, last: -1 }, extra);
@@ -68,7 +81,7 @@
     else if (type !== 'img') el.dataset.mxScrub = type;
     io ? io.observe(el) : live.add(el);
   }
-  // [start, span] as fractions of viewport height: p = (vh*start - top) / (vh*span)
+
   const SCRUB = { title: [1, 0.5], kicker: [1, 0.42], row: [1.1, 0.32], cast: [1.04, 0.62], credit: [1, 0.36], rail: [1.1, 0.62], rule: [0.98, 0.5], card: [1.04, 0.24] };
   const setVar = (el, k, v) => {
     const r = Math.round(v * 1000) / 1000;
@@ -77,17 +90,18 @@
     el.style.setProperty('--' + k, r);
   };
 
-  /* hero pointer depth */
   let hx = 0, hy = 0, thx = 0, thy = 0;
 
   function computeScroll() {
     const vh = innerHeight;
-    // 1. section hand-off: next section rises over the previous one, previous recedes.
     const shift = innerWidth < 760 ? 36 : 64;
+    for (let i = sections.length - 1; i >= 0; i--) {
+      if (!sections[i].isConnected) sections.splice(i, 1);
+    }
     sections.forEach((el) => {
       const r = el.getBoundingClientRect();
       const hero = el.classList.contains('home-hero');
-      const top0 = hero ? r.top : r.top - (1 - (el.__mx.en ?? 1)) * shift; // undo own hand-off offset
+      const top0 = hero ? r.top : r.top - (1 - (el.__mx.en ?? 1)) * shift;
       el.__mx.en = hero ? 1 : clamp((vh - top0) / (vh * 0.55));
     });
     sections.forEach((el, i) => {
@@ -97,8 +111,13 @@
       setVar(el, 'exit', exit);
     });
     live.forEach((el) => {
-      const m = el.__mx; if (!m) return;
-      if (m.type === 'section') return;
+      if (!el.isConnected || !el.parentElement) {
+        live.delete(el);
+        if (io) io.unobserve(el);
+        return;
+      }
+      const m = el.__mx;
+      if (!m || m.type === 'section') return;
       const r = el.getBoundingClientRect();
       if (m.type === 'spine') { setVar(el, 'p', clamp((vh * 0.9 - r.top) / Math.max(1, r.height + vh * 0.25))); return; }
       if (m.type === 'px') {
@@ -119,90 +138,103 @@
 
   /* ---------- 6. MEDIA: tilt + glare ---------- */
   const TILT = '.nominee-card, .member-card, .tga-card, .cast-member';
-  const tilts = new Map(); // el -> {x,y,tx,ty,gx,gy}
+  const tilts = new Map();
   let tiltEl = null;
 
   /* ---------- 7. MICRO: magnetic ---------- */
   const MAG = '.tga-btn, .rail-btn, .home-link, .social-tile, .cat-dot, .vote-cta, .site-header__brand';
-  const mags = new Map(); // el -> {x,y,tx,ty}
+  const mags = new Map();
   let magEl = null;
 
-  let px = -100, py = -100, lastTarget = null, pointerDirty = false;
-  if (FINE) {
+  let px = -100, py = -100, lastTarget = null;
+  if (FINE && !RM) {
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       px = e.clientX; py = e.clientY; lastTarget = e.target; pointerDirty = true;
       if (IS_HOME) { thx = px / innerWidth * 2 - 1; thy = py / innerHeight * 2 - 1; }
+      wake();
     }, { passive: true });
-    addEventListener('pointerup', () => { setTimeout(() => { pointerDirty = true; }, 30); });
+    addEventListener('pointerup', () => { setTimeout(() => { pointerDirty = true; wake(); }, 30); });
   }
 
   function pointerFrame() {
     const t = lastTarget;
     if (RM) return;
-    // tilt target
     const te = t && t.closest ? t.closest(TILT) : null;
     if (te !== tiltEl) {
       if (tiltEl && tilts.has(tiltEl)) { const o = tilts.get(tiltEl); o.tx = o.ty = 0; o.go = 0; }
       tiltEl = te;
       if (te && !tilts.has(te)) tilts.set(te, { x: 0, y: 0, tx: 0, ty: 0, g: 0, go: 0 });
     }
-    if (te) {
+    if (te && te.isConnected) {
       const r = te.getBoundingClientRect(), o = tilts.get(te);
-      const nx = clamp((px - r.left) / r.width), ny = clamp((py - r.top) / r.height);
+      const nx = clamp((px - r.left) / Math.max(1, r.width)), ny = clamp((py - r.top) / Math.max(1, r.height));
       o.tx = (0.5 - ny) * 7; o.ty = (nx - 0.5) * 9; o.go = 1;
       te.style.setProperty('--gx', (nx * 100).toFixed(1) + '%');
       te.style.setProperty('--gy', (ny * 100).toFixed(1) + '%');
     }
-    // magnetic target
     const me = t && t.closest ? t.closest(MAG) : null;
     if (me !== magEl) {
       if (magEl && mags.has(magEl)) { const o = mags.get(magEl); o.tx = o.ty = 0; }
       magEl = me && !me.disabled ? me : null;
       if (magEl && !mags.has(magEl)) mags.set(magEl, { x: 0, y: 0, tx: 0, ty: 0 });
     }
-    if (magEl) {
+    if (magEl && magEl.isConnected) {
       const r = magEl.getBoundingClientRect(), o = mags.get(magEl);
-      o.tx = ((px - (r.left + r.width / 2)) / r.width) * Math.min(12, r.width * 0.2);
-      o.ty = ((py - (r.top + r.height / 2)) / r.height) * Math.min(9, r.height * 0.32);
+      o.tx = ((px - (r.left + r.width / 2)) / Math.max(1, r.width)) * Math.min(12, r.width * 0.2);
+      o.ty = ((py - (r.top + r.height / 2)) / Math.max(1, r.height)) * Math.min(9, r.height * 0.32);
     }
   }
 
-  /* ---------- main loop ---------- */
-  let scrollDirty = true;
-  addEventListener('scroll', () => { scrollDirty = true; }, { passive: true });
-  addEventListener('resize', () => { scrollDirty = true; }, { passive: true });
-  const near = (a, b) => Math.abs(a - b) < 0.02;
+  /* ---------- main on-demand loop ---------- */
+  addEventListener('scroll', () => { scrollDirty = true; wake(); }, { passive: true });
+  addEventListener('resize', () => { scrollDirty = true; wake(); }, { passive: true });
+  d.addEventListener('visibilitychange', () => {
+    if (d.hidden && rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    else if (!d.hidden) { scrollDirty = true; wake(); }
+  });
+
+  const near = (a, b, eps = 0.02) => Math.abs(a - b) < eps;
 
   function frame() {
-    if (pointerDirty) { pointerDirty = false; pointerFrame(); }
-    if (scrollDirty && !RM) { scrollDirty = false; computeScroll(); }
+    rafId = 0;
+    if (RM || d.hidden) return;
 
-    if (!RM) {
-      // tilt springs
-      tilts.forEach((o, el) => {
-        o.x += (o.tx - o.x) * 0.14; o.y += (o.ty - o.y) * 0.14; o.g += (o.go - o.g) * 0.12;
-        const ang = Math.hypot(o.x, o.y);
-        if (!el.isConnected || (ang < 0.03 && o.tx === 0 && o.ty === 0 && o.g < 0.02)) {
-          el.style.rotate = ''; el.style.removeProperty('--go'); tilts.delete(el); return;
-        }
-        el.style.rotate = `${(o.x / (ang || 1)).toFixed(3)} ${(o.y / (ang || 1)).toFixed(3)} 0 ${ang.toFixed(2)}deg`;
-        el.style.setProperty('--go', o.g.toFixed(3));
-      });
-      // magnetic springs
-      mags.forEach((o, el) => {
-        o.x += (o.tx - o.x) * 0.2; o.y += (o.ty - o.y) * 0.2;
-        if (!el.isConnected || (o.tx === 0 && o.ty === 0 && near(o.x, 0) && near(o.y, 0))) { el.style.translate = ''; mags.delete(el); return; }
-        el.style.translate = `${o.x.toFixed(2)}px ${o.y.toFixed(2)}px`;
-      });
-      // hero pointer depth
-      if (IS_HOME && FINE) {
-        hx += (thx - hx) * 0.06; hy += (thy - hy) * 0.06;
-        root.style.setProperty('--hx', hx.toFixed(3));
-        root.style.setProperty('--hy', hy.toFixed(3));
+    if (pointerDirty) { pointerDirty = false; pointerFrame(); }
+    if (scrollDirty) { scrollDirty = false; computeScroll(); }
+
+    let keepAlive = false;
+
+    tilts.forEach((o, el) => {
+      o.x += (o.tx - o.x) * 0.14; o.y += (o.ty - o.y) * 0.14; o.g += (o.go - o.g) * 0.12;
+      const ang = Math.hypot(o.x, o.y);
+      if (!el.isConnected || (ang < 0.03 && o.tx === 0 && o.ty === 0 && o.g < 0.02)) {
+        el.style.rotate = ''; el.style.removeProperty('--go'); tilts.delete(el); return;
       }
+      el.style.rotate = `${(o.x / (ang || 1)).toFixed(3)} ${(o.y / (ang || 1)).toFixed(3)} 0 ${ang.toFixed(2)}deg`;
+      el.style.setProperty('--go', o.g.toFixed(3));
+      if (!near(o.x, o.tx) || !near(o.y, o.ty) || !near(o.g, o.go, 0.01)) keepAlive = true;
+    });
+
+    mags.forEach((o, el) => {
+      o.x += (o.tx - o.x) * 0.2; o.y += (o.ty - o.y) * 0.2;
+      if (!el.isConnected || (o.tx === 0 && o.ty === 0 && near(o.x, 0) && near(o.y, 0))) {
+        el.style.translate = ''; mags.delete(el); return;
+      }
+      el.style.translate = `${o.x.toFixed(2)}px ${o.y.toFixed(2)}px`;
+      if (!near(o.x, o.tx) || !near(o.y, o.ty)) keepAlive = true;
+    });
+
+    if (IS_HOME && FINE && (!near(hx, thx, 0.002) || !near(hy, thy, 0.002))) {
+      hx += (thx - hx) * 0.06; hy += (thy - hy) * 0.06;
+      root.style.setProperty('--hx', hx.toFixed(3));
+      root.style.setProperty('--hy', hy.toFixed(3));
+      keepAlive = true;
     }
-    requestAnimationFrame(frame);
+
+    if (keepAlive || scrollDirty || pointerDirty) {
+      rafId = requestAnimationFrame(frame);
+    }
   }
 
   /* ---------- 6. media develop (clip reveal) ---------- */
@@ -229,6 +261,7 @@
     el.innerHTML = '<span class="mx-mask" aria-hidden="true">' +
       [...txt].map((c, i) => `<span class="mx-ch" style="--k:${((i / n) * 0.5).toFixed(3)}">${c === ' ' ? '&nbsp;' : c.replace(/[<&]/g, '')}</span>`).join('') + '</span>';
   }
+
   function scan() {
     if (!RM) {
       if (IS_HOME) {
@@ -269,17 +302,19 @@
       });
     }
     scrollDirty = true;
+    wake();
   }
+
   let scanQueued = false;
   function queueScan() { if (scanQueued) return; scanQueued = true; requestAnimationFrame(() => { scanQueued = false; scan(); }); }
 
-  ['ballotStage', 'catDetail', 'catRail', 'qaListContainer', 'qaMemberTabs'].forEach((id) => {
+  ['ballotStage', 'catRail', 'qaListContainer', 'qaMemberTabs'].forEach((id) => {
     const el = d.getElementById(id);
     if (el) new MutationObserver(queueScan).observe(el, { childList: true });
   });
 
   /* ---------- 7. micro: ripple, vote burst, badge bump ---------- */
-  const RIPPLE = '.nominee-card, .member-card, .tga-card, .tga-btn, .rail-btn, .mode-tab, .cat-dot, .home-link, .social-tile, button';
+  const RIPPLE = '.nominee-card, .member-card, .tga-card, .tga-btn, .rail-btn, .cat-dot, .home-link, .social-tile, button';
   d.addEventListener('pointerdown', (e) => {
     if (RM || e.button !== 0) return;
     const el = e.target.closest && e.target.closest(RIPPLE);
@@ -310,6 +345,7 @@
       ], { duration: 640 + Math.random() * 260, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => p.remove();
     }
   }
+
   d.addEventListener('click', (e) => {
     const card = e.target.closest && e.target.closest('.nominee-card, .member-card');
     if (!card || e.target.closest('.clip-ext-link')) return;
@@ -317,19 +353,16 @@
     requestAnimationFrame(() => { if (card.classList.contains('selected')) burst(x, y, card); });
   });
 
-  ['voteProgressBadge', 'qaCountBadge', 'bottomProgressText'].forEach((id) => {
-    const el = d.getElementById(id);
-    if (!el || RM) return;
-    let prev = el.textContent;
+  const progressEl = d.getElementById('bottomProgressText');
+  if (progressEl && !RM) {
+    let prev = progressEl.textContent;
     new MutationObserver(() => {
-      if (el.textContent === prev) return;
-      prev = el.textContent;
-      el.animate([{ scale: '1' }, { scale: '1.28' }, { scale: '1' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-    }).observe(el, { childList: true, characterData: true, subtree: true });
-  });
+      if (progressEl.textContent === prev) return;
+      prev = progressEl.textContent;
+      progressEl.animate([{ scale: '1' }, { scale: '1.28' }, { scale: '1' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    }).observe(progressEl, { childList: true, characterData: true, subtree: true });
+  }
 
-  /* ---------- boot ---------- */
   W.Motion = { vt, burst, rescan: queueScan, reduced: RM };
   scan();
-  requestAnimationFrame(frame);
 })();

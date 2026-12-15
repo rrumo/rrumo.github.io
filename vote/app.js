@@ -1,9 +1,24 @@
 (function () {
+  const EV = window.BALGULDAN_EVENT;
   const DATA = window.GOTY_DATA;
   const STORAGE_VOTES = "balguldan_goty_2026_votes_v3";
   const STORAGE_QA = "balguldan_goty_2026_qa_v3";
   const STORAGE_VOTER_ID = "balguldan_goty_2026_voter_id";
   const STORAGE_VOTE_META = "balguldan_goty_2026_vote_meta_v3";
+
+  const isVotingClosed = () => (EV ? !EV.isVotingOpen() : false);
+  const getPhase = () => (EV ? EV.getEventPhase() : "voting");
+
+  function resolveStepFromHash(hashStr) {
+    const h = String(hashStr || window.location.hash || "").trim();
+    if (h === "#qa") return DATA.categories.length;
+    if (h.startsWith("#cat-")) {
+      const catId = h.slice(5);
+      const idx = DATA.categories.findIndex((c) => c.id === catId);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  }
 
   function getOrCreateVoterId() {
     try {
@@ -24,7 +39,7 @@
   const TOTAL_STEPS = QA_INDEX + 1;
 
   const state = {
-    stepIndex: window.location.hash === "#qa" ? QA_INDEX : 0, // 0..5 = categories, 6 = Q&A
+    stepIndex: resolveStepFromHash(window.location.hash), // 0..5 = categories, 6 = Q&A
     voterId: getOrCreateVoterId(),
     votes: loadJSON(STORAGE_VOTES, {}),
     voteMeta: loadJSON(STORAGE_VOTE_META, null),
@@ -40,25 +55,11 @@
 
   let localWarned = false;
   let trophyCleanup = null;
-  let threePromise = null;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function ensureThree() {
-    if (window.THREE) return Promise.resolve(window.THREE);
-    if (threePromise) return threePromise;
-    threePromise = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-      s.async = true;
-      s.onload = () => (window.THREE ? resolve(window.THREE) : reject(new Error("THREE unavailable")));
-      s.onerror = () => {
-        threePromise = null;
-        reject(new Error("Three.js load failed"));
-      };
-      document.head.appendChild(s);
-    });
-    return threePromise;
-  }
+  const ensureThree = () =>
+    window.BalguldanTrophy
+      ? window.BalguldanTrophy.ensureThree()
+      : Promise.reject(new Error("BalguldanTrophy unavailable"));
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (str = "") =>
@@ -196,11 +197,16 @@
 
     const submitBtn = $("#submitBallotBtn");
     if (!state.submittingVote && submitBtn) {
-      submitBtn.disabled = false;
-      if (onQa && hasSubmitted && !state.voteDirty) {
-        submitBtn.textContent = "참여 완료";
+      if (isVotingClosed()) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = getPhase() === "pre-vote" ? "투표 오픈 예정" : "투표 마감";
       } else {
-        submitBtn.textContent = hasSubmitted ? "투표 수정 제출" : "투표 제출하기";
+        submitBtn.disabled = false;
+        if (onQa && hasSubmitted && !state.voteDirty) {
+          submitBtn.textContent = "참여 완료";
+        } else {
+          submitBtn.textContent = hasSubmitted ? "투표 수정 제출" : "투표 제출하기";
+        }
       }
     }
   }
@@ -427,7 +433,7 @@
       ensureThree()
         .then(() => {
           if (cancelled || !document.body.contains(stageEl)) return;
-          trophyCleanup = mountGoldTrophy(stageEl);
+          trophyCleanup = window.BalguldanTrophy.mount(stageEl, { dust: false });
         })
         .catch(() => {
           if (!cancelled && stageEl) stageEl.classList.add("nogl");
@@ -489,6 +495,10 @@
       cards.forEach((card) => {
         card.addEventListener("click", (e) => {
           if (e.target && e.target.closest && e.target.closest(".clip-ext-link")) return;
+          if (isVotingClosed()) {
+            showToast("투표 기간이 마감되었습니다.", true);
+            return;
+          }
           const nomId = card.dataset.nomId;
           const nom = cat.nominees.find((n) => n.id === nomId);
           if (!nom) return;
@@ -512,6 +522,10 @@
       const cards = [...document.querySelectorAll(".member-card")];
       cards.forEach((card) => {
         card.addEventListener("click", () => {
+          if (isVotingClosed()) {
+            showToast("투표 기간이 마감되었습니다.", true);
+            return;
+          }
           const mId = card.dataset.memberId;
           const m = getMember(mId);
           state.votes[cat.id] = { id: mId };
@@ -558,198 +572,11 @@
         updateGlobalProgress();
       };
 
+      titleInput.disabled = isVotingClosed();
+      reasonInput.disabled = isVotingClosed();
       titleInput.addEventListener("input", syncOpenVote);
       reasonInput.addEventListener("input", syncOpenVote);
     }
-  }
-
-  /* ---------------- 3D GOLD G TROPHY (Black-White-Gold Studio, Auto-Rotating) ---------------- */
-  function mountGoldTrophy(stage) {
-    if (!stage || !window.THREE) {
-      if (stage) stage.classList.add("nogl");
-      return null;
-    }
-
-    const G = {
-      outer: [
-        [0.4712, 1.9458], [0.2475, 2.0], [0.0305, 2.0], [-0.0915, 1.9797], [-0.2136, 1.939],
-        [-0.322, 1.878], [-0.4576, 1.7559], [-0.5051, 1.6746], [-0.5458, 1.5322], [-0.5797, 1.3356],
-        [-0.6746, 0.5424], [-0.6746, 0.3593], [-0.6475, 0.2644], [-0.6068, 0.1898], [-0.5254, 0.1085],
-        [-0.4237, 0.0475], [-0.2881, 0.0068], [-0.1119, 0.0068], [0.0441, 0.061], [0.139, 0.1356],
-        [0.1864, 0.1356], [0.2068, 0.0678], [0.2407, 0.0475], [0.5322, 0.0475], [0.5661, 0.0678],
-        [0.6407, 0.7119], [0.6678, 0.7186], [0.6678, 0.8814], [0.6, 0.8814], [0.5593, 0.8271],
-        [0.5186, 0.8271], [0.4847, 0.8475], [0.478, 0.8949], [0.5458, 0.9627], [0.5322, 1.0034],
-        [0.4712, 1.0102], [0.4305, 1.0373], [0.1051, 1.0034], [0.0983, 1.0508], [0.0644, 1.0712],
-        [0.0305, 1.0508], [0.0102, 0.8068], [0.0441, 0.7864], [0.1051, 0.7797], [0.1051, 0.6915],
-        [0.0712, 0.4542], [0.0508, 0.3864], [-0.0034, 0.3322], [-0.078, 0.3254], [-0.1254, 0.3797],
-        [-0.1254, 0.5085], [0.0102, 1.5729], [0.0373, 1.6475], [0.0712, 1.6746], [0.1322, 1.6814],
-        [0.1864, 1.6407], [0.1864, 1.5051], [0.1593, 1.2814], [0.1729, 1.2678], [0.4305, 1.261],
-        [0.4712, 1.2949], [0.5119, 1.2949], [0.5661, 1.261], [0.6678, 1.261], [0.6678, 1.8237],
-        [0.6475, 1.8237], [0.5864, 1.878]
-      ],
-      w: 1.3492
-    };
-
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    } catch {
-      stage.classList.add("nogl");
-      return null;
-    }
-
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    stage.prepend(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-
-    const env = new THREE.Scene();
-    env.add(new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({ color: 0x080809, side: THREE.BackSide })));
-    [
-      [0xffd9a0, 7, 9, 4, [-7, 5, 6]],
-      [0xfff5e0, 3.2, 14, 1.4, [0, 10, 0]],
-      [0xf4f4f8, 2.4, 3, 10, [9, 1, -4]],
-      [0xffb464, 2.5, 8, 1.2, [5, -3, 7]]
-    ].forEach(([c, k, w, h, p]) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
-      m.position.set(...p);
-      m.lookAt(0, 0, 0);
-      env.add(m);
-    });
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(env, 0.03).texture;
-    pmrem.dispose();
-
-    const gold = new THREE.MeshPhysicalMaterial({ color: 0xe2a948, metalness: 1, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.12 });
-    const goldSoft = new THREE.MeshPhysicalMaterial({ color: 0xd9a93c, metalness: 1, roughness: 0.38 });
-    const lacquer = new THREE.MeshPhysicalMaterial({ color: 0x030202, metalness: 0, roughness: 0.5, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 0.12 });
-    const sparkMat = new THREE.MeshPhysicalMaterial({ color: 0xfff0c8, metalness: 1, roughness: 0.1, emissive: 0x8a5a14, emissiveIntensity: 0.5 });
-
-    const rounded = (w, h, r) => {
-      const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
-      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-      return s;
-    };
-    const block = (w, d, h, r, mat) => {
-      const g = new THREE.ExtrudeGeometry(rounded(w, d, r), { depth: h, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 6 });
-      g.rotateX(-Math.PI / 2);
-      return new THREE.Mesh(g, mat);
-    };
-
-    const trophy = new THREE.Group();
-    trophy.add(block(2.0, 1.3, 0.52, 0.1, lacquer));
-    const trim = block(2.06, 1.36, 0.045, 0.12, goldSoft); trim.position.y = 0.52; trophy.add(trim);
-    const step = block(1.45, 0.92, 0.24, 0.08, lacquer); step.position.y = 0.6; trophy.add(step);
-    const trim2 = block(1.5, 0.97, 0.035, 0.09, goldSoft); trim2.position.y = 0.84; trophy.add(trim2);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.28, 36), gold); neck.position.y = 1.02; trophy.add(neck);
-
-    const gShape = new THREE.Shape(G.outer.map(([x, y]) => new THREE.Vector2(x, y)));
-    const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 5, curveSegments: 4 });
-    gGeo.translate(0, 0, -0.18);
-    const gMesh = new THREE.Mesh(gGeo, gold); gMesh.position.y = 1.14; trophy.add(gMesh);
-
-    const star = new THREE.Shape();
-    for (let n = 0; n < 8; n++) {
-      const a = (n * Math.PI) / 4, r = n % 2 ? 0.055 : 0.24;
-      star[n ? "lineTo" : "moveTo"](Math.sin(a) * r, Math.cos(a) * r);
-    }
-    const sparkMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(star, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 2 }), sparkMat);
-    sparkMesh.position.set(G.w * 0.42, 1.14 + 1.15, 0.3);
-    trophy.add(sparkMesh);
-    scene.add(trophy);
-
-    const key = new THREE.SpotLight(0xffe2b0, 30, 20, 0.5, 0.6);
-    key.position.set(-1.5, 7, 4);
-    key.target.position.set(0, 1.5, 0);
-    scene.add(key, key.target);
-    scene.add(new THREE.HemisphereLight(0x3a2a18, 0x000000, 0.6));
-
-    const fit = () => {
-      const w = stage.clientWidth, h = stage.clientHeight;
-      if (!w || !h) return;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const need = Math.max(3.8 / 2 / t, 2.5 / 2 / (t * camera.aspect));
-      camera.position.set(0, 2.15, need * 1.1);
-      camera.lookAt(0, 1.58, 0);
-      camera.updateProjectionMatrix();
-    };
-    const ro = new ResizeObserver(fit);
-    ro.observe(stage);
-    fit();
-
-    const SPIN = 0.55;
-    let angle = -0.22, vel = SPIN, dragging = false, lastX = 0, lastMoveT = 0;
-    let alive = true, rafId = 0, last = performance.now(), revealed = false;
-
-    const onDown = (e) => {
-      dragging = true;
-      lastX = e.clientX;
-      lastMoveT = performance.now();
-      vel = 0;
-      stage.classList.add("is-dragging");
-      try { stage.setPointerCapture(e.pointerId); } catch {}
-    };
-    const onMove = (e) => {
-      if (!dragging) return;
-      const now = performance.now();
-      const dx = e.clientX - lastX;
-      const dt = Math.max(0.008, (now - lastMoveT) / 1000);
-      const dA = dx * 0.012;
-      angle += dA;
-      vel = vel * 0.45 + (dA / dt) * 0.55;
-      lastX = e.clientX;
-      lastMoveT = now;
-    };
-    const onUp = () => {
-      if (!dragging) return;
-      dragging = false;
-      stage.classList.remove("is-dragging");
-      vel = Math.max(-9, Math.min(9, vel));
-    };
-    stage.addEventListener("pointerdown", onDown);
-    stage.addEventListener("pointermove", onMove);
-    stage.addEventListener("pointerup", onUp);
-    stage.addEventListener("pointercancel", onUp);
-
-    function tick(now) {
-      if (!alive) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (!dragging) {
-        vel += (SPIN - vel) * (1 - Math.exp(-3.2 * dt));
-        angle += vel * dt;
-      }
-      trophy.rotation.y = angle;
-      trophy.position.y = Math.sin(now / 1400) * 0.04;
-      sparkMesh.rotation.z = now / 900;
-      renderer.render(scene, camera);
-      if (!revealed) {
-        revealed = true;
-        renderer.domElement.classList.add("is-ready");
-      }
-      rafId = requestAnimationFrame(tick);
-    }
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      alive = false;
-      cancelAnimationFrame(rafId);
-      stage.removeEventListener("pointerdown", onDown);
-      stage.removeEventListener("pointermove", onMove);
-      stage.removeEventListener("pointerup", onUp);
-      stage.removeEventListener("pointercancel", onUp);
-      ro.disconnect();
-      renderer.dispose();
-    };
   }
 
   /* ---------------- VIEW 2: Q & A ---------------- */
@@ -808,7 +635,7 @@
             <div class="qa-item">
               <div class="qa-item-head">
                 <span>To. <strong>${esc(tgt ? tgt.name : q.targetId)}</strong> · ${esc(q.nickname || "익명")}</span>
-                <button type="button" class="del-btn" data-qid="${esc(q.id)}">삭제</button>
+                <button type="button" class="del-btn" data-qid="${esc(q.id)}" ${isVotingClosed() ? "disabled" : ""}>삭제</button>
               </div>
               <p class="qa-item-body">${esc(q.content)}</p>
             </div>
@@ -907,6 +734,10 @@
 
   async function handleSubmitBallot() {
     if (state.submittingVote) return;
+    if (isVotingClosed()) {
+      showToast("투표 기간이 마감되었습니다.", true);
+      return;
+    }
     const done = countVoted();
     const total = DATA.categories.length;
     const hasSubmitted = Boolean(state.voteMeta && state.voteMeta.submittedAt);
@@ -940,6 +771,8 @@
     submitBtn.disabled = true;
     submitBtn.textContent = "제출 중...";
 
+    let voteSaved = false;
+    let updated = hasSubmitted;
     try {
       const res = await postToApi({
         type: "vote",
@@ -948,27 +781,34 @@
         labels: buildVoteLabels(),
         votes: state.votes
       });
-      const updated = res.mode === "updated" || hasSubmitted;
+      updated = res.mode === "updated" || hasSubmitted;
       state.voteMeta = {
         submittedAt: res.submittedAt || new Date().toISOString(),
         mode: updated ? "updated" : "created"
       };
       state.voteDirty = false;
       saveState();
+      voteSaved = true;
+    } catch (err) {
+      showToast((err && err.message) || "투표 제출에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
+    }
 
+    if (voteSaved) {
       if (onQa) {
-        await submitPendingQaDraft();
-        openCompletionModal(done, total);
+        try {
+          await submitPendingQaDraft();
+          openCompletionModal(done, total);
+        } catch {
+          showToast("투표는 저장되었으나 질문 등록에 실패했습니다. 질문 등록 버튼을 다시 눌러 주세요.", true);
+        }
       } else {
         goToStep(QA_INDEX, true);
         showToast(updated ? "투표가 수정되었습니다. 멤버에게 질문도 남겨보세요." : "투표가 제출되었습니다! 멤버에게 질문도 남겨보세요.");
       }
-    } catch (err) {
-      showToast((err && err.message) || "투표 제출에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
-    } finally {
-      state.submittingVote = false;
-      updateGlobalProgress();
     }
+
+    state.submittingVote = false;
+    updateGlobalProgress();
   }
 
   function initEvents() {
@@ -994,6 +834,10 @@
     $("#qaForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (state.submittingQa) return;
+      if (isVotingClosed()) {
+        showToast("투표 및 질문 접수가 마감되었습니다.", true);
+        return;
+      }
       const content = $("#qaContent").value.trim();
       if (!content) return;
 
@@ -1051,6 +895,36 @@
     { passive: true }
   );
 
+  function applyVotingPhaseUI() {
+    const closed = isVotingClosed();
+    document.body.classList.toggle("is-voting-closed", closed);
+    const banner = $("#voteClosedBanner");
+    if (banner) {
+      if (closed) {
+        const p = getPhase();
+        banner.hidden = false;
+        banner.textContent =
+          p === "pre-vote"
+            ? `투표 오픈 예정입니다. (${EV ? EV.schedule.displayVotePeriod : "12.14 – 12.21"})`
+            : p === "live"
+              ? "투표가 마감되었습니다. 현재 유튜브 라이브가 진행 중입니다!"
+              : `투표가 마감되었습니다. ${EV ? EV.schedule.displayLiveFull : "12월 30일 (수) 20:00"} 라이브에서 결과를 확인해 주세요.`;
+      } else {
+        banner.hidden = true;
+      }
+    }
+    ["#qaNickname", "#qaContent", "#qaSubmitBtn"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.disabled = closed;
+    });
+  }
+
+  window.addEventListener("hashchange", () => {
+    const idx = resolveStepFromHash(window.location.hash);
+    if (idx !== state.stepIndex) goToStep(idx, true);
+  });
+
   initEvents();
+  applyVotingPhaseUI();
   renderCurrentStep(0);
 })();

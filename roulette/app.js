@@ -1,12 +1,15 @@
 // Balguldan GOTY 2026 — Standalone Mini Roulette Web
 (function () {
+  const EV = window.BALGULDAN_EVENT;
   const STORAGE_KEY = "balguldan_goty2026_roulette_state_v2";
+  const TOKEN_KEY = "balguldan_goty2026_admin_token";
 
-  const ROUNDS = {
+  const ROUNDS = (EV && EV.roulette && EV.roulette.rounds) || {
     1: { id: 1, badge: "ROUND 1", shortTitle: "ROUND 1", slots: 3, defaultPrize: "CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈", hasGrandSlot: false },
     2: { id: 2, badge: "ROUND 2", shortTitle: "ROUND 2", slots: 3, defaultPrize: "세가 패키지+게임 코드 & 굿즈", hasGrandSlot: false },
     3: { id: 3, badge: "ROUND 3", shortTitle: "ROUND 3", slots: 4, defaultPrize: "피날레 1등 스페셜 경품 / 애장품", hasGrandSlot: true },
   };
+  const PRIZE_PRESETS = (EV && EV.roulette && EV.roulette.prizePresets) || Object.values(ROUNDS).map((r) => r.defaultPrize);
 
   const SAMPLE_30 = [
     "발굴단원_루모팬", "야희님최고", "노피디의편집실", "위즐로라이크장인", "이솝우화게이머",
@@ -38,7 +41,16 @@
 
   const $ = (id) => document.getElementById(id);
   const escHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const setToast = () => {};
+  let toastTimer = null;
+  function setToast(msg, isError = false) {
+    const el = $("toast");
+    if (!el || !msg) return;
+    el.textContent = msg;
+    el.classList.toggle("is-error", Boolean(isError));
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), isError ? 3400 : 2400);
+  }
 
   function loadState() {
     try {
@@ -59,13 +71,24 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
 
+  const TS_OR_ID_RE = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|[qv]_[a-z0-9_]+|[0-9a-f]{8}-[0-9a-f]{4}-)/i;
+  const TARGET_NAMES = new Set(["발굴단 전체", "노피디", "루모", "손야희", "위즐로", "이솝", "익명"]);
+
   function normalizeLine(line) {
     let s = String(line || "").trim();
     if (!s) return "";
     if (s.includes("\t")) {
       const parts = s.split("\t").map((p) => p.trim()).filter(Boolean);
-      s = parts[parts.length - 1] || "";
+      const candidates = parts.filter((p) => !TS_OR_ID_RE.test(p) && !HEADER_BLACKLIST.has(p.toLowerCase()));
+      // Q&A 시트(제출시각, questionId, voterId, 대상, 닉네임, 질문내용) 등 다중 열 복사 대응
+      const nickCandidate =
+        candidates.find((p) => !TARGET_NAMES.has(p) && p.length <= 24) ||
+        candidates.find((p) => p.length <= 24) ||
+        candidates[0] ||
+        "";
+      s = nickCandidate;
     }
+    if (!s || s === "익명") return "";
     return HEADER_BLACKLIST.has(s.toLowerCase()) ? "" : s;
   }
 
@@ -315,12 +338,60 @@
 
   async function handleRedrawNoShow(slotIdx) {
     if (isSpinning) return;
-    const prev = state.winners[state.currentRound][slotIdx];
+    const roundList = state.winners[state.currentRound];
+    const prev = roundList[slotIdx];
     if (!prev) return;
-    state.excludedNoShows.push(prev.name); saveState();
-    if (getPoolStats().eligible.length === 0) { setToast(`노쇼 제외(${prev.name}) 완료 — 남은 인원 없음`); renderUI(); return; }
+    state.excludedNoShows.push(prev.name);
+    roundList.splice(slotIdx, 1);
+    saveState();
+    if (getPoolStats().eligible.length === 0) {
+      $("reelCabinet").classList.remove("is-winner");
+      $("reelMainText").textContent = "NO ELIGIBLE LEFT";
+      setToast(`노쇼 제외(${prev.name}) 완료 — 남은 추첨 인원이 없습니다.`, true);
+      renderUI();
+      return;
+    }
     isSpinning = true; renderUI();
-    try { await drawSingleSlot(slotIdx, state.fastSpin ? 450 : 1200); } finally { isSpinning = false; renderUI(); }
+    try { await drawSingleSlot(null, state.fastSpin ? 450 : 1200); } finally { isSpinning = false; renderUI(); }
+  }
+
+  async function syncEntrantsFromSheet() {
+    const apiUrl = EV && EV.apiUrl ? String(EV.apiUrl).trim() : "";
+    if (!apiUrl) {
+      setToast("시트 API URL이 설정되지 않았습니다.", true);
+      return;
+    }
+    let token = "";
+    try { token = sessionStorage.getItem(TOKEN_KEY) || ""; } catch {}
+    if (!token) {
+      token = window.prompt("Apps Script 관리자 토큰(ADMIN_EXPORT_TOKEN)을 입력하세요:") || "";
+      token = token.trim();
+      if (!token) return;
+    }
+    const btn = $("syncSheetBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "불러오는 중..."; }
+    try {
+      const url = `${apiUrl}?action=participants&token=${encodeURIComponent(token)}`;
+      const res = await fetch(url, { redirect: "follow" });
+      const json = await res.json();
+      if (!json || json.ok === false) {
+        if (json && json.code === "UNAUTHORIZED") {
+          try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+        }
+        throw new Error((json && json.error) || "명단 불러오기에 실패했습니다.");
+      }
+      try { sessionStorage.setItem(TOKEN_KEY, token); } catch {}
+      const list = Array.isArray(json.participants) ? json.participants : [];
+      state.entrantsRaw = list.join("\n");
+      $("entrantInput").value = state.entrantsRaw;
+      saveState();
+      renderUI();
+      setToast(`시트에서 고유 닉네임 ${list.length}명을 불러왔습니다.`);
+    } catch (err) {
+      setToast((err && err.message) || "시트 연동 중 오류가 발생했습니다.", true);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "시트 명단 불러오기"; }
+    }
   }
 
   function switchRound(roundNum) {
@@ -362,6 +433,11 @@
     $("muteBtn").addEventListener("click", () => { state.muted = !state.muted; saveState(); renderUI(); });
     $("entrantInput").addEventListener("input", () => { state.entrantsRaw = $("entrantInput").value; saveState(); renderUI(); });
 
+    const sel = $("prizePresetSelect");
+    if (sel && PRIZE_PRESETS.length) {
+      sel.innerHTML = PRIZE_PRESETS.map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join("");
+    }
+    $("syncSheetBtn")?.addEventListener("click", syncEntrantsFromSheet);
     $("sample30Btn").addEventListener("click", () => {
       state.entrantsRaw = SAMPLE_30.join("\n"); $("entrantInput").value = state.entrantsRaw;
       saveState(); renderUI(); setToast("리허설용 샘플 30명 명단 채우기 완료");
