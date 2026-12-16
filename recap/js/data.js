@@ -250,7 +250,7 @@ window.RECAP_2026 = {
     shares: '7,103회',
     sharesYoY: '+11.35%',
     sharesAnalogy: '하루 평균 21회씩 추천됐어요',
-    marathonAnalogy: '인천→파리 직항 비행 · 반지의 제왕 3부작 완주급',
+    marathonAnalogy: '',
     marathons: [
       { rank: 1, date: '03. 01', runtime: '11:54:58', hours: 11.92, title: '바이오하자드 레퀴엠 켠김에 왕까지 (루모)', thumb: 'assets/thumbs/q1_re_marathon_73F361_4crI.jpg' },
       { rank: 2, date: '12. 05', runtime: '06:25:41', hours: 6.43, title: '몬스터 헌터 와일즈 스위치2 버전 6시간 플레이', thumb: 'assets/thumbs/mar_mhwilds_5pSBF3SwNDs.jpg' },
@@ -319,7 +319,7 @@ window.RECAP_2026 = {
       stats: '공개 70편 · 67시간 39분 · 조회수 2,644,223회 (분기 1위)',
       statBig: '2,644,223회',
       statMeta: '70편 · 67시간 39분 · 분기 1위',
-      surface: 'gold',
+      surface: 'obsidian',
       heroThumb: 'assets/thumbs/vod1_t02Vm6sO6bs.jpg',
       heroCaption: "09. 17 · 28년 만에 돌아온 '창세기전 서풍의 광시곡 리마스터' (137,535회)",
       subThumbs: [

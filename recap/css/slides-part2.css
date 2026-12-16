@@ -372,9 +372,9 @@
   border-radius: var(--r-frame);
   background: rgba(255, 255, 255, 0.03);
   display: grid;
-  grid-template-columns: 128px 1fr;
+  grid-template-columns: 176px 1fr;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   transition: border-color 0.22s ease, background-color 0.22s ease;
 }
 
@@ -385,7 +385,7 @@
 
 .sq-events--dense .sq-event {
   padding: 12px 24px;
-  grid-template-columns: 144px 1fr;
+  grid-template-columns: 164px 1fr;
   gap: 18px;
 }
 

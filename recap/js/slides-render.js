@@ -115,7 +115,6 @@
             <div class="s01-meta-strip k-pop" style="--d:360ms">
               <div>공개 ${D.volume.publicCount}편 <span>· ${D.volume.publicHours}시간 1분</span></div>
               <div>조회수 ${fmt(D.heroViews.views2026)}회 <span>· ${D.heroViews.yoyPct}</span></div>
-              <div><span>집계</span> 2026. 01. 01 — 12. 10</div>
             </div>
           </div>
         </div>
@@ -536,7 +535,7 @@
               <img src="${cm.marathons[0].thumb}" alt="${cm.marathons[0].title}" loading="lazy" decoding="async" />
               <div class="s09-marathon__stamp">
                 <strong>11:54:58</strong>
-                <span>${cm.marathonAnalogy}</span>
+                ${cm.marathonAnalogy ? `<span>${cm.marathonAnalogy}</span>` : ''}
               </div>
             </div>
             <div>

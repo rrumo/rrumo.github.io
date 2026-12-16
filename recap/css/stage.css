@@ -71,22 +71,10 @@
 .bg-kinetic-ribbon__track {
   display: inline-block;
   width: max-content;
-  will-change: transform;
-  animation: ribbonDrift 34s linear infinite;
 }
 
 .bg-kinetic-ribbon__track--rev {
-  animation-direction: reverse;
-  animation-duration: 40s;
-}
-
-.stage.is-cutting .bg-kinetic-ribbon__track {
-  animation-play-state: paused;
-}
-
-@keyframes ribbonDrift {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+  transform: translate3d(-14%, 0, 0);
 }
 
 /* Top Razor-Thin Segmented Broadcast Progress Rail (15 segments · H key hides for pure OBS feed) */
@@ -226,6 +214,10 @@ body.obs-clean .story-rail {
   visibility: visible;
   pointer-events: none;
   z-index: 15;
+}
+
+.slide:not(.is-active) * {
+  animation-play-state: paused !important;
 }
 
 .slide.is-transitioning {
@@ -395,60 +387,58 @@ body.obs-clean .story-rail {
 .k-word {
   display: inline-block;
   opacity: 0;
-  transform: translate3d(0, 122%, 0) rotate(2.6deg) scale(0.94);
-  transform-origin: left bottom;
+  transform: translate3d(0, 32px, 0);
   transition:
-    transform 0.58s var(--spring-elastic),
+    transform 0.42s var(--spring-elastic),
     opacity 0.24s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-word {
   opacity: 1;
-  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-pop {
   opacity: 0;
-  transform: translate3d(0, 36px, 0) scale(0.95);
+  transform: translate3d(0, 24px, 0);
   transition:
-    transform 0.56s var(--spring-snappy),
-    opacity 0.26s ease-out;
+    transform 0.42s var(--spring-snappy),
+    opacity 0.24s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-pop {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-slide-r {
   opacity: 0;
-  transform: translate3d(44px, 0, 0) scale(0.97);
+  transform: translate3d(30px, 0, 0);
   transition:
-    transform 0.56s var(--spring-snappy),
-    opacity 0.26s ease-out;
+    transform 0.42s var(--spring-snappy),
+    opacity 0.24s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-slide-r {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-card-fan {
   opacity: 0;
-  transform: translate3d(0, 56px, 0) rotate(var(--fan-rot, 0deg)) scale(0.92);
-  transform-origin: center bottom;
+  transform: translate3d(0, 32px, 0);
   transition:
-    transform 0.66s var(--spring-elastic),
-    opacity 0.28s ease-out;
+    transform 0.46s var(--spring-elastic),
+    opacity 0.26s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-card-fan {
   opacity: 1;
-  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-rule-draw {
@@ -456,9 +446,9 @@ body.obs-clean .story-rail {
   transform: scaleX(0);
   opacity: 0.2;
   transition:
-    transform 0.72s var(--ease-out-expo),
-    opacity 0.28s ease-out;
-  transition-delay: var(--d, 220ms);
+    transform 0.52s var(--ease-out-expo),
+    opacity 0.24s ease-out;
+  transition-delay: var(--d, 160ms);
 }
 
 .slide.is-entered .k-rule-draw {
@@ -468,16 +458,16 @@ body.obs-clean .story-rail {
 
 .k-slam {
   opacity: 0;
-  transform: scale(1.26) translate3d(0, -22px, 0);
+  transform: translate3d(0, -18px, 0);
   transition:
-    transform 0.54s var(--spring-elastic),
+    transform 0.42s var(--spring-elastic),
     opacity 0.22s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-slam {
   opacity: 1;
-  transform: scale(1) translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Mechanical Slot-Reel Odometer — zero horizontal/vertical glyph clipping */

@@ -367,71 +367,27 @@
     });
   }
 
-  // 8. Lightweight 960x540 Ambient Gold Dust & Finale Celebratory Embers (30fps, pauses during cuts & light slides)
+  // 8. Static 1-Shot Ambient Gold Dust (zero per-frame canvas rAF overhead for locked 60fps transitions)
   const canvas = document.getElementById('stageCanvas');
-  const ctx = canvas.getContext('2d');
-  const CW = 960;
-  const CH = 540;
-  const motes = Array.from({ length: 36 }, (_, i) => ({
-    x: (i * 97) % CW,
-    y: (i * 149) % CH,
-    r: 0.9 + (i % 4) * 0.48,
-    vx: 0.14 + (i % 5) * 0.05,
-    vy: -0.18 - (i % 4) * 0.07,
-    phase: i * 0.7,
-    a: 0.18 + (i % 6) * 0.06,
-    warm: i % 3 === 0,
-  }));
-
-  let lastDustTick = 0;
-  let dustClearedOnLight = false;
-  let rafId = 0;
-
-  function tick(ts) {
-    rafId = 0;
-    if (document.hidden) return;
-
-    if (!K.RM && !K.isTransitioning()) {
-      const surface = stage.dataset.surface;
-      if (surface === 'obsidian') {
-        dustClearedOnLight = false;
-        if (ts - lastDustTick > 33) {
-          lastDustTick = ts;
-          const isFinale = currentIdx === COUNT - 1;
-          const activeCount = isFinale ? 36 : 24;
-          const speedMul = isFinale ? 1.45 : 1;
-          ctx.clearRect(0, 0, CW, CH);
-          const tSec = ts * 0.001;
-          for (let i = 0; i < activeCount; i++) {
-            const m = motes[i];
-            m.x = (m.x + (m.vx + Math.sin(tSec + m.phase) * 0.14) * speedMul + CW) % CW;
-            m.y = (m.y + m.vy * speedMul + CH) % CH;
-            const twinkle = 0.65 + 0.35 * Math.sin(tSec * 2.1 + m.phase);
-            ctx.beginPath();
-            ctx.arc(m.x, m.y, m.r * (isFinale ? 1.15 : 1), 0, Math.PI * 2);
-            ctx.fillStyle = m.warm
-              ? `rgba(245, 214, 123, ${(m.a * twinkle).toFixed(3)})`
-              : `rgba(229, 184, 75, ${(m.a * twinkle).toFixed(3)})`;
-            ctx.fill();
-          }
-        }
-      } else if (!dustClearedOnLight) {
-        ctx.clearRect(0, 0, CW, CH);
-        dustClearedOnLight = true;
-      }
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const CW = 960;
+    const CH = 540;
+    ctx.clearRect(0, 0, CW, CH);
+    for (let i = 0; i < 28; i++) {
+      const x = (i * 97 + 31) % CW;
+      const y = (i * 149 + 23) % CH;
+      const r = 0.9 + (i % 4) * 0.45;
+      const a = 0.16 + (i % 5) * 0.05;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = i % 3 === 0 ? `rgba(245, 214, 123, ${a})` : `rgba(229, 184, 75, ${a})`;
+      ctx.fill();
     }
-    rafId = requestAnimationFrame(tick);
   }
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !rafId) {
-      rafId = requestAnimationFrame(tick);
-    }
-  });
 
   // Boot slide 0 immediately
   goTo(0, { instant: true });
-  rafId = requestAnimationFrame(tick);
 
   window.RecapOBS = {
     goTo,

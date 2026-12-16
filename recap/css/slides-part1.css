@@ -671,9 +671,8 @@
 }
 
 .s05-bg-img.is-active {
-  opacity: 0.46;
-  transform: scale(1.01);
-  animation: kenBurnsBreath 14s ease-in-out infinite;
+  opacity: 0.42;
+  transform: translate3d(0, 0, 0);
 }
 
 @keyframes kenBurnsBreath {

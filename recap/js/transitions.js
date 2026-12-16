@@ -158,7 +158,6 @@
 
     const fromSlide = fromIdx >= 0 ? slides[fromIdx] : null;
     const toSlide = slides[toIdx];
-    const shutter = document.getElementById('cutShutter');
 
     if (RM || !fromSlide || fromIdx === toIdx) {
       onMidpoint();
@@ -167,214 +166,51 @@
       return;
     }
 
-    ensureShutterPool(shutter);
     setCuttingState(true);
     fromSlide.classList.add('is-exiting', 'is-transitioning');
-
-    if (mode === 'slash-gold' && slashBands) {
-      const aOut = fromSlide.animate(
-        [
-          { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-          { transform: `translate3d(${dir > 0 ? '-56px' : '56px'}, 0, 0) scale(0.96)`, opacity: 0.72 },
-        ],
-        { duration: 210, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
-      );
-      activeAnims.push(aOut);
-
-      for (let i = 0; i < slashBands.length; i++) {
-        const band = slashBands[i];
-        band.classList.add('is-running');
-        const anim = band.animate(
-          [
-            { transform: `skewX(-16deg) translate3d(${dir > 0 ? '-106%' : '106%'}, 0, 0)` },
-            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.42 },
-            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.56 },
-            { transform: `skewX(-16deg) translate3d(${dir > 0 ? '106%' : '-106%'}, 0, 0)` },
-          ],
-          {
-            duration: 420,
-            delay: i * 20,
-            easing: 'cubic-bezier(0.76, 0, 0.24, 1)',
-            fill: 'forwards',
-          }
-        );
-        activeAnims.push(anim);
-      }
-
-      pendingSwapTimer = window.setTimeout(() => {
-        pendingSwapTimer = 0;
-        toSlide.classList.add('is-transitioning');
-        onMidpoint();
-        const aIn = toSlide.animate(
-          [
-            { transform: `translate3d(${dir > 0 ? '36px' : '-36px'}, 0, 0) scale(1.03)`, opacity: 0.9 },
-            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-          ],
-          { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-        );
-        activeAnims.push(aIn);
-        if (onEnterContent) {
-          requestAnimationFrame(() => onEnterContent());
-        }
-      }, 205);
-
-      pendingCleanupTimer = window.setTimeout(() => {
-        pendingCleanupTimer = 0;
-        activeAnims.forEach((a) => {
-          try {
-            a.cancel();
-          } catch (_) {}
-        });
-        activeAnims = [];
-        hideAllBands();
-        fromSlide.classList.remove('is-exiting', 'is-transitioning');
-        toSlide.classList.remove('is-transitioning');
-        fromSlide.style.transform = '';
-        fromSlide.style.opacity = '';
-        toSlide.style.transform = '';
-        toSlide.style.opacity = '';
-        setCuttingState(false);
-        onComplete();
-      }, 540);
-      return;
-    }
-
-    if (mode === 'shutter-vertical' && blindBands) {
-      for (let i = 0; i < blindBands.length; i++) {
-        const blind = blindBands[i];
-        blind.classList.add('is-running');
-        const anim = blind.animate(
-          [
-            { transform: `translate3d(0, ${dir > 0 ? '104%' : '-104%'}, 0)` },
-            { transform: 'translate3d(0, 0%, 0)', offset: 0.42 },
-            { transform: 'translate3d(0, 0%, 0)', offset: 0.56 },
-            { transform: `translate3d(0, ${dir > 0 ? '-104%' : '104%'}, 0)` },
-          ],
-          {
-            duration: 410,
-            delay: i * 20,
-            easing: 'cubic-bezier(0.72, 0, 0.24, 1)',
-            fill: 'forwards',
-          }
-        );
-        activeAnims.push(anim);
-      }
-
-      pendingSwapTimer = window.setTimeout(() => {
-        pendingSwapTimer = 0;
-        toSlide.classList.add('is-transitioning');
-        onMidpoint();
-        const aIn = toSlide.animate(
-          [
-            { transform: 'translate3d(0, 0, 0) scale(1.028)', opacity: 0.92 },
-            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-          ],
-          { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-        );
-        activeAnims.push(aIn);
-        if (onEnterContent) {
-          requestAnimationFrame(() => onEnterContent());
-        }
-      }, 200);
-
-      pendingCleanupTimer = window.setTimeout(() => {
-        pendingCleanupTimer = 0;
-        activeAnims.forEach((a) => {
-          try {
-            a.cancel();
-          } catch (_) {}
-        });
-        activeAnims = [];
-        hideAllBands();
-        fromSlide.classList.remove('is-exiting', 'is-transitioning');
-        toSlide.classList.remove('is-transitioning');
-        fromSlide.style.transform = '';
-        fromSlide.style.opacity = '';
-        toSlide.style.transform = '';
-        toSlide.style.opacity = '';
-        setCuttingState(false);
-        onComplete();
-      }, 525);
-      return;
-    }
-
-    // Pure GPU transform + opacity kinetic cuts with depth & momentum (staggered content entry prevents frame drops)
     toSlide.classList.add('is-transitioning');
     onMidpoint();
 
-    let inKeyframes;
-    let outKeyframes;
-    const inDur = 360;
-    const outDur = 280;
+    // Pure GPU compositor translate3d + opacity glide (zero scale/skew re-rasterization, zero shutter jank)
+    const vertical = mode === 'curtain-up' || mode === 'shutter-vertical';
+    const shiftOut = vertical
+      ? `translate3d(0, ${dir > 0 ? '-48px' : '48px'}, 0)`
+      : `translate3d(${dir > 0 ? '-72px' : '72px'}, 0, 0)`;
+    const shiftIn = vertical
+      ? `translate3d(0, ${dir > 0 ? '56px' : '-56px'}, 0)`
+      : `translate3d(${dir > 0 ? '72px' : '-72px'}, 0, 0)`;
 
-    if (mode === 'curtain-up') {
-      outKeyframes = [
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(0, ${dir > 0 ? '-90px' : '90px'}, 0) scale(0.95)`, opacity: 0 },
-      ];
-      inKeyframes = [
-        { transform: `translate3d(0, ${dir > 0 ? '96px' : '-96px'}, 0) scale(0.975)`, opacity: 0 },
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-      ];
-    } else if (mode === 'iris-frame') {
-      outKeyframes = [
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: 'translate3d(0, 0, 0) scale(0.92)', opacity: 0 },
-      ];
-      inKeyframes = [
-        { transform: 'translate3d(0, 0, 0) scale(1.06)', opacity: 0 },
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-      ];
-      if (irisRing) {
-        irisRing.classList.add('is-running');
-        const aRing = irisRing.animate(
-          [
-            { transform: 'translate3d(-50%, -50%, 0) scale(0.5)', opacity: 0.7 },
-            { transform: 'translate3d(-50%, -50%, 0) scale(1.22)', opacity: 0 },
-          ],
-          { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-        );
-        activeAnims.push(aRing);
-      }
-    } else {
-      // split-shear — energetic broadcast horizontal whip
-      outKeyframes = [
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(${dir > 0 ? '-130px' : '130px'}, 0, 0) scale(0.95)`, opacity: 0 },
-      ];
-      inKeyframes = [
-        { transform: `translate3d(${dir > 0 ? '130px' : '-130px'}, 0, 0) scale(1.02)`, opacity: 0 },
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-      ];
-    }
+    const aOut = fromSlide.animate(
+      [
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+        { transform: shiftOut, opacity: 0 },
+      ],
+      { duration: 240, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+    );
 
-    const aOut = fromSlide.animate(outKeyframes, {
-      duration: outDur,
-      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-      fill: 'forwards',
-    });
-    const aIn = toSlide.animate(inKeyframes, {
-      duration: inDur,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      fill: 'forwards',
-    });
+    const aIn = toSlide.animate(
+      [
+        { transform: shiftIn, opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+      ],
+      { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+    );
     activeAnims.push(aOut, aIn);
 
     if (onEnterContent) {
       pendingSwapTimer = window.setTimeout(() => {
         pendingSwapTimer = 0;
         onEnterContent();
-      }, 150);
+      }, 90);
     }
 
-    pendingCleanupTimer = window.setTimeout(() => {
-      pendingCleanupTimer = 0;
-      activeAnims.forEach((a) => {
-        try {
-          a.cancel();
-        } catch (_) {}
-      });
+    const myAnims = [aOut, aIn];
+    Promise.allSettled(myAnims.map((a) => a.finished)).then(() => {
+      if (activeAnims.length === 0 || activeAnims[0] !== aOut) return;
       activeAnims = [];
+      try {
+        aOut.cancel();
+      } catch (_) {}
       hideAllBands();
       fromSlide.classList.remove('is-exiting', 'is-transitioning');
       toSlide.classList.remove('is-transitioning');
@@ -382,9 +218,9 @@
       fromSlide.style.opacity = '';
       toSlide.style.transform = '';
       toSlide.style.opacity = '';
-      transitioning = false;
+      setCuttingState(false);
       onComplete();
-    }, 375);
+    });
   }
 
   window.RecapKinetic = {
