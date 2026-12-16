@@ -183,7 +183,10 @@
   function burstGoldConfetti(count = 72) {
     const canvas = $("confettiCanvas");
     if (!canvas) return;
-    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
     const colors = ["#F3D992", "#E5C158", "#FFF3C4", "#C89632", "#F5F0E6"];
     const cx = canvas.width * 0.5, cy = canvas.height * 0.44;
     for (let i = 0; i < count; i++) {

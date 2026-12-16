@@ -166,7 +166,6 @@
             <div class="s02-stat k-pop" style="--d:360ms">
               <div class="s02-stat__val">${D.heroViews.watchHours}</div>
               <div class="s02-stat__label">누적 시청 시간</div>
-              <div class="s02-stat__analogy">${D.heroViews.watchAnalogy}</div>
             </div>
             <div class="s02-stat k-pop" style="--d:420ms">
               <div class="s02-stat__val">${D.heroViews.likes}</div>
@@ -194,7 +193,7 @@
             </div>
           </div>
           <div class="s03-row__meter"><i style="width:${Math.max(f.hoursPct, 4)}%;--d:${260 + i * 85}ms"></i></div>
-          <div class="s03-row__note">${nl2br(f.note)}</div>
+          ${f.note ? `<div class="s03-row__note">${nl2br(f.note)}</div>` : ''}
         </button>
       `
       )
@@ -203,8 +202,8 @@
     html.push(`
       <section class="slide slide--obsidian" data-surface="obsidian" data-cut="split-shear" data-ribbon="${D.volume.publicCount} VIDEOS ${D.volume.publicHours} HOURS" aria-label="연간 제작 편수와 분량">
         ${renderHead(
-          `${D.volume.publicCount}편 · ${D.volume.publicHours}시간 1분의 기록`,
-          `쉬지 않고 9일 16시간 연속 재생 분량 · 회원 전용 라이브 ${D.volume.totalWithMemberCount - D.volume.publicCount}편 합산 시 총 ${D.volume.totalWithMemberCount}편 (266시간 28분)`,
+          '뭘 올렸을까?',
+          `회원 전용 라이브 ${D.volume.totalWithMemberCount - D.volume.publicCount}편 합산 시 총 ${D.volume.totalWithMemberCount}편 (266시간 28분)`,
           `${D.volume.totalWithMemberCount}편`,
           `공개 ${D.volume.publicCount} + 회원 ${D.volume.totalWithMemberCount - D.volume.publicCount}`
         )}
@@ -221,7 +220,7 @@
                 <strong>${D.volume.analogy}</strong>
                 <span>${D.volume.paceAnalogy}</span>
               </div>
-              <p class="s03-giant-desc">쇼츠가 최다 편수(101편)로 진입 장벽을 낮추고,<br />라이브(165.5시간)와 본편(65.2시간)이 채널의 깊이를 채움</p>
+              <p class="s03-giant-desc">쇼츠가 최다 편수(101편),<br />라이브(165.5시간), 본편(65.2시간)</p>
             </div>
 
             <div class="s03-tape-group">
@@ -253,24 +252,13 @@
       <section class="slide slide--cream" data-surface="cream" data-cut="curtain-up" data-ribbon="MONTHLY WAVE 2026" aria-label="월별 조회수 흐름">
         ${renderHead(
           '월별 조회수 파동',
-          '6월 여름 쇼케이스 시즌 128.9만 1차 폭발 이후 9월 143.5만 연간 최고치 경신',
+          '6월 여름 쇼케이스 시즌 128.9만 1차 폭발 이후, 9월 143.5만으로 연간 최고치를 경신했어요! 😲',
           '1,434,938회',
           '9월 연간 최고 월간 기록'
         )}
         <div class="s04-body">
           <div class="s04-chart-frame k-pop" style="--d:140ms">
-            <svg id="s04WaveSvg" class="s04-svg" viewBox="0 0 1720 510" role="img" aria-label="2026년 1월~12월 월별 조회수 차트"></svg>
-          </div>
-          <div id="s04FooterBar" class="s04-footer-bar k-pop" style="--d:240ms">
-            <div id="s04SelMonth" class="s04-sel-month">9월 · 1,434,938회</div>
-            <div>
-              <div id="s04SelEvent" class="s04-sel-event">연간 최고 월간 조회수 · 9/17 일일 112,085회 · 젤다 &amp; 닌다 · 임형철 · 모노 합류</div>
-              <div id="s04SelSub" class="s04-sel-sub">공개 23편 (본편 9 · 라이브 8 · 쇼츠 6) · 27:24:47</div>
-            </div>
-            <div class="s04-daily-record">
-              <strong>09. 17 · 112,085회</strong>
-              <span>서풍의 광시곡 + TGS 당일 최고 기록</span>
-            </div>
+            <svg id="s04WaveSvg" class="s04-svg" viewBox="0 0 1720 680" role="img" aria-label="2026년 1월~12월 월별 조회수 차트"></svg>
           </div>
         </div>
       </section>
@@ -308,7 +296,7 @@
         </div>
         ${renderHead(
           '라이브 최고 동시 시청자',
-          '공개 라이브 71편 실시간 동접 집계 · 닌텐도 다이렉트와 젤다 40주년 생중계가 상위권 석권',
+          '닌텐도 다이렉트와 젤다 40주년 생중계가 상위권을 석권했어요! 🎮',
           '71편 생중계',
           '회원 전용 19편 별도'
         )}
@@ -343,7 +331,6 @@
             <div class="s06-runner__body">
               <div class="s06-runner__views">${fmt(r.views)}회</div>
               <h4 class="s06-runner__title">${nl2br(r.title)}</h4>
-              <p class="s06-runner__note">${nl2br(r.note)}</p>
             </div>
           </article>
         `
@@ -363,7 +350,6 @@
             <div class="s06-hero-info">
               <div class="s06-hero-views">${fmt(top.views)}회</div>
               <h4 class="s06-hero-title">${nl2br(top.title)}</h4>
-              <p class="s06-hero-note">${nl2br(top.note)}</p>
             </div>
           </article>
           <div class="s06-runners">${runners}</div>
@@ -375,7 +361,7 @@
       <section class="slide slide--obsidian-bronze" data-surface="obsidian" data-cut="shutter-vertical" data-ribbon="TOP VOD & LIVE ARCHIVE" aria-label="본편 및 라이브 누적 조회수 TOP 3">
         ${renderHead(
           '본편 · 라이브 누적 조회수 TOP 3',
-          '2026년 신규 게시 영상 기준 (12월 12일 공개 조회수 확인분)',
+          '어떤 영상을 많이 보셨을까요? 👀',
           '137,535회',
           '본편 최고 · 서풍의 광시곡 리마스터'
         )}
@@ -417,7 +403,6 @@
               </div>
               <h3 class="s07-poster__title">${nl2br(s.title)}</h3>
             </div>
-            <p class="s07-poster__note">${nl2br(s.note)}</p>
           </div>
         </article>
       `
@@ -431,7 +416,7 @@
       <section class="slide slide--gold" data-surface="gold" data-cut="slash-gold" data-ribbon="SHORTS ${fmt(shortsPeak)} PEAK" aria-label="쇼츠 조회수 TOP 3">
         ${renderHead(
           '쇼츠 조회수 TOP 3',
-          `연간 ${shortsFormat ? shortsFormat.count : 101}편의 쇼츠 중 상위 3편만으로 누적 ${fmt(shortsSum)}회 달성`,
+          `연간 ${shortsFormat ? shortsFormat.count : 101}편의 쇼츠 중 상위 3편만으로 누적 ${fmt(shortsSum)}회 달성했어요!`,
           `${fmt(shortsSum)}회`,
           '상위 3편 합산 조회수'
         )}
@@ -458,7 +443,6 @@
           <div class="s08-row__top">
             <span class="s08-row__name">${f.rank}위 · ${f.name}</span>
             <div class="s08-row__meta">
-              <span class="s08-row__split">제목 ${f.inTitle} · 설명 ${f.inDesc}</span>
               <span class="s08-row__total">${f.total}편</span>
             </div>
           </div>
@@ -475,7 +459,7 @@
       <section class="slide slide--obsidian" data-surface="obsidian" data-cut="split-shear" data-ribbon="TOP GAME SERIES 2026" aria-label="올해 가장 많이 다룬 게임 시리즈">
         ${renderHead(
           '올해 가장 많이 다룬 게임 · 시리즈',
-          `공개 ${D.volume.publicCount}편 제목 및 설명란 1차 색인 기준 (한 영상 내 중복 등장은 1편으로 합산)`,
+          '한 영상 내 중복 등장은 1편으로 합산했어요.',
           '30편 1위',
           '파이널 판타지 최다 등장'
         )}
@@ -491,7 +475,6 @@
                 <h3 id="s08Name" class="s08-monitor__name">${fr0.name}</h3>
                 <p id="s08Desc" class="s08-monitor__desc">${nl2br(fr0.sample)}</p>
               </div>
-              <div class="s08-row__split">제목 직접 표기 ${fr0.inTitle}편 · 설명란·챕터 확인 ${fr0.inDesc}편</div>
             </div>
           </aside>
         </div>
@@ -519,9 +502,7 @@
       <section class="slide slide--cream" data-surface="cream" data-cut="curtain-up" data-ribbon="COMMUNITY & 11H55M MARATHON" aria-label="커뮤니티 성장과 마라톤 기록">
         ${renderHead(
           '커뮤니티 온도와 마라톤 기록',
-          '전년 동기 대비 두 자릿수 증가한 댓글 · 공유와 12시간에 육박한 최장 생방송',
-          '25,000명+',
-          '06. 22 채널 구독자 돌파'
+          '전년 동기 대비 댓글이 두 자릿수나 증가했어요! 💬'
         )}
         <div class="s09-body">
           <div class="s09-metrics">
@@ -530,7 +511,7 @@
                 <span class="s09-metric__val">${cm.netSubs}</span>
               </div>
               <div class="s09-metric__title">연간 구독자 순증</div>
-              <div class="s09-metric__sub">${cm.milestone} · ${cm.subGainLoss}</div>
+              <div class="s09-metric__sub">${cm.milestone}</div>
             </div>
             <div class="s09-metric k-pop" style="--d:190ms">
               <div class="s09-metric__val-row">
@@ -632,7 +613,7 @@
 
       html.push(`
         <section class="slide ${surfaceClass}" data-surface="${dataSurface}" data-cut="${qCuts[qi]}" data-ribbon="${q.q} ${q.span}" aria-label="${q.q} 주요 사건">
-          ${renderHead(`${q.q} · ${q.headline}`, `${q.span} · ${q.stats}`, q.statBig, q.statMeta)}
+          ${renderHead(q.headline ? `${q.q} · ${q.headline}` : q.q, `${q.span} · ${q.stats}`, q.statBig, q.statMeta)}
           <div class="sq-grid">
             <div class="sq-collage">
               <figure class="sq-hero-photo k-pop" style="--d:130ms">
@@ -677,9 +658,7 @@
       <section class="slide slide--cream" data-surface="cream" data-cut="curtain-up" data-ribbon="DEVELOPERS & SPECIAL GUESTS" aria-label="2026 게스트 및 개발자 인터뷰">
         ${renderHead(
           '2026 게스트 · 개발자 인터뷰',
-          'PlayX4 · BIC 현장과 스튜디오에서 직접 만난 원작자 · 디렉터 · 스페셜 게스트 6선',
-          '현장 & 초대석',
-          '공식 공개 인터뷰 아카이브'
+          '올해 많은 분들을 만날 수 있어서 영광이었습니다! 🙏'
         )}
         <div id="s14Grid" class="s14-grid">${guestCards}</div>
       </section>
@@ -714,30 +693,10 @@
           <div class="s15-cast-stage k-pop" style="--d:90ms">
             <div class="s15-cast-header">
               <h2 class="s15-cast-headline">${K.kineticWords('함께 만든 2026 게임발굴단', 70, 42)}</h2>
-              <p class="s15-cast-sub">${D.castCredits.note} · 공개 ${D.volume.publicCount}편과 회원 방송 ${D.volume.totalWithMemberCount - D.volume.publicCount}편의 여정</p>
             </div>
             <div class="s15-member-grid">${memberTiles}</div>
             <div class="s15-warm-footer k-pop" style="--d:420ms">
               <span>${D.castCredits.warmClosing}</span>
-            </div>
-          </div>
-
-          <div class="s15-bridge k-slide-r" style="--d:180ms">
-            <img class="s15-logo" src="${D.meta.logo}" alt="게임발굴단" loading="lazy" decoding="async" />
-            <div class="s15-trophy-wrap">
-              <div class="s15-trophy-aura" aria-hidden="true"></div>
-              <img class="s15-trophy" src="${D.meta.trophyFront}" alt="발굴단 GOTY 트로피" loading="lazy" decoding="async" />
-            </div>
-            <div>
-              <h2 class="s15-goty-title">발굴단 GOTY 2026</h2>
-              <p class="s15-goty-sub">본 시상식 개막 · ${D.meta.ceremonyDate}</p>
-            </div>
-            <div class="s15-goty-summary">
-              <span>${Math.round(D.heroViews.views2026 / 10000)}만 조회수</span>
-              <span>·</span>
-              <span>${D.volume.publicCount}편 공개</span>
-              <span>·</span>
-              <span>${D.volume.publicHours}시간의 기록</span>
             </div>
           </div>
         </div>
@@ -760,16 +719,16 @@
       });
     }
 
-    // Slide 4 Animated SVG 12-month hybrid column + spline chart + pulsing peak beacon
+    // Slide 4 Animated SVG 12-month hybrid column + spline chart + pulsing peak beacon (static display, full height)
     const svg = document.getElementById('s04WaveSvg');
     if (svg) {
-      let activeIdx = 8; // 9월 peak default
+      const activeIdx = 8; // 9월 peak
       const W = 1720;
-      const H = 510;
-      const padL = 74;
+      const H = 680;
+      const padL = 78;
       const padR = 54;
-      const padT = 62;
-      const padB = 64;
+      const padT = 68;
+      const padB = 68;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const baseY = padT + plotH;
@@ -844,11 +803,11 @@
             const delay = 140 + p.i * 38;
             const prevH = p.i > 0 ? pts[p.i - 1].y : p.y;
             const nextH = p.i < pts.length - 1 ? pts[p.i + 1].y : p.y;
-            const steepNeighbor = Math.min(prevH, nextH) < p.y - 80;
-            const yOff = steepNeighbor ? 34 : 26;
-            const lblY = Math.max(30, p.y - yOff);
+            const steepNeighbor = Math.min(prevH, nextH) < p.y - 50;
+            const yOff = steepNeighbor ? 38 : 28;
+            const lblY = Math.max(32, p.y - yOff);
             return `
-              <text class="s04-val-lbl" data-midx="${p.i}" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" paint-order="stroke" stroke="#fbf8f1" stroke-width="11" stroke-linejoin="round" fill="${isSel || p.m.peak ? '#0b0a08' : '#575248'}" font-size="${isSel || p.m.peak ? 19 : 16}" font-weight="${isSel || p.m.peak ? 900 : 700}" style="--d:${delay + 150}ms;cursor:pointer">${valText}</text>
+              <text class="s04-val-lbl" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" paint-order="stroke" stroke="#fbf8f1" stroke-width="11" stroke-linejoin="round" fill="${isSel || p.m.peak ? '#0b0a08' : '#575248'}" font-size="${isSel || p.m.peak ? 21 : 18}" font-weight="${isSel || p.m.peak ? 900 : 700}" style="--d:${delay + 150}ms">${valText}</text>
             `;
           })
           .join('');
@@ -876,31 +835,6 @@
           }
         }
       }
-
-      function selectMonth(idx) {
-        activeIdx = idx;
-        const m = D.monthly[idx];
-        document.getElementById('s04SelMonth').textContent = `${m.m} · ${fmt(m.views)}회`;
-        document.getElementById('s04SelSub').textContent = `공개 ${m.count}편 (본편 ${m.vod} · 라이브 ${m.live} · 쇼츠 ${m.shorts}) · ${m.runtime}`;
-        document.getElementById('s04SelEvent').textContent = m.event;
-        const bar = document.getElementById('s04FooterBar');
-        if (bar && !K.RM) {
-          bar.animate(
-            [
-              { transform: 'translate3d(0, 8px, 0)', opacity: 0.72 },
-              { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-            ],
-            { duration: 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
-          );
-        }
-        renderChart({ animateDraw: false });
-      }
-
-      svg.addEventListener('click', (e) => {
-        const g = e.target.closest('[data-midx]');
-        if (!g) return;
-        selectMonth(Number(g.dataset.midx));
-      });
 
       // Expose entrance replay hook for app.js when Slide 04 enters!
       svg._replayWave = () => renderChart({ animateDraw: true });
@@ -978,10 +912,6 @@
         document.getElementById('s08Count').textContent = `${f.total}편 등장`;
         document.getElementById('s08Name').textContent = f.name;
         document.getElementById('s08Desc').innerHTML = nl2br(f.sample);
-        const splitLine = btn.closest('.s08-grid').querySelector('.s08-monitor__body .s08-row__split');
-        if (splitLine) {
-          splitLine.textContent = `제목 직접 표기 ${f.inTitle}편 · 설명란·챕터 확인 ${f.inDesc}편`;
-        }
         if (!K.RM) {
           thumb.animate(
             [

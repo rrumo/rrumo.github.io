@@ -153,7 +153,7 @@
     });
   }
 
-  function runCutTransition({ slides, fromIdx, toIdx, dir, mode, onMidpoint, onComplete }) {
+  function runCutTransition({ slides, fromIdx, toIdx, dir, mode, onMidpoint, onEnterContent, onComplete }) {
     cancelActiveTransition(slides);
 
     const fromSlide = fromIdx >= 0 ? slides[fromIdx] : null;
@@ -162,6 +162,7 @@
 
     if (RM || !fromSlide || fromIdx === toIdx) {
       onMidpoint();
+      if (onEnterContent) onEnterContent();
       onComplete();
       return;
     }
@@ -173,10 +174,10 @@
     if (mode === 'slash-gold' && slashBands) {
       const aOut = fromSlide.animate(
         [
-          { transform: 'scale(1)', opacity: 1 },
-          { transform: `translate3d(${dir > 0 ? '-64px' : '64px'}, 0, 0) scale(0.95)`, opacity: 0.7 },
+          { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+          { transform: `translate3d(${dir > 0 ? '-56px' : '56px'}, 0, 0) scale(0.96)`, opacity: 0.72 },
         ],
-        { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+        { duration: 210, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
       );
       activeAnims.push(aOut);
 
@@ -186,13 +187,13 @@
         const anim = band.animate(
           [
             { transform: `skewX(-16deg) translate3d(${dir > 0 ? '-106%' : '106%'}, 0, 0)` },
-            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.44 },
+            { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.42 },
             { transform: 'skewX(-16deg) translate3d(0%, 0, 0)', offset: 0.56 },
             { transform: `skewX(-16deg) translate3d(${dir > 0 ? '106%' : '-106%'}, 0, 0)` },
           ],
           {
-            duration: 460,
-            delay: i * 24,
+            duration: 420,
+            delay: i * 20,
             easing: 'cubic-bezier(0.76, 0, 0.24, 1)',
             fill: 'forwards',
           }
@@ -206,13 +207,16 @@
         onMidpoint();
         const aIn = toSlide.animate(
           [
-            { transform: `translate3d(${dir > 0 ? '48px' : '-48px'}, 0, 0) scale(1.045)`, opacity: 0.85 },
+            { transform: `translate3d(${dir > 0 ? '36px' : '-36px'}, 0, 0) scale(1.03)`, opacity: 0.9 },
             { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
           ],
-          { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+          { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
         activeAnims.push(aIn);
-      }, 215);
+        if (onEnterContent) {
+          requestAnimationFrame(() => onEnterContent());
+        }
+      }, 205);
 
       pendingCleanupTimer = window.setTimeout(() => {
         pendingCleanupTimer = 0;
@@ -231,7 +235,7 @@
         toSlide.style.opacity = '';
         setCuttingState(false);
         onComplete();
-      }, 590);
+      }, 540);
       return;
     }
 
@@ -242,13 +246,13 @@
         const anim = blind.animate(
           [
             { transform: `translate3d(0, ${dir > 0 ? '104%' : '-104%'}, 0)` },
-            { transform: 'translate3d(0, 0%, 0)', offset: 0.44 },
+            { transform: 'translate3d(0, 0%, 0)', offset: 0.42 },
             { transform: 'translate3d(0, 0%, 0)', offset: 0.56 },
             { transform: `translate3d(0, ${dir > 0 ? '-104%' : '104%'}, 0)` },
           ],
           {
-            duration: 450,
-            delay: i * 24,
+            duration: 410,
+            delay: i * 20,
             easing: 'cubic-bezier(0.72, 0, 0.24, 1)',
             fill: 'forwards',
           }
@@ -262,13 +266,16 @@
         onMidpoint();
         const aIn = toSlide.animate(
           [
-            { transform: 'scale(1.038)', opacity: 0.9 },
-            { transform: 'scale(1)', opacity: 1 },
+            { transform: 'translate3d(0, 0, 0) scale(1.028)', opacity: 0.92 },
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
           ],
-          { duration: 350, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+          { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
         activeAnims.push(aIn);
-      }, 210);
+        if (onEnterContent) {
+          requestAnimationFrame(() => onEnterContent());
+        }
+      }, 200);
 
       pendingCleanupTimer = window.setTimeout(() => {
         pendingCleanupTimer = 0;
@@ -287,45 +294,45 @@
         toSlide.style.opacity = '';
         setCuttingState(false);
         onComplete();
-      }, 575);
+      }, 525);
       return;
     }
 
-    // Pure GPU transform + opacity kinetic cuts with depth & momentum
+    // Pure GPU transform + opacity kinetic cuts with depth & momentum (staggered content entry prevents frame drops)
     toSlide.classList.add('is-transitioning');
     onMidpoint();
 
     let inKeyframes;
     let outKeyframes;
-    let inDur = 440;
-    let outDur = 340;
+    const inDur = 360;
+    const outDur = 280;
 
     if (mode === 'curtain-up') {
       outKeyframes = [
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(0, ${dir > 0 ? '-110px' : '110px'}, 0) scale(0.93)`, opacity: 0 },
+        { transform: `translate3d(0, ${dir > 0 ? '-90px' : '90px'}, 0) scale(0.95)`, opacity: 0 },
       ];
       inKeyframes = [
-        { transform: `translate3d(0, ${dir > 0 ? '130px' : '-130px'}, 0) scale(0.96)`, opacity: 0 },
+        { transform: `translate3d(0, ${dir > 0 ? '96px' : '-96px'}, 0) scale(0.975)`, opacity: 0 },
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
       ];
     } else if (mode === 'iris-frame') {
       outKeyframes = [
-        { transform: 'scale(1)', opacity: 1 },
-        { transform: 'scale(0.89)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: 'translate3d(0, 0, 0) scale(0.92)', opacity: 0 },
       ];
       inKeyframes = [
-        { transform: 'scale(1.09)', opacity: 0 },
-        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'translate3d(0, 0, 0) scale(1.06)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
       ];
       if (irisRing) {
         irisRing.classList.add('is-running');
         const aRing = irisRing.animate(
           [
-            { transform: 'translate3d(-50%, -50%, 0) scale(0.45)', opacity: 0.72 },
-            { transform: 'translate3d(-50%, -50%, 0) scale(1.25)', opacity: 0 },
+            { transform: 'translate3d(-50%, -50%, 0) scale(0.5)', opacity: 0.7 },
+            { transform: 'translate3d(-50%, -50%, 0) scale(1.22)', opacity: 0 },
           ],
-          { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+          { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
         activeAnims.push(aRing);
       }
@@ -333,25 +340,32 @@
       // split-shear — energetic broadcast horizontal whip
       outKeyframes = [
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(${dir > 0 ? '-170px' : '170px'}, 0, 0) scale(0.935)`, opacity: 0 },
+        { transform: `translate3d(${dir > 0 ? '-130px' : '130px'}, 0, 0) scale(0.95)`, opacity: 0 },
       ];
       inKeyframes = [
-        { transform: `translate3d(${dir > 0 ? '180px' : '-180px'}, 0, 0) scale(1.025)`, opacity: 0 },
+        { transform: `translate3d(${dir > 0 ? '130px' : '-130px'}, 0, 0) scale(1.02)`, opacity: 0 },
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
       ];
     }
 
     const aOut = fromSlide.animate(outKeyframes, {
       duration: outDur,
-      easing: 'cubic-bezier(0.36, 0, 0.2, 1)',
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
       fill: 'forwards',
     });
     const aIn = toSlide.animate(inKeyframes, {
       duration: inDur,
-      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'forwards',
     });
     activeAnims.push(aOut, aIn);
+
+    if (onEnterContent) {
+      pendingSwapTimer = window.setTimeout(() => {
+        pendingSwapTimer = 0;
+        onEnterContent();
+      }, 150);
+    }
 
     pendingCleanupTimer = window.setTimeout(() => {
       pendingCleanupTimer = 0;
@@ -370,7 +384,7 @@
       toSlide.style.opacity = '';
       transitioning = false;
       onComplete();
-    }, 455);
+    }, 375);
   }
 
   window.RecapKinetic = {

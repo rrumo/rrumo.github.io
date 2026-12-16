@@ -190,6 +190,8 @@ body.obs-clean .story-rail {
   visibility: hidden;
   pointer-events: none;
   contain: layout style paint;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
 .slide--obsidian {
@@ -227,6 +229,14 @@ body.obs-clean .story-rail {
 }
 
 .slide.is-transitioning {
+  will-change: transform, opacity;
+}
+
+.slide.is-active:not(.is-entered) .k-word,
+.slide.is-active:not(.is-entered) .k-pop,
+.slide.is-active:not(.is-entered) .k-slide-r,
+.slide.is-active:not(.is-entered) .k-card-fan,
+.slide.is-active:not(.is-entered) .k-slam {
   will-change: transform, opacity;
 }
 
@@ -548,4 +558,13 @@ html.reduced-motion .k-slam {
 html.reduced-motion .slot-digit__strip {
   transition: none !important;
   transform: translate3d(0, 0, 0) !important;
+}
+html.reduced-motion .s04-col-rect {
+  transition: none !important;
+  transform: scaleY(1) !important;
+}
+html.reduced-motion .s04-dot,
+html.reduced-motion .s04-val-lbl {
+  transition: none !important;
+  opacity: 1 !important;
 }

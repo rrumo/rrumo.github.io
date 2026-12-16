@@ -328,7 +328,7 @@
             .map((nom) => {
               const sel = selectedId === nom.id;
               const picker = nom.pickerId ? getMember(nom.pickerId) : null;
-              const isTbd = Boolean(nom.tbd || !nom.image || /assets\/members\//.test(nom.image));
+              const isTbd = Boolean(nom.tbd || !nom.image);
               const imgSrc = nom.image || (picker ? picker.avatar : "../assets/balguldan-logo.webp");
               return `
                 <article class="nominee-card${isTbd ? " is-tbd" : ""} ${sel ? "selected" : ""}" data-nom-id="${esc(nom.id)}">
@@ -677,10 +677,11 @@
 
   function openCompletionModal(done, total) {
     const qaCount = state.questions.length;
+    const liveFull = EV ? EV.schedule.displayLiveFull : "12월 30일 (수) 20:00";
     $("#submitModalTitle").textContent = "참여가 완료되었습니다";
     $("#submitModalDesc").textContent = qaCount > 0
-      ? `총 ${done}/${total}개 부문 투표와 질문 ${qaCount}건이 접수되었습니다. 12월 30일 (수) 20:00 라이브에서 결과를 확인해 주세요.`
-      : `총 ${done}/${total}개 부문 투표가 접수되었습니다. 12월 30일 (수) 20:00 라이브에서 결과를 확인해 주세요.`;
+      ? `총 ${done}/${total}개 부문 투표와 질문 ${qaCount}건이 접수되었습니다. ${liveFull} 라이브에서 결과를 확인해 주세요.`
+      : `총 ${done}/${total}개 부문 투표가 접수되었습니다. ${liveFull} 라이브에서 결과를 확인해 주세요.`;
     $("#submitModal").classList.add("open");
   }
 
@@ -745,8 +746,11 @@
 
     if (onQa && hasSubmitted && !state.voteDirty) {
       const submitBtn = $("#submitBallotBtn");
+      const qaBtn = $("#qaSubmitBtn");
       state.submittingVote = true;
+      state.submittingQa = true;
       submitBtn.disabled = true;
+      if (qaBtn) qaBtn.disabled = true;
       submitBtn.textContent = "마무리 중...";
       try {
         await submitPendingQaDraft();
@@ -755,6 +759,8 @@
         showToast((err && err.message) || "질문 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
       } finally {
         state.submittingVote = false;
+        state.submittingQa = false;
+        if (qaBtn) qaBtn.disabled = false;
         updateGlobalProgress();
       }
       return;

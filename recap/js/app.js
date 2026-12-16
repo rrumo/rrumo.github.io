@@ -156,6 +156,9 @@
       dir,
       mode: cutMode,
       onMidpoint: () => {
+        cancelPendingEnter();
+        nextSlide.classList.remove('is-entered');
+        K.resetSlotOdometers(nextSlide);
         slides.forEach((s, i) => {
           if (i === nextIdx) {
             s.classList.add('is-active');
@@ -166,6 +169,8 @@
           }
         });
         updateRailAndSurface(nextIdx);
+      },
+      onEnterContent: () => {
         enterSlideContent(nextSlide, nextIdx);
       },
       onComplete: () => {

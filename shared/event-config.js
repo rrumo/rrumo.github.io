@@ -7,7 +7,7 @@
     voteOpenAt: "2026-12-14T00:00:00+09:00",
     voteCloseAt: "2026-12-21T23:59:59+09:00",
     liveStartAt: "2026-12-30T20:00:00+09:00",
-    liveEndAt: "2026-12-30T23:30:00+09:00",
+    liveEndAt: "2026-12-30T22:30:00+09:00",
     liveDateUtc: [2026, 11, 30], // JS month 0-indexed (11 = Dec)
     displayVotePeriod: "12.14 – 12.21",
     displayLiveShort: "12.30 (수) 20:00",
