@@ -1,0 +1,154 @@
+:root {
+  --obsidian: #08080a;
+  --obsidian-warm: #120f0a;
+  --obsidian-card: rgba(16, 13, 9, 0.94);
+  --obsidian-glass: rgba(12, 10, 8, 0.92);
+  --gold: #e5c158;
+  --gold-hi: #f3d992;
+  --gold-soft: rgba(229, 193, 88, 0.16);
+  --gold-line: rgba(229, 193, 88, 0.3);
+  --gold-line-strong: rgba(243, 217, 146, 0.68);
+  --ivory: #f6f1e7;
+  --ivory-Pure: #fffaf0;
+  --smoke: #a99e8c;
+  --smoke-dim: #756c5e;
+  --danger: #e25c5c;
+  --ok: #6fcf97;
+  --gold-metal: linear-gradient(100deg, #9f7324 0%, #f3d992 24%, #fff5d4 42%, #e5c158 64%, #b5842c 84%, #f3d992 100%);
+  --font-display: "Archivo", "IBM Plex Sans KR", sans-serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --overlay-scale: 1;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--ivory);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.mode-stage {
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 16%, rgba(229, 193, 88, 0.14), transparent 70%),
+    radial-gradient(ellipse 56% 40% at 50% 92%, rgba(243, 217, 146, 0.08), transparent 72%),
+    linear-gradient(180deg, #08080a 0%, #120f0a 54%, #090807 100%);
+  user-select: none;
+}
+
+body.mode-overlay {
+  background: transparent !important;
+  user-select: none;
+  pointer-events: none;
+}
+
+body.mode-dock {
+  background: #0b0a09;
+  overflow: hidden;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+.gold-text {
+  background: var(--gold-metal);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.ico-fill {
+  fill: currentColor;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Mode visibility */
+body.mode-overlay .stage-shell,
+body.mode-overlay .ctrl-panel,
+body.mode-overlay .modal-backdrop,
+body.mode-overlay .toast {
+  display: none !important;
+}
+
+body.mode-stage .overlay-canvas {
+  display: none !important;
+}
+
+body.mode-dock .stage-shell,
+body.mode-dock .overlay-canvas {
+  display: none !important;
+}
+
+/* Toast (controller / stage feedback only, hidden on clean OBS & overlay) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 14px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line-strong);
+  background: rgba(14, 11, 8, 0.96);
+  color: var(--ivory);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  z-index: 120;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast.is-error {
+  border-color: var(--danger);
+  color: #ffd7d7;
+}
+
+body.is-obs-clean .top-actions,
+body.is-obs-clean .stage-controls,
+body.is-obs-clean .toast {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
