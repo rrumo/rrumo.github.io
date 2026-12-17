@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 — 통합 본방송 44장 OBS 스테이지 컨트롤러 (5-Act 점프 · 개요 O · 클린 H · DEMO D) */
+/* 발굴단 GOTY 2026 — 통합 본방송 37장 OBS 스테이지 컨트롤러 (5-Act 점프 · 개요 O · 클린 H · DEMO D) */
 (function (W) {
   'use strict';
 
@@ -166,10 +166,17 @@
     if (counterEl) {
       counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
-    const rib = slide.dataset.ribbon || 'BALGULDAN GOTY 2026';
-    const ribStr = `${rib}   ·   ${rib}   ·   `;
-    if (ribbonTop) ribbonTop.textContent = ribStr;
-    if (ribbonBot) ribbonBot.textContent = ribStr;
+    const rib = slide.dataset.ribbon;
+    const ribbonWrap = stage.querySelector('.bg-kinetic-ribbon');
+    if (rib === '') {
+      if (ribbonWrap) ribbonWrap.style.opacity = '0';
+    } else {
+      if (ribbonWrap) ribbonWrap.style.opacity = '';
+      const ribVal = rib || 'BALGULDAN GOTY 2026';
+      const ribStr = `${ribVal}   ·   ${ribVal}   ·   `;
+      if (ribbonTop) ribbonTop.textContent = ribStr;
+      if (ribbonBot) ribbonBot.textContent = ribStr;
+    }
   }
 
   function goTo(targetIdx, { instant = false } = {}) {
@@ -186,6 +193,9 @@
     currentIdx = nextIdx;
     pauseInactiveVideos(nextSlide);
     warmAround(nextIdx);
+    if (typeof R.activateSlideEmbeds === 'function') {
+      R.activateSlideEmbeds(nextSlide);
+    }
 
     if (instant || prevIdx < 0) {
       cancelPendingEnter();

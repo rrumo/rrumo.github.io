@@ -81,7 +81,7 @@
         <header class="slide-head">
           <div>
             <h2 class="slide-title">${K.kineticWords(title, 45, 36)}</h2>
-            <p class="slide-sub k-pop" style="--d:150ms">${nl2br(sub)}</p>
+            ${sub ? `<p class="slide-sub k-pop" style="--d:150ms">${nl2br(sub)}</p>` : ''}
           </div>
           ${
             statBig
@@ -534,7 +534,7 @@
 
     html.push(`
       <section class="slide slide--cream" data-act="recap" data-time="20:41" data-surface="cream" data-cut="curtain-up" data-ribbon="DEVELOPERS & SPECIAL GUESTS" aria-label="리캡 · 게스트 및 개발자 인터뷰">
-        ${renderHead('2026 게스트 · 개발자 인터뷰', '현장 취재와 스튜디오 초대석으로 함께한 여섯 번의 만남')}
+        ${renderHead('2026 게스트 · 개발자 인터뷰', '')}
         <div id="s14Grid" class="s14-grid">${guestCards}</div>
       </section>`);
 
@@ -558,10 +558,9 @@
     html.push(`
       <section class="slide slide--obsidian" data-act="recap" data-time="20:43" data-surface="obsidian" data-cut="iris-frame" data-ribbon="BALGULDAN GOTY 2026" aria-label="리캡 · 함께 만든 12인 패밀리 월">
         <div class="s15-grid">
-          <div class="s15-cast-stage k-pop" style="--d:90ms">
+          <div class="s15-cast-stage s15-cast-stage--no-footer k-pop" style="--d:90ms">
             <div class="s15-cast-header"><h2 class="s15-cast-headline">${K.kineticWords('함께 만든 2026 게임발굴단', 70, 42)}</h2></div>
             <div class="s15-member-grid">${memberTiles}</div>
-            <div class="s15-warm-footer k-pop" style="--d:420ms"><span>2026년 280편의 밤을 채운 12인의 출연진 · 이제 본 시상식 개막</span></div>
           </div>
         </div>
       </section>`);
