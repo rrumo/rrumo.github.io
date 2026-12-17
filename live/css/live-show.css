@@ -53,6 +53,8 @@ body.obs-clean .operator-chrome {
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
+#operatorChrome[data-surface="gold"] .act-tab,
+#operatorChrome[data-surface="cream"] .act-tab,
 .stage[data-surface="gold"] .act-tab,
 .stage[data-surface="cream"] .act-tab {
   background: rgba(11, 10, 8, 0.07);
@@ -67,6 +69,7 @@ body.obs-clean .operator-chrome {
   font-weight: 800;
 }
 
+#operatorChrome[data-surface="gold"] .act-tab.is-active,
 .stage[data-surface="gold"] .act-tab.is-active {
   background: var(--ink-black);
   border-color: var(--ink-black);
@@ -97,6 +100,8 @@ body.obs-clean .operator-chrome {
   padding: 0 6px;
 }
 
+#operatorChrome[data-surface="gold"] .slide-counter,
+#operatorChrome[data-surface="cream"] .slide-counter,
 .stage[data-surface="gold"] .slide-counter,
 .stage[data-surface="cream"] .slide-counter {
   color: rgba(11, 10, 8, 0.78);
@@ -112,6 +117,8 @@ body.obs-clean .operator-chrome {
   font-weight: 800;
 }
 
+#operatorChrome[data-surface="gold"] .chrome-btn,
+#operatorChrome[data-surface="cream"] .chrome-btn,
 .stage[data-surface="gold"] .chrome-btn,
 .stage[data-surface="cream"] .chrome-btn {
   background: rgba(11, 10, 8, 0.86);
@@ -119,11 +126,130 @@ body.obs-clean .operator-chrome {
   color: var(--ink-white);
 }
 
+#operatorChrome[data-surface="gold"] .story-seg__track,
+#operatorChrome[data-surface="cream"] .story-seg__track {
+  background: rgba(11, 10, 8, 0.16);
+}
+
+#operatorChrome[data-surface="gold"] .story-seg__fill,
+#operatorChrome[data-surface="cream"] .story-seg__fill {
+  background: var(--ink-black);
+}
+
+#stageCanvas.is-light-surface {
+  opacity: 0;
+}
+
+.bg-kinetic-ribbon[data-surface="gold"] {
+  color: var(--ink-black);
+  opacity: 0.055;
+}
+
+.bg-kinetic-ribbon[data-surface="cream"] {
+  color: var(--ink-black);
+  opacity: 0.038;
+}
+
 .slide {
   padding-top: 80px;
+  contain: strict;
 }
 body.obs-clean .slide {
   padding-top: 68px;
+}
+
+/* Sliding 3-Slide Pre-Rasterized GPU Window:
+   Adjacent slides (cur-1, cur+1) stay pre-uploaded in GPU VRAM behind opaque active slide */
+.slide.is-ready-prev {
+  visibility: visible;
+  opacity: 0.001;
+  transform: translate3d(-20px, 0, 0);
+  pointer-events: none;
+  z-index: 5;
+  transition: none;
+  will-change: transform, opacity;
+}
+
+.slide.is-ready-next {
+  visibility: visible;
+  opacity: 0.001;
+  transform: translate3d(20px, 0, 0);
+  pointer-events: none;
+  z-index: 5;
+  transition: none;
+  will-change: transform, opacity;
+}
+
+.slide.is-active {
+  visibility: visible;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+  z-index: 20;
+  transition:
+    opacity 0.14s ease-out,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.slide.is-exiting-left {
+  visibility: visible;
+  opacity: 0;
+  transform: translate3d(-20px, 0, 0);
+  pointer-events: none;
+  z-index: 15;
+  transition:
+    opacity 0.13s ease-out,
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, opacity;
+}
+
+.slide.is-exiting-right {
+  visibility: visible;
+  opacity: 0;
+  transform: translate3d(20px, 0, 0);
+  pointer-events: none;
+  z-index: 15;
+  transition:
+    opacity 0.13s ease-out,
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, opacity;
+}
+
+.slide.no-cut-anim {
+  transition: none !important;
+}
+
+/* ===== ZERO-JANK 60/120FPS COMPOSITOR LOCK =====
+   Prevent 40+ child layer allocations & chrome paint transitions during slide cuts */
+.slide .k-word,
+.slide .k-pop,
+.slide .k-slide-r,
+.slide .k-card-fan,
+.slide .k-slam {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+
+.slide .k-rule-draw,
+.slide .s01-crosshair {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.bg-kinetic-ribbon,
+#stageCanvas,
+.act-tab,
+.story-seg__track,
+.story-seg__fill {
+  transition: none !important;
+}
+
+.bg-kinetic-ribbon.is-hidden {
+  opacity: 0 !important;
 }
 
 /* Enlarged Broadcast Header Typography on Non-Recap Slides */
@@ -1132,6 +1258,32 @@ body.obs-clean .slide {
   background: #09090c;
   overflow: hidden;
   min-height: 0;
+}
+
+.ls-shared-embed-overlay {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  top: 193px;
+  bottom: 60px;
+  z-index: 3;
+  border: 2px solid var(--gold-solid);
+  border-radius: var(--r-frame);
+  background: #09090c;
+  overflow: hidden;
+  opacity: 0.0005;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+body.obs-clean .ls-shared-embed-overlay {
+  top: 181px;
+}
+
+.ls-shared-embed-overlay.is-visible {
+  z-index: 30;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .ls-embed-iframe {

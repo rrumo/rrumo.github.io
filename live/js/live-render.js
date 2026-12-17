@@ -62,7 +62,7 @@
       { t: '20:10', name: '2026 리캡', span: '20:10 – 20:45', tone: 'base' },
       { t: '20:45', name: '시상식 전반 3부문', span: '20:45 – 21:20', tone: 'base' },
       { t: '21:20', name: '추첨 #1', span: '21:20 – 21:25', tone: 'gold' },
-      { t: '21:25', name: '시상식 후반 & GOTY', span: '21:25 – 22:05', tone: 'peak' },
+      { t: '21:25', name: '시상식 후반 3부문 & GOTY', span: '21:25 – 22:05', tone: 'peak' },
       { t: '22:05', name: '추첨 #2', span: '22:05 – 22:10', tone: 'gold' },
       { t: '22:10', name: 'Q&A · 추첨 #3 · 클로징', span: '22:10 – 22:30', tone: 'gold' },
     ];
@@ -209,7 +209,7 @@
 
     /* ==================== ACT 3: 6개 부문 후보 오버뷰 + 사전 투표 참여율 + 전반 3부문 + 추첨 #1 ==================== */
 
-    /* S19: 2026 게임발굴단 GOTY 후보 (6개 시상 부문 오버뷰) */
+    /* S19: 2026 게임발굴단 GOTY 부문 (6개 시상 부문 오버뷰) */
     const catMatrixCards = categories
       .map(
         (cat, idx) => `
@@ -224,8 +224,8 @@
       .join('');
 
     html.push(`
-      <section class="slide slide--obsidian" data-act="awards-1" data-time="20:45" data-surface="obsidian" data-cut="iris-frame" data-ribbon="2026 BALGULDAN GOTY" aria-label="2026 게임발굴단 GOTY 후보">
-        ${renderHeader(K, '2026 게임발굴단 GOTY 후보')}
+      <section class="slide slide--obsidian" data-act="awards-1" data-time="20:45" data-surface="obsidian" data-cut="iris-frame" data-ribbon="2026 BALGULDAN GOTY" aria-label="2026 게임발굴단 GOTY 부문">
+        ${renderHeader(K, '2026 게임발굴단 GOTY 부문')}
         <div class="ls-cat-matrix">${catMatrixCards}</div>
       </section>`);
 
@@ -535,9 +535,17 @@
       if (!win || win.__liveBridgeBound) return;
       win.__liveBridgeBound = true;
       win.addEventListener('keydown', (e) => {
+        if (e.key === 'F11') {
+          e.preventDefault();
+          W.LiveOBS?.toggleFullscreen();
+          return;
+        }
         const tag = win.document?.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.key === 'PageDown' || (e.altKey && e.key === 'ArrowRight')) {
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          W.LiveOBS?.toggleFullscreen();
+        } else if (e.key === 'PageDown' || (e.altKey && e.key === 'ArrowRight')) {
           e.preventDefault();
           W.LiveOBS?.next();
         } else if (e.key === 'PageUp' || (e.altKey && e.key === 'ArrowLeft')) {
@@ -548,39 +556,61 @@
     } catch (_) {}
   }
 
-  function activateSlideEmbeds(slide) {
+  let sharedRouletteIframe = null;
+  let desiredRouletteRound = 1;
+
+  function ensureSharedRouletteIframe() {
+    const overlay = document.getElementById('sharedRouletteOverlay');
+    if (!overlay) return null;
+    if (sharedRouletteIframe && overlay.contains(sharedRouletteIframe)) return sharedRouletteIframe;
+    const iframe = document.createElement('iframe');
+    iframe.className = 'ls-embed-iframe';
+    iframe.allow = 'fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.src = '../roulette/?clean=1';
+    iframe.title = '럭키드로우 추첨기';
+    iframe.addEventListener('load', () => {
+      try {
+        iframe.contentWindow?.ROULETTE_APP?.switchRound(desiredRouletteRound);
+        sanitizeRoulettePrizeHeading(iframe);
+        bindIframeKeyBridge(iframe);
+      } catch (_) {}
+    });
+    overlay.innerHTML = '';
+    overlay.appendChild(iframe);
+    sharedRouletteIframe = iframe;
+    return iframe;
+  }
+
+  function activateSlideEmbeds(slide, { prewarmOnly = false } = {}) {
+    const overlay = document.getElementById('sharedRouletteOverlay');
     if (!slide) return;
     const kind = slide.dataset.embedKind;
+
+    if (!prewarmOnly && overlay) {
+      const showRoulette = kind === 'roulette';
+      overlay.classList.toggle('is-visible', showRoulette);
+      overlay.setAttribute('aria-hidden', showRoulette ? 'false' : 'true');
+    }
+
     if (kind === 'roulette') {
       const roundNum = Number(slide.dataset.rouletteRound) || 1;
-      const box = slide.querySelector('[data-roulette-box]');
-      if (!box) return;
-      const existing = box.querySelector('iframe');
-      if (existing) {
-        try {
-          existing.contentWindow?.ROULETTE_APP?.switchRound(roundNum);
-          sanitizeRoulettePrizeHeading(existing, roundNum);
-        } catch (_) {}
-        return;
-      }
-      const iframe = document.createElement('iframe');
-      iframe.className = 'ls-embed-iframe';
-      iframe.src = '../roulette/?clean=1';
-      iframe.title = `럭키드로우 ROUND ${roundNum}`;
-      iframe.addEventListener('load', () => {
+      const iframe = ensureSharedRouletteIframe();
+      if (!prewarmOnly && iframe) {
+        desiredRouletteRound = roundNum;
         try {
           iframe.contentWindow?.ROULETTE_APP?.switchRound(roundNum);
-          sanitizeRoulettePrizeHeading(iframe, roundNum);
-          bindIframeKeyBridge(iframe);
+          sanitizeRoulettePrizeHeading(iframe);
         } catch (_) {}
-      });
-      box.appendChild(iframe);
+      }
     } else if (kind === 'qna') {
       const url = slide.dataset.qnaSrc || '../qna/?clean=1';
       const box = slide.querySelector('#liveQnaStageBox');
       if (!box || box.querySelector('iframe')) return;
       const iframe = document.createElement('iframe');
       iframe.className = 'ls-embed-iframe';
+      iframe.allow = 'fullscreen';
+      iframe.allowFullscreen = true;
       iframe.src = url;
       iframe.title = '시청자 Q&A';
       iframe.addEventListener('load', () => {
@@ -590,5 +620,9 @@
     }
   }
 
-  W.LiveShowRenderer = { ACTS, buildFullShow, activateSlideEmbeds };
+  function resetEmbedPool() {
+    // Keep sharedRouletteIframe mounted across DEMO toggles so it never reloads
+  }
+
+  W.LiveShowRenderer = { ACTS, buildFullShow, activateSlideEmbeds, resetEmbedPool };
 })(window);

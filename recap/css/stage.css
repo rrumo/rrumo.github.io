@@ -216,7 +216,17 @@ body.obs-clean .story-rail {
   z-index: 15;
 }
 
-.slide:not(.is-active) * {
+.slide:not(.is-active) .s01-trophy-img,
+.slide:not(.is-active) .s01-trophy-aura,
+.slide:not(.is-active) .s01-sheen,
+.slide:not(.is-active) .s02-ambient-glow,
+.slide:not(.is-active) .s04-beacon,
+.slide:not(.is-active) .s15-trophy,
+.slide:not(.is-active) .s15-trophy-aura,
+.stage.is-cutting .s01-trophy-img,
+.stage.is-cutting .s01-trophy-aura,
+.stage.is-cutting .s01-sheen,
+.stage.is-cutting .s02-ambient-glow {
   animation-play-state: paused !important;
 }
 
