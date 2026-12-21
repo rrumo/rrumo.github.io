@@ -101,7 +101,7 @@
   visibility: visible;
   transition: opacity 380ms var(--ease), transform 520ms var(--ease), visibility 0s linear 0s;
 }
-.cover-art img, .video-frame img { width: 100%; height: 100%; }
+.cover-art img, .video-frame img, .video-frame video { width: 100%; height: 100%; }
 .cover-art img {
   object-fit: cover;
   object-position: 50% var(--focus, 50%);
@@ -111,6 +111,12 @@
 .video-frame img {
   object-fit: cover;
   object-position: 50% var(--focus, 40%);
+}
+.video-frame video { object-fit: contain; background: #000; }
+.game[data-phase="trailer"] .title-band {
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+  pointer-events: none;
 }
 .video-frame {
   display: block;
