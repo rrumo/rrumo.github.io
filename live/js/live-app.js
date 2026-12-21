@@ -17,6 +17,48 @@
   const overviewGrid = document.getElementById('overviewGrid');
   const overviewFilters = document.getElementById('overviewFilters');
   const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const sfxToggleBtn = document.getElementById('sfxToggleBtn');
+
+  /* ===== Broadcast Reveal SFX Engine (Drumroll loop + Winner Fanfare) ===== */
+  let sfxEnabled = true;
+  const drumrollAudio = new Audio('assets/sfx/drumroll_tension.mp3');
+  drumrollAudio.loop = true;
+  drumrollAudio.preload = 'auto';
+  drumrollAudio.volume = 0.85;
+  const fanfareAudio = new Audio('assets/sfx/winner_reveal_fanfare.mp3');
+  fanfareAudio.preload = 'auto';
+  fanfareAudio.volume = 0.92;
+
+  function stopAllSfx() {
+    try {
+      drumrollAudio.pause();
+      drumrollAudio.currentTime = 0;
+    } catch (_) {}
+    try {
+      fanfareAudio.pause();
+      fanfareAudio.currentTime = 0;
+    } catch (_) {}
+  }
+
+  function triggerSlideSfx(slide) {
+    stopAllSfx();
+    if (!sfxEnabled || !slide) return;
+    const cue = slide.dataset.sfx;
+    if (cue === 'drumroll') {
+      drumrollAudio.play().catch(() => {});
+    } else if (cue === 'fanfare') {
+      fanfareAudio.play().catch(() => {});
+    }
+  }
+
+  function toggleSfx() {
+    sfxEnabled = !sfxEnabled;
+    if (sfxToggleBtn) {
+      sfxToggleBtn.textContent = sfxEnabled ? '효과음 ON' : '효과음 OFF';
+    }
+    if (!sfxEnabled) stopAllSfx();
+    else if (slides[currentIdx]) triggerSlideSfx(slides[currentIdx]);
+  }
 
   const params = new URLSearchParams(W.location.search);
   if (params.get('obs') === '1' || params.get('clean') === '1') {
@@ -152,6 +194,51 @@
   }
 
   /* 4. Build / Rebuild Deck */
+  let enterRaf1 = 0;
+  let enterRaf2 = 0;
+
+  let enterTimer = 0;
+
+  function cancelPendingEnter() {
+    if (enterRaf1) {
+      cancelAnimationFrame(enterRaf1);
+      enterRaf1 = 0;
+    }
+    if (enterRaf2) {
+      cancelAnimationFrame(enterRaf2);
+      enterRaf2 = 0;
+    }
+    if (enterTimer) {
+      clearTimeout(enterTimer);
+      enterTimer = 0;
+    }
+  }
+
+  function enterSlideContent(slide) {
+    if (!slide) return;
+    cancelPendingEnter();
+    slide.classList.remove('is-entered');
+    if (K) K.resetSlotOdometers(slide);
+
+    const waveSvg = slide.querySelector('#s04WaveSvg');
+    if (waveSvg && typeof waveSvg._replayWave === 'function') {
+      waveSvg._replayWave();
+    }
+
+    const commit = () => {
+      cancelPendingEnter();
+      slide.classList.add('is-entered');
+      if (K) K.fireSlotOdometers(slide);
+    };
+
+    enterRaf1 = requestAnimationFrame(() => {
+      enterRaf1 = 0;
+      enterRaf2 = requestAnimationFrame(commit);
+    });
+    // Guarantee .is-entered even if background tab / OBS throttles rAF
+    enterTimer = W.setTimeout(commit, 120);
+  }
+
   function mountDeck(targetIdx = 0) {
     cancelCut();
     clearTimeout(neighborTimer);
@@ -165,8 +252,7 @@
 
     actFirstIdx = {};
     slides.forEach((s, idx) => {
-      // Pre-settle all slides into .is-entered once so zero child layers animate during cuts
-      s.classList.add('is-entered');
+      s.classList.remove('is-entered');
       const act = s.dataset.act || 'opening';
       if (actFirstIdx[act] === undefined) actFirstIdx[act] = idx;
     });
@@ -259,7 +345,7 @@
     }
   }
 
-  /* 5. Pure 2-Layer GPU Compositor Transition (165ms · O(1) DOM updates · 0 layout reflows) */
+  /* 5. Restored Luxury Broadcast Transition + Recap Kinetic Choreography */
   function goTo(targetIdx, { instant = false } = {}) {
     const COUNT = slides.length;
     if (!COUNT) return;
@@ -267,8 +353,10 @@
     if (nextIdx === currentIdx && !instant) return;
 
     cancelCut();
+    cancelPendingEnter();
 
     const prevIdx = currentIdx;
+    // Remove legacy .is-ready-* window styles so slides cleanly hand off to RecapKinetic WAAPI transitions
     const prevSlide = prevIdx >= 0 ? slides[prevIdx] : null;
     const nextSlide = slides[nextIdx];
     const dir = nextIdx >= prevIdx ? 1 : -1;
@@ -281,33 +369,61 @@
     }
 
     updateChromeFast(prevIdx, nextIdx);
+    triggerSlideSfx(nextSlide);
 
-    if (readySet.has(nextIdx)) {
-      readySet.delete(nextIdx);
-    }
+    slides.forEach((s) => {
+      s.classList.remove('is-ready-prev', 'is-ready-next', 'is-exiting-left', 'is-exiting-right');
+    });
 
-    if (instant || RM || !prevSlide || prevSlide === nextSlide) {
+    if (instant || RM || !prevSlide || prevSlide === nextSlide || !K || typeof K.runCutTransition !== 'function') {
       if (prevSlide && prevSlide !== nextSlide) {
-        prevSlide.classList.remove('is-active', 'is-ready-prev', 'is-ready-next');
+        prevSlide.classList.remove('is-active', 'is-entered');
       }
       nextSlide.classList.add('no-cut-anim', 'is-active');
-      nextSlide.classList.remove('is-ready-prev', 'is-ready-next');
+      nextSlide.style.opacity = '';
+      nextSlide.style.transform = '';
       requestAnimationFrame(() => nextSlide.classList.remove('no-cut-anim'));
-      scheduleReadyWindow(nextIdx, 30);
+      enterSlideContent(nextSlide);
       return;
     }
 
-    activeExitingSlide = prevSlide;
-    prevSlide.classList.remove('is-active', 'is-ready-prev', 'is-ready-next');
-    prevSlide.classList.add(dir > 0 ? 'is-exiting-left' : 'is-exiting-right');
-
-    nextSlide.classList.remove('is-ready-prev', 'is-ready-next');
-    nextSlide.classList.add('is-active');
-
-    exitCleanupTimer = W.setTimeout(() => {
-      cancelCut();
-      syncReadyWindow(currentIdx);
-    }, 170);
+    const mode = nextSlide.dataset.cut || 'split-shear';
+    K.runCutTransition({
+      slides,
+      fromIdx: prevIdx,
+      toIdx: nextIdx,
+      dir,
+      mode,
+      onMidpoint: () => {
+        cancelPendingEnter();
+        nextSlide.classList.remove('is-entered');
+        K.resetSlotOdometers(nextSlide);
+        slides.forEach((s, i) => {
+          if (i === nextIdx) {
+            s.classList.add('is-active');
+            s.style.opacity = '1';
+          } else {
+            s.classList.remove('is-active');
+            if (i !== prevIdx) s.classList.remove('is-entered');
+          }
+        });
+      },
+      onEnterContent: () => {
+        enterSlideContent(nextSlide);
+      },
+      onComplete: () => {
+        slides.forEach((s, i) => {
+          if (i !== currentIdx) {
+            s.classList.remove('is-active', 'is-entered', 'is-exiting', 'is-transitioning');
+            s.style.opacity = '';
+            s.style.transform = '';
+          } else {
+            s.style.opacity = '';
+            s.style.transform = '';
+          }
+        });
+      },
+    });
   }
 
   function next() {
@@ -417,6 +533,7 @@
   document.getElementById('overviewBtn')?.addEventListener('click', () => toggleOverview());
   document.getElementById('closeOverviewBtn')?.addEventListener('click', () => toggleOverview(false));
   document.getElementById('obsToggleBtn')?.addEventListener('click', () => document.body.classList.toggle('obs-clean'));
+  sfxToggleBtn?.addEventListener('click', toggleSfx);
   fullscreenBtn?.addEventListener('click', toggleFullscreen);
 
   overviewFilters?.addEventListener('click', (e) => {
@@ -482,6 +599,9 @@
     } else if (e.key === 'd' || e.key === 'D') {
       e.preventDefault();
       toggleDemo();
+    } else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      toggleSfx();
     } else if (e.key === 'f' || e.key === 'F') {
       e.preventDefault();
       toggleFullscreen();

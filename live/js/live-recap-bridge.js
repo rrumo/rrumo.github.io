@@ -658,9 +658,12 @@
             const delay = 140 + p.i * 38;
             const prevH = p.i > 0 ? pts[p.i - 1].y : p.y;
             const nextH = p.i < pts.length - 1 ? pts[p.i + 1].y : p.y;
-            const steepNeighbor = Math.min(prevH, nextH) < p.y - 50;
-            const lblY = Math.max(32, p.y - (steepNeighbor ? 38 : 28));
-            return `<text class="s04-val-lbl" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" paint-order="stroke" stroke="#fbf8f1" stroke-width="11" stroke-linejoin="round" fill="${isSel || p.m.peak ? '#0b0a08' : '#575248'}" font-size="${isSel || p.m.peak ? 21 : 18}" font-weight="${isSel || p.m.peak ? 900 : 700}" style="--d:${delay + 150}ms">${valText}</text>`;
+            const steepNeighbor = Math.min(prevH, nextH) < p.y - 40;
+            const isLocalValley = p.y > prevH + 20 && p.y > nextH + 20;
+            const lblY = isLocalValley
+              ? Math.min(baseY - 14, p.y + 34)
+              : Math.max(30, p.y - (steepNeighbor ? 46 : 32));
+            return `<text class="s04-val-lbl" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" paint-order="stroke" stroke="#f3eee3" stroke-width="12" stroke-linejoin="round" fill="${isSel || p.m.peak ? '#0b0a08' : '#575248'}" font-size="${isSel || p.m.peak ? 21 : 18}" font-weight="${isSel || p.m.peak ? 900 : 700}" style="--d:${delay + 150}ms">${valText}</text>`;
           })
           .join('');
 

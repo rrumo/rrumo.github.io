@@ -124,6 +124,8 @@
   };
 
   const VALID_PHASES = new Set(["pre-vote", "voting", "closed", "live", "ended"]);
+  // 2026-12-22 투표 수동 마감 확정: 방문자 로컬 시계 오차와 무관하게 투표 단계 진입 차단
+  const VOTE_MANUALLY_CLOSED = true;
 
   function isLocalQaHost() {
     try {
@@ -147,6 +149,7 @@
     const liveStart = Date.parse(SCHEDULE.liveStartAt);
     const liveEnd = Date.parse(SCHEDULE.liveEndAt);
 
+    if (VOTE_MANUALLY_CLOSED && now < liveStart) return "closed";
     if (now < openAt) return "pre-vote";
     if (now <= closeAt) return "voting";
     if (now < liveStart) return "closed";

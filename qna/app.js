@@ -17,14 +17,13 @@
   const IS_CLEAN = params.get("clean") === "1" || params.get("obs") === "1";
   const IS_OBS_PURE = params.get("obs") === "1";
 
+  const EXCLUDED_TARGETS = new Set(["이솝", "위즐로"]);
   const TARGET_DEFS = [
     { id: "all_filter", label: "전체", match: null, badge: "", avatar: "../assets/balguldan-logo.webp", isLogo: true },
     { id: "team", label: "공통", match: "발굴단 전체", badge: "발굴단 전체에게", avatar: "../assets/balguldan-logo.webp", isLogo: true },
     { id: "nohpd", label: "노피디", match: "노피디", badge: "노피디에게", avatar: "../assets/members/nohpd.png", isLogo: false },
     { id: "rrumo", label: "루모", match: "루모", badge: "루모에게", avatar: "../assets/members/rrumo.png", isLogo: false },
-    { id: "sonyahee", label: "손야희", match: "손야희", badge: "손야희에게", avatar: "../assets/members/sonyahee.png", isLogo: false },
-    { id: "weezlo", label: "위즐로", match: "위즐로", badge: "위즐로에게", avatar: "../assets/members/weezlo.png", isLogo: false },
-    { id: "aesop", label: "이솝", match: "이솝", badge: "이솝에게", avatar: "../assets/members/aesop.png", isLogo: false }
+    { id: "sonyahee", label: "손야희", match: "손야희", badge: "손야희에게", avatar: "../assets/members/sonyahee.png", isLogo: false }
   ];
 
   if (EV && Array.isArray(EV.members)) {
@@ -37,7 +36,9 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  let questions = loadJSON(CACHE_KEY, []);
+  let useCuratedMode = params.get("raw") !== "1" && Array.isArray(window.GOTY_CURATED_QNA) && window.GOTY_CURATED_QNA.length > 0;
+  let sheetQuestions = loadJSON(CACHE_KEY, []);
+  let questions = useCuratedMode ? normalizeRows(window.GOTY_CURATED_QNA) : normalizeRows(sheetQuestions);
   let marks = Object.assign({ starred: {}, done: {}, hidden: {}, customRows: [] }, loadJSON(MARKS_KEY, {}));
   let liveState = Object.assign({ isLive: false, question: null, rev: 0 }, loadJSON(LIVE_KEY, {}));
 
@@ -127,7 +128,9 @@
       const r = rawList[i];
       const content = cleanText(r.content);
       if (!content) continue;
-      const tInfo = resolveTargetInfo(r.target);
+      const rawTarget = String(r.target || "").trim();
+      if (EXCLUDED_TARGETS.has(rawTarget)) continue;
+      const tInfo = resolveTargetInfo(rawTarget);
       const nickname = String(r.nickname || "익명").trim().replace(/^'/, "") || "익명";
       const id = String(r.id || "").trim() || `custom_${i}_${hashStr(tInfo.match + nickname + content)}`;
       const sig = `${tInfo.match}|${nickname.toLowerCase()}|${content.replace(/\s+/g, " ").toLowerCase()}`;
@@ -239,15 +242,20 @@
       }
 
       const merged = normalizeRows([...(marks.customRows || []), ...sheetRows]);
-      questions = merged;
-      saveJSON(CACHE_KEY, questions);
+      sheetQuestions = merged;
+      saveJSON(CACHE_KEY, sheetQuestions);
+      if (!useCuratedMode) {
+        questions = sheetQuestions;
+      }
 
       if (badge) {
-        badge.textContent = `시트 연동됨 · ${questions.length}건`;
+        badge.textContent = useCuratedMode
+          ? `통합 묶음 · ${questions.length}건`
+          : `시트 연동됨 · ${questions.length}건`;
         badge.classList.add("is-ok");
       }
       renderController();
-      if (!silent) showToast(`구글 시트에서 질문 ${questions.length}건을 불러왔습니다.`);
+      if (!silent) showToast(useCuratedMode ? `통합 묶음 ${questions.length}건 유지 중 (시트 원본 ${sheetQuestions.length}건 캐시)` : `구글 시트에서 질문 ${questions.length}건을 불러왔습니다.`);
     } catch (err) {
       if (badge) {
         badge.textContent = questions.length ? `캐시 사용 · ${questions.length}건` : "오프라인";
@@ -424,6 +432,11 @@
     const starText = $("starredCountText");
     if (starText) starText.textContent = String(starredTotal);
 
+    const curatedBtn = $("toggleCuratedBtn");
+    if (curatedBtn) {
+      curatedBtn.classList.toggle("active", useCuratedMode);
+      curatedBtn.querySelector("span").textContent = useCuratedMode ? "통합 묶음본" : "시트 원본";
+    }
     $("filterStarredBtn").classList.toggle("active", filterStarredOnly);
     $("filterUnansweredBtn").classList.toggle("active", filterUnansweredOnly);
 
@@ -612,6 +625,23 @@
       filterStarredOnly = !filterStarredOnly;
       renderController();
     });
+
+    const toggleCuratedBtn = $("toggleCuratedBtn");
+    if (toggleCuratedBtn) {
+      toggleCuratedBtn.addEventListener("click", () => {
+        useCuratedMode = !useCuratedMode;
+        questions = useCuratedMode && Array.isArray(window.GOTY_CURATED_QNA)
+          ? normalizeRows([...(marks.customRows || []), ...window.GOTY_CURATED_QNA])
+          : normalizeRows([...(marks.customRows || []), ...sheetQuestions]);
+        const badge = $("syncStatusBadge");
+        if (badge) {
+          badge.textContent = useCuratedMode
+            ? `통합 묶음 · ${questions.length}건`
+            : `시트 원본 · ${questions.length}건`;
+        }
+        renderController();
+      });
+    }
 
     $("filterUnansweredBtn").addEventListener("click", () => {
       filterUnansweredOnly = !filterUnansweredOnly;

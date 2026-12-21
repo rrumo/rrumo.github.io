@@ -50,7 +50,7 @@
 
       if (mode === "nav-item") {
         el.textContent = p === "ended" ? "Vote · 투표 종료" : "Vote · 투표 마감";
-        if (el.tagName === "A" && !el.getAttribute("href")) el.href = "vote/";
+        if (el.tagName === "A") el.href = "#categories";
         el.setAttribute("aria-disabled", "true");
         el.classList.add("is-phase-disabled");
       } else {

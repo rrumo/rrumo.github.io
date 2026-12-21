@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 — 통합 본방송 37장 풀 슬라이드 렌더러 (오프닝 · 리캡 15장 · 6부문 시상 · 3회 룰렛 · Q&A · 클로징) */
+/* 발굴단 GOTY 2026 — 통합 본방송 49장 풀 슬라이드 렌더러 (오프닝 · 리캡 15장 · 6부문×4단계 · 3회 룰렛 · Q&A · 클로징) */
 (function (W) {
   'use strict';
 
@@ -278,33 +278,13 @@
         </div>
       </section>`);
 
-    /* ==================== 부문별 2장 구성: [① 부문 타이틀 / 시상 영상] → [② 썸네일 카드 순위순 득표율] ==================== */
+    /* ==================== 부문별 4단계 구성: [① 후보 영상] → [② 두구두구 긴장 고조] → [③ 최종 수상작 발표] → [④ 득표율·순위] ==================== */
     function renderCategoryPair(cat, actId, baseTime, surfacePref) {
       const catTitle = cat.homeTitle || cat.title;
       const vSlot = (slots.awardVideos && slots.awardVideos[cat.id]) || {};
       const rSlot = (slots.awardResults && slots.awardResults[cat.id]) || {};
       const hasVideo = Boolean(vSlot.videoSrc && vSlot.videoSrc.trim());
       const isGoty = Boolean(cat.isGoty);
-
-      /* 1) 부문 타이틀 / 시상 영상 슬라이드 (운영 가이드라인 0건) */
-      html.push(`
-        <section class="slide slide--obsidian" data-act="${actId}" data-time="${baseTime}" data-slot="${hasVideo ? 'ready' : 'tbd'}" data-surface="obsidian" data-cut="iris-frame" data-ribbon="${esc(cat.en)}" aria-label="${esc(cat.indexLabel)} · ${esc(catTitle)}">
-          ${
-            hasVideo
-              ? `<div class="ls-video-full k-pop" style="--d:90ms">
-                   <video class="ls-video-el" controls preload="metadata" ${vSlot.posterSrc ? `poster="${esc(vSlot.posterSrc)}"` : ''} src="${esc(vSlot.videoSrc)}"></video>
-                 </div>`
-              : `<div class="ls-cat-bumper ${isGoty ? 'is-goty' : ''}">
-                   <img class="ls-cat-bumper__trophy k-pop" style="--d:70ms" src="../recap/assets/trophy/tt_00.webp" alt="" decoding="async" />
-                   <div class="ls-cat-bumper__en k-pop" style="--d:120ms">${esc(cat.en)}</div>
-                   <h2 class="ls-cat-bumper__title">${K.kineticWords(catTitle, 140, 48)}</h2>
-                   <div class="ls-cat-bumper__rule k-rule-draw" style="--d:240ms"></div>
-                   <p class="ls-cat-bumper__desc k-pop" style="--d:300ms">${esc(cat.description)}</p>
-                 </div>`
-          }
-        </section>`);
-
-      /* 2) 득표율 슬라이드 — 후보 라인업 썸네일 카드 그리드 UI + 순위순 배치 */
       const isConfirmed = Boolean(rSlot.confirmed && Array.isArray(rSlot.rankings) && rSlot.rankings.length);
       const nominees = Array.isArray(cat.nominees) ? cat.nominees : [];
 
@@ -315,7 +295,12 @@
           return m ? { image: '../' + m.avatar, videoId: '' } : { image: '', videoId: '' };
         }
         const n = nominees.find((it) => it.title === lbl || lbl.includes(it.title) || it.title.includes(lbl));
-        return n ? { image: n.image || '', videoId: n.videoId || '' } : { image: '', videoId: '' };
+        if (n) return { image: n.image || '', videoId: n.videoId || '' };
+        if (Array.isArray(slots.gotyNominees)) {
+          const g = slots.gotyNominees.find((it) => it.title === lbl || lbl.includes(it.title) || it.title.includes(lbl));
+          if (g) return { image: g.image || '', videoId: '' };
+        }
+        return { image: '', videoId: '' };
       }
 
       let rankedItems = [];
@@ -372,6 +357,78 @@
         }));
       }
 
+      /* ① 후보 영상 (발표 전 그리드까지) / 부문 범퍼 슬라이드 */
+      html.push(`
+        <section class="slide slide--obsidian" data-act="${actId}" data-time="${baseTime}" data-slot="${hasVideo ? 'ready' : 'tbd'}" data-surface="obsidian" data-cut="iris-frame" data-ribbon="${esc(cat.en)}" aria-label="${esc(cat.indexLabel)} · ${esc(catTitle)}">
+          ${
+            hasVideo
+              ? `<div class="ls-video-full k-pop" style="--d:90ms">
+                   <video class="ls-video-el" controls preload="metadata" ${vSlot.posterSrc ? `poster="${esc(vSlot.posterSrc)}"` : ''} src="${esc(vSlot.videoSrc)}"></video>
+                 </div>`
+              : `<div class="ls-cat-bumper ${isGoty ? 'is-goty' : ''}">
+                   <img class="ls-cat-bumper__trophy k-pop" style="--d:70ms" src="../recap/assets/trophy/tt_00.webp" alt="" decoding="async" />
+                   <div class="ls-cat-bumper__en k-pop" style="--d:120ms">${esc(cat.en)}</div>
+                   <h2 class="ls-cat-bumper__title">${K.kineticWords(catTitle, 140, 48)}</h2>
+                   <div class="ls-cat-bumper__rule k-rule-draw" style="--d:240ms"></div>
+                   <p class="ls-cat-bumper__desc k-pop" style="--d:300ms">${esc(cat.description)}</p>
+                 </div>`
+          }
+        </section>`);
+
+      /* ② 긴장 고조 (두구두구두구 효과음 루프 + 후보 라인업 스포트라이트) */
+      const tensionCards = rankedItems
+        .map((c, idx) => {
+          const isMember = cat.type === 'member';
+          const ytFb = c.videoId
+            ? ` onerror="if(this.src.indexOf('maxresdefault')!==-1){this.src='https://i.ytimg.com/vi/${esc(c.videoId)}/hqdefault.jpg';}"`
+            : '';
+          return `
+            <div class="ls-tension-card ${isMember ? 'is-member' : ''} k-pop" style="--d:${100 + idx * 55}ms">
+              <div class="ls-tension-card__media">
+                ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="lazy" decoding="async"${ytFb} />` : ''}
+              </div>
+              <span class="ls-tension-card__name">${esc(c.label)}</span>
+            </div>`;
+        })
+        .join('');
+
+      html.push(`
+        <section class="slide slide--obsidian ls-tension-slide ${isGoty ? 'is-goty' : ''}" data-act="${actId}" data-time="${baseTime}" data-sfx="drumroll" data-surface="obsidian" data-cut="iris-frame" data-ribbon="" aria-label="${esc(catTitle)} 발표 직전">
+          <div class="ls-tension-aura" aria-hidden="true"></div>
+          <div class="ls-tension-ring" aria-hidden="true"></div>
+          <div class="ls-tension-stage">
+            <div class="ls-tension-en k-pop" style="--d:60ms">${esc(cat.en)}</div>
+            <h2 class="ls-tension-title">${K.kineticWords(catTitle, 110, 40)}</h2>
+            <div class="ls-tension-strip ${rankedItems.length === 5 ? 'is-five' : 'is-six'} ${cat.type === 'member' ? 'is-member' : ''}">${tensionCards}</div>
+            <p class="ls-tension-cue k-slam" style="--d:320ms">2026 수상작은—</p>
+          </div>
+        </section>`);
+
+      /* ③ 최종 수상작 발표 슬라이드 (팡파레 효과음 + 대형 히어로 프레임 + 중앙 정렬) */
+      const winner = rankedItems[0] || { label: '수상작 대기', image: '', videoId: '', votes: null, pct: null };
+      const winYtFb = winner.videoId
+        ? ` onerror="if(this.src.indexOf('maxresdefault')!==-1){this.src='https://i.ytimg.com/vi/${esc(winner.videoId)}/hqdefault.jpg';}"`
+        : '';
+
+      html.push(`
+        <section class="slide slide--obsidian-bronze ls-winner-slide ${isGoty ? 'is-goty' : ''}" data-act="${actId}" data-time="${baseTime}" data-sfx="fanfare" data-surface="obsidian" data-cut="slash-gold" data-ribbon="WINNER" aria-label="${esc(catTitle)} 수상작 발표">
+          <div class="ls-winner-bloom" aria-hidden="true"></div>
+          <div class="ls-winner-stage">
+            <div class="ls-winner-media ${cat.type === 'member' ? 'is-member' : ''} k-slam" style="--d:70ms">
+              ${winner.image ? `<img src="${esc(winner.image)}" alt="${esc(winner.label)}" decoding="async"${winYtFb} />` : `<div class="ls-rank-card__empty">${iconSvg('trophy')}</div>`}
+              <div class="ls-winner-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="ls-winner-kicker k-pop" style="--d:170ms">
+              <i aria-hidden="true"></i>
+              <span>WINNER</span>
+              <i aria-hidden="true"></i>
+            </div>
+            <h2 class="ls-winner-name">${K.kineticWords(winner.label, 220, 42)}</h2>
+            <p class="ls-winner-cat k-pop" style="--d:330ms">${esc(catTitle)} · ${esc(cat.en)}</p>
+          </div>
+        </section>`);
+
+      /* ④ 득표율 · 순위 공개 슬라이드 */
       const maxPct = isConfirmed ? Math.max(...rankedItems.map((c) => c.pct || 0), 1) : 100;
       let rankGridHtml = '';
 
@@ -382,7 +439,7 @@
             const isWin = isConfirmed && idx === 0;
             const widthPct = isConfirmed ? Math.max(8, ((c.pct || 0) / maxPct) * 100) : 0;
             return `
-              <article class="ls-rank-member ${isWin ? 'is-winner' : ''} k-pop" style="--d:${115 + idx * 50}ms">
+              <article class="ls-rank-member ${isWin ? 'is-winner' : ''} k-pop" style="--d:${115 + idx * 55}ms">
                 <span class="ls-rank-pill ${isWin ? 'is-winner' : ''}">${isWin ? iconSvg('trophy') : ''}<span>${c.rank}위</span></span>
                 <div class="ls-rank-member__avatar">
                   ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="lazy" decoding="async" />` : ''}
@@ -392,7 +449,7 @@
                   <strong>${isConfirmed ? `${c.pct.toFixed(1)}%` : '--.-%'}</strong>
                   ${isConfirmed ? `<span>${fmt(c.votes)}표</span>` : ''}
                 </div>
-                <div class="ls-rank-bar"><i style="width:${widthPct.toFixed(1)}%"></i></div>
+                <div class="ls-rank-bar"><i style="width:${widthPct.toFixed(1)}%;--d:${260 + idx * 65}ms"></i></div>
               </article>`;
           })
           .join('');
@@ -407,7 +464,7 @@
               ? ` onerror="if(this.src.indexOf('maxresdefault')!==-1){this.src='https://i.ytimg.com/vi/${esc(c.videoId)}/hqdefault.jpg';}"`
               : '';
             return `
-              <article class="ls-rank-card ${isWin ? 'is-winner' : ''} ${!c.image ? 'is-slot' : ''} k-pop" style="--d:${110 + idx * 45}ms">
+              <article class="ls-rank-card ${isWin ? 'is-winner' : ''} ${!c.image ? 'is-slot' : ''} k-pop" style="--d:${110 + idx * 50}ms">
                 <div class="ls-rank-card__media">
                   ${
                     c.image
@@ -424,7 +481,7 @@
                       ${isConfirmed ? `<small>${fmt(c.votes)}표</small>` : ''}
                     </div>
                   </div>
-                  <div class="ls-rank-bar"><i style="width:${widthPct.toFixed(1)}%"></i></div>
+                  <div class="ls-rank-bar"><i style="width:${widthPct.toFixed(1)}%;--d:${250 + idx * 60}ms"></i></div>
                 </div>
               </article>`;
           })

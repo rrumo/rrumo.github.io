@@ -19,7 +19,94 @@
      * scripts/goty-sheets-apps-script.gs 의 `?action=results&token=...` 응답 JSON을
      * 그대로 붙여넣으면 voteOverview · gotyNominees · awardResults · qaSession.questions 를 자동 생성함.
      */
-    rawSheetExport: null,
+    rawSheetExport: {
+      totalVoters: 302,
+      totalQuestions: 95,
+      gotyUniqueGames: 41,
+      results: {
+        clip: [
+          { label: '우리를 가장 긁히게 했던 댓글들', votes: 94 },
+          { label: '믿었던 친구에게 산 스팀덱이 벽돌이 되었습니다', votes: 65 },
+          { label: "게임보다 먼저 기억나는 건 '패키지'였습니다", votes: 50 },
+          { label: '지금해도 재밌는 메가드라이브 명작 TOP 7', votes: 41 },
+          { label: "28년 만에 돌아온 '창세기전 서풍의 광시곡 리마스터', 뭐가 달라졌나?", votes: 36 },
+          { label: '드래곤 퀘스트 7 리이매진드 체험판 후기', votes: 12 },
+        ],
+        replay: [
+          { label: '파이널 판타지 6', votes: 126 },
+          { label: '페르소나 5 로얄', votes: 55 },
+          { label: '페르소나 4 골든', votes: 41 },
+          { label: '파이널 판타지 3', votes: 20 },
+          { label: '언더테일', votes: 12 },
+        ],
+        member: [
+          { label: '루모', votes: 110 },
+          { label: '위즐로', votes: 76 },
+          { label: '이솝', votes: 29 },
+          { label: '손야희', votes: 26 },
+          { label: '노피디', votes: 23 },
+        ],
+        wizlo: [
+          { label: '파이어 엠블렘 만자천홍', votes: 118 },
+          { label: '창세기전 외전: 서풍의 광시곡 리마스터', votes: 46 },
+          { label: '교토 재너두 앵화한무', votes: 42 },
+          { label: '모험가 엘리엇의 천년 이야기', votes: 32 },
+          { label: '명일방주: 엔드필드', votes: 18 },
+          { label: '킹덤 러쉬 6: 제네시스', votes: 3 },
+        ],
+        membersChoice: [
+          { label: '하늘의 궤적 2nd', votes: 88 },
+          { label: '파이널 판타지 레조넌스', votes: 83 },
+          { label: '팬텀 블레이드 제로', votes: 56 },
+          { label: '월희 -A piece of blue glass moon-', votes: 19 },
+          { label: '캐슬바니아: 벨몬트의 저주', votes: 15 },
+        ],
+        gotyTop30: [
+          { label: 'GTA 6', votes: 49 },
+          { label: '젤다의 전설: 시간의 오카리나', votes: 43 },
+          { label: '붉은사막', votes: 19 },
+          { label: '바이오하자드 레퀴엠', votes: 16 },
+          { label: '하늘의 궤적 the 2nd', votes: 15 },
+          { label: '파이널 판타지 레조넌스', votes: 12 },
+          { label: '파이어 엠블렘 만자천홍', votes: 9 },
+          { label: '귀무자: 검의 길', votes: 7 },
+          { label: '포켓몬 포코피아', votes: 7 },
+          { label: '팬텀 블레이드 제로', votes: 6 },
+          { label: '프래그마타', votes: 5 },
+          { label: '드래곤 퀘스트 VII 리이매진드', votes: 3 },
+          { label: '에이스 컴뱃 8', votes: 3 },
+          { label: '창세기전 외전: 서풍의 광시곡 리마스터', votes: 2 },
+          { label: '콜 오브 듀티: 모던 워페어 4', votes: 2 },
+          { label: '퀸즈도메인', votes: 2 },
+          { label: '007퍼스트라이트', votes: 1 },
+          { label: '33원정대', votes: 1 },
+          { label: 'The 7th Guest Remake', votes: 1 },
+          { label: 'Well Dweller', votes: 1 },
+          { label: 'mlb더쇼26', votes: 1 },
+          { label: '닌자가이덴 블랙', votes: 1 },
+          { label: '데스스트랜딩2', votes: 1 },
+          { label: '덴샤어택', votes: 1 },
+          { label: '드래곤즈도그마2 다크어리즌', votes: 1 },
+          { label: '드래곤퀘스트몬스터즈4', votes: 1 },
+          { label: '레이튼 교수와 증기의 신세계', votes: 1 },
+          { label: '리듬 천국', votes: 1 },
+          { label: '명조', votes: 1 },
+          { label: '미나 더 할로워', votes: 1 },
+          { label: '스플래툰 레이더스', votes: 1 },
+          { label: '실버팰리스', votes: 1 },
+          { label: '어쌔신크리드 블랙플래그', votes: 1 },
+          { label: '용과같이 극1 극2', votes: 1 },
+          { label: '제노블3 스위치2 에디션', votes: 1 },
+          { label: '젤다', votes: 1 },
+          { label: '진삼2 리마스터', votes: 1 },
+          { label: '친구모아 아일랜드', votes: 1 },
+          { label: '프로야구 스피리츠 2026', votes: 1 },
+          { label: '하늘의 궤적', votes: 1 },
+          { label: '하늘의궤적', votes: 1 },
+        ],
+      },
+      questions: [],
+    },
 
     /**
      * 럭키드로우 응모 링크 · QR · 당첨 확정 규칙 (D-1 구글폼 생성 후 입력)
@@ -57,7 +144,14 @@
      * GOTY 결선 TOP 6 후보 슬롯 (12/21 주관식 집계 후 입력)
      * 항목 형식: { code: '01', title: '게임명', image: '../assets/games/xxx.webp' }
      */
-    gotyNominees: [],
+    gotyNominees: [
+      { code: '01', title: 'GTA 6', image: '../assets/games/gta-6.webp' },
+      { code: '02', title: '젤다의 전설: 시간의 오카리나', image: '../assets/games/zelda-oot.webp' },
+      { code: '03', title: '붉은사막', image: '../assets/games/crimson-desert.webp' },
+      { code: '04', title: '바이오하자드 레퀴엠', image: '../assets/games/re-requiem.webp' },
+      { code: '05', title: '하늘의 궤적 the 2nd', image: '../assets/games/trails-sky-2nd.webp' },
+      { code: '06', title: '파이널 판타지 레조넌스', image: '../assets/games/ff-resonance.webp' },
+    ],
 
     /**
      * 6개 부문 사전 제작 시상 영상 슬롯
@@ -96,6 +190,44 @@
     },
   };
 
+  /* ===== GOTY 자유 표기 중복 자동 정규화기 (sync_live_sheet.py 동일 규칙) ===== */
+  const GOTY_CANONICAL_RULES = [
+    ['GTA 6', /gta6|grandtheftautovi|grandtheftauto6/],
+    ['젤다의 전설: 시간의 오카리나', /시간의오카리나|시간의오까네|젤다시오/],
+    ['붉은사막', /붉은사막|븕은사막/],
+    ['바이오하자드 레퀴엠', /바이오하자드\d*레퀴엠|바하\d*레퀴엠|residentevilrequiem/],
+    ['하늘의 궤적 the 2nd', /하늘의궤적(?:the)?2|하궤2|1rd2rd/],
+    ['파이널 판타지 레조넌스', /파이널판타지레조[넌런]스|파판레조[넌런]스/],
+    ['파이어 엠블렘 만자천홍', /파이어엠블렘만자천홍|만자천홍/],
+    ['귀무자: 검의 길', /귀무자/],
+    ['팬텀 블레이드 제로', /[팬펜]텀블레이드(?:제로|0)|팬블제/],
+    ['포켓몬 포코피아', /포코피아/],
+    ['드래곤 퀘스트 VII 리이매진드', /드래곤퀘스트(?:7|vii)|드퀘7/],
+    ['에이스 컴뱃 8', /에이스컴뱃8/],
+    ['콜 오브 듀티: 모던 워페어 4', /콜[오옵]브?듀티모던워페어4/],
+    ['창세기전 외전: 서풍의 광시곡 리마스터', /서풍의광시곡/],
+  ];
+
+  const GOTY_COVER_MAP = {
+    'GTA 6': '../assets/games/gta-6.webp',
+    '젤다의 전설: 시간의 오카리나': '../assets/games/zelda-oot.webp',
+    '붉은사막': '../assets/games/crimson-desert.webp',
+    '바이오하자드 레퀴엠': '../assets/games/re-requiem.webp',
+    '하늘의 궤적 the 2nd': '../assets/games/trails-sky-2nd.webp',
+    '파이널 판타지 레조넌스': '../assets/games/ff-resonance.webp',
+  };
+
+  function canonicalizeGotyTitle(raw) {
+    const s = String(raw || '').trim();
+    if (!s || s === '7.0' || s === '7' || /^\d+(\.\d+)?$/.test(s)) return '';
+    const key = s.replace(/[^0-9a-zA-Z가-힣]/g, '').toLowerCase();
+    if (!key) return '';
+    for (let i = 0; i < GOTY_CANONICAL_RULES.length; i++) {
+      if (GOTY_CANONICAL_RULES[i][1].test(key)) return GOTY_CANONICAL_RULES[i][0];
+    }
+    return s;
+  }
+
   /* ===== Google Apps Script exportResults_ JSON 자동 변환기 ===== */
   function mergeRawSheetExport(slots, gotyData, eventCfg) {
     const raw = slots.rawSheetExport;
@@ -103,6 +235,7 @@
 
     if (typeof raw.totalVoters === 'number') slots.voteOverview.totalVoters = raw.totalVoters;
     if (typeof raw.totalQuestions === 'number') slots.voteOverview.totalQuestions = raw.totalQuestions;
+    if (typeof raw.gotyUniqueGames === 'number') slots.voteOverview.gotyUniqueGames = raw.gotyUniqueGames;
 
     const keyMap = {
       clip: 'clip-of-the-year',
@@ -122,11 +255,20 @@
     if (raw.results && typeof raw.results === 'object') {
       Object.keys(keyMap).forEach((sheetKey) => {
         const catId = keyMap[sheetKey];
-        const rows = Array.isArray(raw.results[sheetKey]) ? raw.results[sheetKey] : [];
+        let rows = Array.isArray(raw.results[sheetKey]) ? raw.results[sheetKey] : [];
         if (!rows.length) return;
 
         if (catId === 'goty-open') {
-          slots.voteOverview.gotyUniqueGames = rows.length;
+          const mergedMap = {};
+          rows.forEach((r) => {
+            const canon = canonicalizeGotyTitle(r.label);
+            if (!canon) return;
+            mergedMap[canon] = (mergedMap[canon] || 0) + (Number(r.votes) || 0);
+          });
+          rows = Object.keys(mergedMap).map((label) => ({ label, votes: mergedMap[label] }));
+          if (typeof raw.gotyUniqueGames !== 'number') {
+            slots.voteOverview.gotyUniqueGames = rows.length;
+          }
         }
 
         const sumVotes = rows.reduce((acc, r) => acc + (Number(r.votes) || 0), 0);
@@ -138,6 +280,9 @@
           if (catId === 'member-of-the-year') {
             const m = members.find((it) => it.name === lbl || lbl.includes(it.name));
             return m ? { title: m.name, image: '../' + m.avatar } : null;
+          }
+          if (catId === 'goty-open' && GOTY_COVER_MAP[lbl]) {
+            return { title: lbl, image: GOTY_COVER_MAP[lbl] };
           }
           return nominees.find((n) => n.title === lbl || lbl.includes(n.title) || n.title.includes(lbl));
         };
@@ -175,7 +320,7 @@
     }
 
     if (Array.isArray(raw.questions) && raw.questions.length && !slots.qaSession.questions.length) {
-      slots.qaSession.questions = raw.questions.filter((q) => q && q.content && q.target !== '이솝');
+      slots.qaSession.questions = raw.questions.filter((q) => q && q.content && q.target !== '이솝' && q.target !== '위즐로');
     }
 
     return slots;

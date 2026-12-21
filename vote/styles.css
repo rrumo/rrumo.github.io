@@ -1155,3 +1155,63 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
 .is-voting-closed .nominee-card,
 .is-voting-closed .member-card { cursor: default; }
 .is-voting-closed .vote-cta { opacity: 0.45; pointer-events: none; }
+
+/* ===== FULL CLOSED STATE SCREEN ===== */
+.is-voting-closed .stepper-bar,
+.is-voting-closed .view-panel,
+.is-voting-closed .bottom-bar,
+.is-voting-closed .progress-rail,
+.is-voting-closed .vote-closed-banner {
+  display: none !important;
+}
+.vote-closed-screen {
+  min-height: calc(100dvh - var(--header-h, 76px) - 96px);
+  display: grid;
+  place-items: center;
+  padding: clamp(28px, 6vh, 64px) 0;
+}
+.vote-closed-screen[hidden] { display: none; }
+.vote-closed-card {
+  width: min(560px, 100%);
+  padding: clamp(32px, 5vw, 52px) clamp(24px, 4vw, 44px);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(229, 184, 75, 0.16), transparent 72%),
+    var(--surface);
+  border: 1px solid var(--line-gold);
+  border-radius: var(--radius-card);
+  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.78);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.vote-closed-card__logo { height: 48px; width: auto; margin-bottom: 4px; }
+.vote-closed-card__title {
+  font: 800 clamp(24px, 3.4vw, 32px)/1.25 var(--kr);
+  color: var(--white);
+  letter-spacing: -0.02em;
+}
+.vote-closed-card__period {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 184, 75, 0.42);
+  background: rgba(229, 184, 75, 0.1);
+  color: var(--gold-hi);
+  font: 700 13.5px/1.2 var(--sans);
+}
+.vote-closed-card__desc {
+  color: var(--ink-soft);
+  font: 500 15.5px/1.65 var(--kr);
+  max-width: 38ch;
+  margin-top: 4px;
+}
+.vote-closed-card__desc strong { color: var(--white); font-weight: 700; }
+.vote-closed-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}

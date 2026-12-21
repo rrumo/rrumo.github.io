@@ -832,6 +832,7 @@
     $("#bottomNextBtn").addEventListener("click", () => moveStep(1));
 
     document.addEventListener("keydown", (e) => {
+      if (isVotingClosed()) return;
       if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
       if (e.key === "ArrowLeft") moveStep(-1);
       if (e.key === "ArrowRight") moveStep(1);
@@ -904,21 +905,30 @@
   function applyVotingPhaseUI() {
     const closed = isVotingClosed();
     document.body.classList.toggle("is-voting-closed", closed);
-    const banner = $("#voteClosedBanner");
-    if (banner) {
+    const closedScreen = $("#voteClosedScreen");
+    if (closedScreen) {
+      closedScreen.hidden = !closed;
       if (closed) {
         const p = getPhase();
-        banner.hidden = false;
-        banner.textContent =
-          p === "pre-vote"
-            ? `투표 오픈 예정입니다. (${EV ? EV.schedule.displayVotePeriod : "12.14 – 12.21"})`
-            : p === "live"
-              ? "투표가 마감되었습니다. 현재 유튜브 라이브가 진행 중입니다!"
-              : `투표가 마감되었습니다. ${EV ? EV.schedule.displayLiveFull : "12월 30일 (수) 20:00"} 라이브에서 결과를 확인해 주세요.`;
-      } else {
-        banner.hidden = true;
+        const titleEl = $("#voteClosedTitle");
+        const descEl = $("#voteClosedDesc");
+        if (titleEl) {
+          titleEl.textContent =
+            p === "pre-vote"
+              ? "시청자 투표 오픈 예정입니다"
+              : p === "live"
+                ? "투표가 마감되었습니다 · LIVE 진행 중"
+                : p === "ended"
+                  ? "2026 게임발굴단 GOTY가 종료되었습니다"
+                  : "시청자 투표가 마감되었습니다";
+        }
+        if (descEl && p === "live") {
+          descEl.innerHTML = "현재 유튜브 라이브 생방송이 진행 중입니다.<br>아래 버튼을 눌러 라이브에서 수상 결과를 확인해 주세요.";
+        }
       }
     }
+    const banner = $("#voteClosedBanner");
+    if (banner) banner.hidden = true;
     ["#qaNickname", "#qaContent", "#qaSubmitBtn"].forEach((sel) => {
       const el = $(sel);
       if (el) el.disabled = closed;
@@ -926,11 +936,14 @@
   }
 
   window.addEventListener("hashchange", () => {
+    if (isVotingClosed()) return;
     const idx = resolveStepFromHash(window.location.hash);
     if (idx !== state.stepIndex) goToStep(idx, true);
   });
 
   initEvents();
   applyVotingPhaseUI();
-  renderCurrentStep(0);
+  if (!isVotingClosed()) {
+    renderCurrentStep(0);
+  }
 })();

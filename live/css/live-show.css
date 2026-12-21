@@ -24,7 +24,7 @@ body.obs-clean .operator-chrome {
   position: static;
   height: 10px;
   display: grid;
-  grid-template-columns: repeat(var(--slide-count, 37), 1fr);
+  grid-template-columns: repeat(var(--slide-count, 49), 1fr);
   gap: 3px;
 }
 
@@ -152,104 +152,361 @@ body.obs-clean .operator-chrome {
 
 .slide {
   padding-top: 80px;
-  contain: strict;
 }
 body.obs-clean .slide {
   padding-top: 68px;
 }
 
-/* Sliding 3-Slide Pre-Rasterized GPU Window:
-   Adjacent slides (cur-1, cur+1) stay pre-uploaded in GPU VRAM behind opaque active slide */
-.slide.is-ready-prev {
-  visibility: visible;
-  opacity: 0.001;
-  transform: translate3d(-20px, 0, 0);
-  pointer-events: none;
-  z-index: 5;
-  transition: none;
-  will-change: transform, opacity;
-}
-
-.slide.is-ready-next {
-  visibility: visible;
-  opacity: 0.001;
-  transform: translate3d(20px, 0, 0);
-  pointer-events: none;
-  z-index: 5;
-  transition: none;
-  will-change: transform, opacity;
-}
-
+/* Pure WAAPI transition compatibility — prevent CSS transition fighting RecapKinetic */
 .slide.is-active {
   visibility: visible;
   opacity: 1;
   transform: translate3d(0, 0, 0);
   pointer-events: auto;
   z-index: 20;
-  transition:
-    opacity 0.14s ease-out,
-    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
 }
 
-.slide.is-exiting-left {
+.slide.is-exiting {
   visibility: visible;
-  opacity: 0;
-  transform: translate3d(-20px, 0, 0);
   pointer-events: none;
   z-index: 15;
-  transition:
-    opacity 0.13s ease-out,
-    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform, opacity;
-}
-
-.slide.is-exiting-right {
-  visibility: visible;
-  opacity: 0;
-  transform: translate3d(20px, 0, 0);
-  pointer-events: none;
-  z-index: 15;
-  transition:
-    opacity 0.13s ease-out,
-    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform, opacity;
 }
 
 .slide.no-cut-anim {
   transition: none !important;
 }
 
-/* ===== ZERO-JANK 60/120FPS COMPOSITOR LOCK =====
-   Prevent 40+ child layer allocations & chrome paint transitions during slide cuts */
+/* ===== RESTORED KINETIC CHOREOGRAPHY & LUXURY BROADCAST MOTION ===== */
 .slide .k-word,
 .slide .k-pop,
 .slide .k-slide-r,
 .slide .k-card-fan,
 .slide .k-slam {
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
-  will-change: auto !important;
+  will-change: auto;
 }
 
-.slide .k-rule-draw,
-.slide .s01-crosshair {
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
+.slide.is-active:not(.is-entered) .k-word,
+.slide.is-active:not(.is-entered) .k-pop,
+.slide.is-active:not(.is-entered) .k-slide-r,
+.slide.is-active:not(.is-entered) .k-card-fan,
+.slide.is-active:not(.is-entered) .k-slam {
+  will-change: transform, opacity;
 }
 
-.bg-kinetic-ribbon,
-#stageCanvas,
-.act-tab,
-.story-seg__track,
-.story-seg__fill {
-  transition: none !important;
+/* Smooth spring fill for vote-share & turnout bars */
+.ls-rank-bar > i,
+.ls-turnout-row__bar > i {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 240ms);
+}
+
+.slide.is-entered .ls-rank-bar > i,
+.slide.is-entered .ls-turnout-row__bar > i {
+  transform: scaleX(1);
+}
+
+/* Subtle surface transitions for stage chrome */
+.bg-kinetic-ribbon {
+  transition: opacity 0.32s ease, color 0.32s ease;
 }
 
 .bg-kinetic-ribbon.is-hidden {
   opacity: 0 !important;
+}
+
+/* Centered bottom alignment polish on opening banners */
+.ls-rule-banner {
+  justify-content: center;
+  text-align: center;
+}
+
+.ls-hairline-col {
+  align-items: center;
+  text-align: center;
+}
+
+/* ===== AWARD REVEAL STAGE 2: TENSION DRUMROLL SLIDE ===== */
+.ls-tension-slide {
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(229, 184, 75, 0.18), rgba(7, 7, 9, 0.98) 72%), #070709;
+}
+
+.ls-tension-slide.is-goty {
+  background: radial-gradient(ellipse 74% 68% at 50% 48%, rgba(245, 214, 123, 0.28), rgba(10, 8, 5, 0.98) 72%), #080705;
+}
+
+.ls-tension-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 980px;
+  height: 980px;
+  margin: -490px 0 0 -490px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 184, 75, 0.24) 0%, rgba(229, 184, 75, 0.05) 44%, transparent 72%);
+  pointer-events: none;
+  animation: tensionPulse 1.55s ease-in-out infinite;
+}
+
+.ls-tension-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 214, 123, 0.28);
+  pointer-events: none;
+  animation: tensionRingExpand 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.slide:not(.is-active) .ls-tension-aura,
+.slide:not(.is-active) .ls-tension-ring,
+.slide:not(.is-active) .ls-winner-sheen,
+.slide:not(.is-active) .ls-winner-bloom {
+  animation-play-state: paused !important;
+}
+
+@keyframes tensionPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes tensionRingExpand {
+  0% { transform: scale(0.76); opacity: 0.6; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+
+.ls-tension-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 24px;
+}
+
+.ls-tension-en {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+  color: var(--gold-bright);
+}
+
+.ls-tension-title {
+  font-family: var(--font-display);
+  font-size: 76px;
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ink-white);
+}
+
+.ls-tension-strip {
+  width: 100%;
+  max-width: 1640px;
+  margin-top: 10px;
+  display: grid;
+  gap: 20px;
+}
+
+.ls-tension-strip.is-six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.ls-tension-strip.is-five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ls-tension-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.ls-tension-card__media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(236, 208, 146, 0.45);
+  background: #0e0e12;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+}
+
+.ls-tension-card.is-member .ls-tension-card__media {
+  aspect-ratio: 1 / 1;
+  max-width: 210px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, rgba(229, 184, 75, 0.2), #101014 72%);
+}
+
+.ls-tension-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ls-tension-card.is-member .ls-tension-card__media img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ls-tension-card__name {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink-ivory);
+  line-height: 1.28;
+  word-break: keep-all;
+  text-align: center;
+}
+
+.ls-tension-cue {
+  margin-top: 22px;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--gold-bright);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.92), 0 0 28px rgba(229, 184, 75, 0.36);
+}
+
+/* ===== AWARD REVEAL STAGE 3: WINNER FINALE SLIDE ===== */
+.ls-winner-slide {
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ls-winner-bloom {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 1200px;
+  height: 800px;
+  margin: -400px 0 0 -600px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(245, 214, 123, 0.30) 0%, rgba(229, 184, 75, 0.08) 46%, transparent 74%);
+  pointer-events: none;
+  animation: auraPulse 4.6s ease-in-out infinite;
+}
+
+.ls-winner-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.ls-winner-media {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2.5px solid var(--gold-bright);
+  background: #0c0c10;
+  box-shadow: 0 36px 86px rgba(0, 0, 0, 0.88), 0 0 68px rgba(229, 184, 75, 0.28);
+}
+
+.ls-winner-media.is-member {
+  width: 390px;
+  height: 390px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, rgba(229, 184, 75, 0.28), #100f0c 72%);
+}
+
+.ls-winner-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ls-winner-media.is-member img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ls-winner-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(112deg, transparent 42%, rgba(255, 240, 194, 0.26) 50%, transparent 58%);
+  pointer-events: none;
+  transform: translate3d(-110%, 0, 0);
+  animation: sheenSweep 4.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s infinite;
+}
+
+.ls-winner-kicker {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.ls-winner-kicker i {
+  display: block;
+  width: 120px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(229, 184, 75, 0), rgba(245, 214, 123, 0.92));
+}
+
+.ls-winner-kicker i:last-child {
+  background: linear-gradient(90deg, rgba(245, 214, 123, 0.92), rgba(229, 184, 75, 0));
+}
+
+.ls-winner-kicker span {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.44em;
+  padding-left: 0.44em;
+  color: var(--gold-bright);
+}
+
+.ls-winner-name {
+  font-family: var(--font-display);
+  font-size: 82px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink-white);
+  word-break: keep-all;
+  max-width: 1580px;
+  text-shadow: 0 12px 38px rgba(0, 0, 0, 0.92);
+}
+
+.ls-winner-cat {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
 }
 
 /* Enlarged Broadcast Header Typography on Non-Recap Slides */

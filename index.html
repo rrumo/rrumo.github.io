@@ -1262,8 +1262,6 @@ html.has-reveal [data-reveal]:not(.is-in) {
     </ul>
   </nav>
   <div class="site-ticker" role="status" aria-live="polite">
-    <a class="site-ticker__cta" id="tickerVoteLink" href="vote/">투표 진행 중<br><span class="site-ticker__cta-dates num">(12.14 – 12.21) →</span></a>
-    <span class="site-ticker__sep" id="tickerVoteSep" aria-hidden="true">·</span>
     <span id="ddayWrap">라이브까지 <strong class="num" id="dday">23</strong>일</span>
     <span class="site-ticker__sep" aria-hidden="true">·</span>
     <span class="num">12.30 (수) 20:00</span>
@@ -1288,7 +1286,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
       <h1 class="hero-date">BALGULDAN GOTY</h1>
       <p class="hero-venue num">2026. 12. 30 20:00</p>
       <div class="hero-voting">
-        <span class="hero-voting__label">투표 기간</span>
+        <span class="hero-voting__label">투표 마감</span>
         <span class="hero-voting__divider" aria-hidden="true"></span>
         <strong class="hero-voting__dates num">12.14 – 12.21</strong>
       </div>
@@ -1312,7 +1310,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
           <h2 class="home-l-title">CATEGORIES</h2>
         </div>
         <div class="sec-actions">
-          <span class="rundown-meta num">투표 12.14 – 12.21</span>
+          <span class="rundown-meta num">투표 마감 · 12.14 – 12.21</span>
           <div class="rail-arrows" aria-label="부문 목록 스크롤">
             <button type="button" class="rail-btn" id="railPrev" aria-label="이전 부문으로 이동">‹</button>
             <button type="button" class="rail-btn" id="railNext" aria-label="다음 부문으로 이동">›</button>
@@ -1471,25 +1469,8 @@ html.has-reveal [data-reveal]:not(.is-in) {
   </div>
 </footer>
 
-<a class="tga-btn vote-fab" id="voteFab" href="vote/" aria-label="투표하러 가기">투표하러 가기 →</a>
-
-<div class="vote-modal" id="voteModal" role="dialog" aria-modal="true" aria-labelledby="voteModalTitle" hidden>
-  <div class="vote-modal__sheet">
-    <button type="button" class="vote-modal__close" id="voteModalClose" aria-label="팝업 닫기">×</button>
-    <img class="vote-modal__logo" src="assets/balguldan-logo.webp" alt="게임발굴단" width="75" height="44">
-    <span class="vote-modal__kicker">2026 BALGULDAN GOTY</span>
-    <h2 class="vote-modal__title" id="voteModalTitle">시청자 투표 진행 중</h2>
-    <p class="vote-modal__period num">12.14 – 12.21</p>
-    <a class="tga-btn vote-modal__cta" href="vote/">투표하러 가기 →</a>
-    <div class="vote-modal__footer">
-      <button type="button" class="vote-modal__text-btn" id="voteModalHideToday">오늘 하루 보지 않기</button>
-      <button type="button" class="vote-modal__text-btn" id="voteModalBrowse">홈페이지 둘러보기</button>
-    </div>
-  </div>
-</div>
-
-<script src="shared/event-config.js?v=511b7fe4"></script>
-<script src="shared/phase-dom.js?v=d8b70021"></script>
+<script src="shared/event-config.js?v=77a27a30"></script>
+<script src="shared/phase-dom.js?v=5e53f7cd"></script>
 <script src="shared/trophy-3d.js?v=e09b3d89"></script>
 <script>
 // 1. D-day counter in KST via shared SSOT.
@@ -1553,8 +1534,9 @@ html.has-reveal [data-reveal]:not(.is-in) {
   const nextBtn = document.getElementById('railNext');
   if (!EV || !rail) return;
 
-  rail.innerHTML = EV.categories.map((c) => `
-    <a class="tga-card" href="vote/#cat-${c.id}">
+  const isOpen = EV.isVotingOpen();
+  rail.innerHTML = EV.categories.map((c) => {
+    const inner = `
       <div class="tga-card__media" style="--card-art:${c.art}">
         <span class="tga-card__num num">${c.indexLabel}</span>
         <span class="tga-card__en">${c.en}</span>
@@ -1562,9 +1544,11 @@ html.has-reveal [data-reveal]:not(.is-in) {
       <div class="tga-card__body">
         <span class="tga-card__title">${c.homeTitle || c.title}</span>
         <span class="tga-card__desc">${c.description}</span>
-      </div>
-    </a>
-  `).join('');
+      </div>`;
+    return isOpen
+      ? `<a class="tga-card" href="vote/#cat-${c.id}">${inner}</a>`
+      : `<article class="tga-card">${inner}</article>`;
+  }).join('');
 
   function updateRailArrows() {
     prevBtn.disabled = rail.scrollLeft <= 4;
