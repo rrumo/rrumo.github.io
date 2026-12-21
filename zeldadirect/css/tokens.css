@@ -1,0 +1,82 @@
+/* ============================================================
+   HYRULE BROADCAST SYSTEM — TOKENS & TYPOGRAPHY
+   Zelda Live-Action Movie Direct (2026.12.22 23:00 KST)
+   ============================================================ */
+
+@font-face {
+  font-family: "Paperlogy";
+  src: url("../assets/fonts/Paperlogy-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Paperlogy";
+  src: url("../assets/fonts/Paperlogy-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SUIT";
+  src: url("../assets/fonts/SUIT-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SUIT";
+  src: url("../assets/fonts/SUIT-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: "Paperlogy", "Apple SD Gothic Neo", "Pretendard", sans-serif;
+  --font-body: "SUIT", "Apple SD Gothic Neo", "Pretendard", sans-serif;
+  --font-serif: Georgia, "Times New Roman", "Noto Serif KR", serif;
+
+  /* Hyrule Deep Forest Emerald Ground */
+  --bg-deep: #07120e;
+  --bg-mid: #0c1d17;
+  --bg-elev: #11261e;
+  --card: rgba(15, 34, 27, 0.88);
+  --card-strong: rgba(20, 44, 35, 0.94);
+  --card-glass: rgba(10, 24, 19, 0.78);
+
+  /* Triforce Gold Primary Accent */
+  --gold: #d9b25f;
+  --gold-bright: #f2d283;
+  --gold-soft: rgba(217, 178, 95, 0.14);
+  --gold-border: rgba(217, 178, 95, 0.42);
+
+  /* Sheikah / Master Sword Cyan Secondary Pop */
+  --cyan: #48c9b0;
+  --cyan-bright: #62d9e8;
+  --cyan-soft: rgba(72, 201, 176, 0.14);
+  --cyan-border: rgba(72, 201, 176, 0.42);
+
+  /* Gloom Coral Red (Risks, Cancellations, Rumor Caution) */
+  --crimson: #e05a47;
+  --crimson-soft: rgba(224, 90, 71, 0.15);
+  --crimson-border: rgba(224, 90, 71, 0.46);
+
+  /* Emerald Official Badge */
+  --emerald: #3ecf8e;
+  --emerald-soft: rgba(62, 207, 142, 0.15);
+  --emerald-border: rgba(62, 207, 142, 0.44);
+
+  /* Parchment Ivory Typography */
+  --text-1: #f4efe4;
+  --text-2: #cedbd4;
+  --text-3: #8fa89d;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
