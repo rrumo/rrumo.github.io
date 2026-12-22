@@ -11,12 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="tokens.css?v=be8170e8">
-  <link rel="stylesheet" href="stage-overlay.css?v=3011dc08">
-  <link rel="stylesheet" href="controller.css?v=1a8c78a1">
+  <link rel="stylesheet" href="stage-overlay.css?v=20261222a">
 </head>
 <body class="mode-stage">
   <!-- =====================================================================
-       A. 16:9 STAGE VIEW (Layout 02 Chrome Capture — Zero OBS Setup)
+       A. 16:9 STAGE VIEW — RANDOM Q&A DRAW (No-Repeat Lucky Draw Style)
        ===================================================================== -->
   <main class="stage-shell" id="stageShell" aria-label="ASK THE CAST 스테이지">
     <header class="stage-top">
@@ -26,18 +25,17 @@
         <span class="stage-title-en">ASK THE CAST</span>
       </a>
 
+      <nav class="stage-target-tabs" id="targetTabs" role="tablist" aria-label="대상 선택"></nav>
+
       <div class="top-actions">
-        <div class="stat-pill" title="현재 필터 질문 수 / 전체 질문 수">
-          <span>질문</span>
-          <b id="stageCountBadge">0</b>
+        <div class="stat-pill" title="현재 대상 남은 질문 수 / 전체 질문 수">
+          <span>남은 질문</span>
+          <b id="stageCountBadge">20 / 20</b>
         </div>
-        <button type="button" class="icon-btn" id="openRemoteBtn" title="보조 모니터용 리모컨 새 창 열기">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-          <span>리모컨 창</span>
-        </button>
-        <button type="button" class="icon-btn" id="toggleDrawerBtn" title="질문 목록 서랍 열기/닫기 (H)">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
-          <span>목록</span>
+        <button type="button" class="icon-btn" id="muteBtn" title="효과음 켜기/끄기 (M)" aria-label="효과음">🔊</button>
+        <button type="button" class="icon-btn" id="resetDrawnBtn" title="뽑은 기록 초기화 (R)" aria-label="뽑은 기록 초기화">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>초기화</span>
         </button>
       </div>
     </header>
@@ -50,7 +48,7 @@
         <p class="standby-sub">2026 게임발굴단 GOTY 시청자 Q&amp;A</p>
       </div>
 
-      <!-- Active Question Card -->
+      <!-- Active / Rolling Question Card -->
       <article class="stage-card" id="stageCard" hidden>
         <div class="stage-card-head">
           <div class="q-avatar-wrap is-logo" id="stageAvatarWrap">
@@ -58,7 +56,6 @@
           </div>
           <div class="q-meta">
             <span class="q-target-badge" id="stageTargetBadge">발굴단 전체에게</span>
-            <div class="q-sender" id="stageSender">from. <b>익명 시청자</b></div>
           </div>
         </div>
         <p class="stage-q-body tier-lg" id="stageQuestionBody"></p>
@@ -66,17 +63,8 @@
     </section>
 
     <footer class="stage-controls">
-      <button type="button" class="nav-btn" id="stagePrevBtn" title="이전 질문 (←)">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        <span>이전</span>
-      </button>
-      <button type="button" class="nav-btn" id="stageHideBtn" title="질문 내리기 / 대기 화면 (B)">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/></svg>
-        <span>화면 내리기</span>
-      </button>
-      <button type="button" class="nav-btn primary" id="stageNextBtn" title="다음 질문 띄우기 (Space / →)">
-        <span>다음 질문</span>
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <button type="button" class="draw-btn" id="drawBtn" title="랜덤 질문 뽑기 (Space)">
+        <span>질문 뽑기</span>
       </button>
     </footer>
   </main>
@@ -93,7 +81,6 @@
         <div class="lt-content">
           <div class="lt-meta-row">
             <span class="lt-target-pill" id="ltTargetBadge">발굴단 전체에게</span>
-            <span class="lt-sender" id="ltSender">from. <b>익명 시청자</b></span>
           </div>
           <p class="lt-question tier-lg" id="ltQuestionBody"></p>
         </div>
@@ -101,156 +88,10 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       C. OPERATOR DRAWER / OBS CUSTOM BROWSER DOCK (?dock=1)
-       ===================================================================== -->
-  <aside class="ctrl-panel" id="ctrlPanel" aria-label="Q&amp;A 질문 컨트롤러">
-    <div class="ctrl-head">
-      <div class="ctrl-brand">
-        <img src="../assets/balguldan-logo.webp" alt="게임발굴단">
-        <strong>Q&amp;A 컨트롤러</strong>
-        <span class="sync-badge" id="syncStatusBadge">시트 연결 중</span>
-      </div>
-      <div class="ctrl-head-btns">
-        <button type="button" class="mini-btn" id="openGuideBtn" title="OBS 오버레이·스테이지 초간단 연결 법">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-          <span>OBS 안내</span>
-        </button>
-        <button type="button" class="mini-btn drawer-only" id="closeDrawerBtn" title="서랍 숨기기 (H)">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          <span>닫기</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Live On-Air Monitor -->
-    <section class="onair-monitor" id="onairMonitor">
-      <div class="onair-status-row">
-        <span class="onair-indicator">
-          <span class="onair-dot" aria-hidden="true"></span>
-          <span id="onairLabel">STANDBY · 송출 대기 중</span>
-        </span>
-        <span class="sync-badge" id="onairTargetMeta">화면 비어 있음</span>
-      </div>
-      <p class="onair-preview-text" id="onairPreviewText">아래 목록에서 질문을 클릭하거나 Space 키를 누르면 화면에 송출됩니다.</p>
-      <div class="onair-actions">
-        <button type="button" class="ctrl-btn danger-soft" id="ctrlHideBtn" disabled>
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          <span>화면 내리기 (B)</span>
-        </button>
-        <button type="button" class="ctrl-btn gold" id="ctrlDoneNextBtn">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          <span id="ctrlNextBtnLabel">첫 질문 띄우기 (Space)</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Filter & Search -->
-    <section class="ctrl-toolbar">
-      <div class="target-tabs" id="targetTabs" role="tablist" aria-label="대상 멤버 필터"></div>
-
-      <div class="filter-row">
-        <button type="button" class="chip-toggle active" id="toggleCuratedBtn" title="유사 질문 통합 묶음본 / 구글 시트 원본 전환">
-          <span>통합 묶음본</span>
-        </button>
-        <button type="button" class="chip-toggle" id="filterStarredBtn">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span>선별만</span>
-          <b id="starredCountText">0</b>
-        </button>
-        <button type="button" class="chip-toggle" id="filterUnansweredBtn">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>미답변만</span>
-        </button>
-        <input type="search" class="search-box" id="searchInput" placeholder="질문·닉네임 검색">
-      </div>
-
-      <div class="utility-row">
-        <div class="utility-left">
-          <button type="button" class="mini-btn" id="refreshSheetBtn" title="구글 시트 최신 응답 다시 불러오기">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-            <span>시트 새로고침</span>
-          </button>
-          <button type="button" class="mini-btn" id="openPasteModalBtn" title="인터넷 끊김 대비 시트 직접 붙여넣기">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
-            <span>비상 복붙</span>
-          </button>
-        </div>
-        <div class="utility-right">
-          <button type="button" class="mini-btn" id="copyPicksLinkBtn" title="집에서 고른 선별(★) 목록을 스튜디오 PC로 옮기는 링크 복사">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span>선별 링크 복사</span>
-          </button>
-          <button type="button" class="mini-btn" id="resetMarksBtn" title="완료·숨김 상태 초기화">
-            <span>완료 초기화</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Scrollable Question Cards -->
-    <div class="q-list" id="questionList" role="list"></div>
-  </aside>
-
-  <!-- =====================================================================
-       D. OBS SETUP GUIDE MODAL (1-Click URL Copy)
-       ===================================================================== -->
-  <div class="modal-backdrop" id="guideModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
-      <div class="modal-head">
-        <h2 id="guideModalTitle">당일 방송 연결 방법 (2가지 중 택 1)</h2>
-        <button type="button" class="mini-btn" id="closeGuideBtn">닫기</button>
-      </div>
-
-      <div class="guide-step">
-        <strong>방법 1 · 풀캠 하단 자막 바 오버레이 (레이아웃 01 5인 풀캠 유지)</strong>
-        <span>① OBS <b>레이아웃 01</b> 장면에서 <b>[+ → 브라우저]</b> 추가 → 너비 <b>1920</b>, 높이 <b>1080</b> 입력 (위치 x:0, y:0 그대로 두면 풀캠 하단에 자동 정렬됨)</span>
-        <div class="url-copy-row">
-          <input type="text" id="overlayUrlInput" readonly>
-          <button type="button" class="mini-btn" data-copy-target="overlayUrlInput">복사</button>
-        </div>
-        <span>② OBS 상단 메뉴 <b>[독(Docks) → 사용자 지정 브라우저 독]</b> 열기 → 이름 <b>Q&amp;A</b>, 아래 리모컨 URL 붙여넣고 [적용]</span>
-        <div class="url-copy-row">
-          <input type="text" id="dockUrlInput" readonly>
-          <button type="button" class="mini-btn" data-copy-target="dockUrlInput">복사</button>
-        </div>
-      </div>
-
-      <div class="guide-step">
-        <strong>방법 2 · OBS 세팅 0개! 크롬 스테이지 모드 (레이아웃 02)</strong>
-        <span>OBS 세팅이 부담스러우면 미니 룰렛 띄우던 크롬 창 옆 탭에 아래 스테이지 주소를 열고, 상단 <b>[리모컨 창]</b>을 보조 모니터로 빼서 클릭만 하면 됩니다.</span>
-        <div class="url-copy-row">
-          <input type="text" id="stageUrlInput" readonly>
-          <button type="button" class="mini-btn" data-copy-target="stageUrlInput">복사</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       E. EMERGENCY GOOGLE SHEET PASTE MODAL
-       ===================================================================== -->
-  <div class="modal-backdrop" id="pasteModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
-      <div class="modal-head">
-        <h2 id="pasteModalTitle">비상용 구글 시트 직접 붙여넣기</h2>
-        <button type="button" class="mini-btn" id="closePasteBtn">닫기</button>
-      </div>
-      <div class="guide-step">
-        <span>기본적으로 구글 시트(Q&amp;A 탭)가 자동 연동됩니다. 스튜디오 인터넷이 끊겼을 때만 시트의 전체 행(A~F열) 또는 <b>대상·닉네임·질문 내용(D~F열)</b>을 복사해 붙여넣어 주세요.</span>
-        <textarea class="paste-area" id="pasteTextarea" placeholder="예: 루모	익명	발굴단에 들어와서 시작한 게임 중 제일 재미있었던 원픽은?"></textarea>
-        <div class="utility-row">
-          <button type="button" class="mini-btn" id="clearCustomPasteBtn">붙여넣기 데이터 지우기</button>
-          <button type="button" class="ctrl-btn gold" id="applyPasteBtn">질문 반영하기</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="../shared/event-config.js?v=77a27a30"></script>
-  <script src="curated-questions.js?v=73143514"></script>
-  <script src="app.js?v=3366111a"></script>
+  <script src="../shared/event-config.js?v=20261222a"></script>
+  <script src="curated-questions.js?v=20261222a"></script>
+  <script src="app.js?v=20261222a"></script>
 </body>
 </html>

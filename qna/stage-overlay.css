@@ -21,6 +21,55 @@
   border-bottom: 1px solid var(--gold-line);
 }
 
+.stage-target-tabs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stage-t-tab {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid var(--gold-line);
+  background: rgba(16, 13, 9, 0.85);
+  color: var(--smoke);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, color 0.16s, opacity 0.16s;
+}
+
+.stage-t-tab b {
+  color: var(--gold-hi);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-t-tab:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--ivory);
+}
+
+.stage-t-tab.active {
+  background: linear-gradient(135deg, rgba(229, 193, 88, 0.24), rgba(164, 120, 42, 0.12));
+  border-color: var(--gold-hi);
+  color: var(--ivory);
+  box-shadow: 0 0 18px -6px rgba(229, 193, 88, 0.45);
+}
+
+.stage-t-tab.is-empty {
+  opacity: 0.42;
+}
+
+.stage-t-tab:disabled {
+  cursor: not-allowed;
+}
+
 .brand-lockup {
   display: flex;
   align-items: center;
@@ -88,20 +137,14 @@
   transition: border-color 0.18s, opacity 0.2s, background 0.18s;
 }
 
-.icon-btn:hover {
+.icon-btn:hover:not(:disabled) {
   border-color: var(--gold-hi);
   background: rgba(229, 193, 88, 0.14);
-  opacity: 1 !important;
 }
 
-body.drawer-closed .top-actions {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-body.drawer-closed .stage-top:hover .top-actions,
-body.drawer-closed .top-actions:focus-within {
-  opacity: 1;
+.icon-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
 }
 
 /* CENTER STAGE VIEWPORT */
@@ -162,7 +205,28 @@ body.drawer-closed .top-actions:focus-within {
   display: flex;
   flex-direction: column;
   gap: clamp(18px, 2.8vh, 32px);
-  animation: cardPopIn 0.36s var(--ease-out);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.stage-card.is-rolling {
+  border-color: var(--gold-hi);
+  box-shadow:
+    0 24px 70px -18px rgba(0, 0, 0, 0.88),
+    0 0 70px -14px rgba(243, 217, 146, 0.56),
+    inset 0 1px 0 rgba(255, 245, 212, 0.35);
+}
+
+.stage-card.is-rolling .stage-q-body {
+  color: var(--gold-hi);
+}
+
+.stage-card.is-revealed {
+  border-color: #fff2c6;
+  box-shadow:
+    0 24px 70px -18px rgba(0, 0, 0, 0.88),
+    0 0 78px -10px rgba(243, 217, 146, 0.72),
+    inset 0 1px 0 rgba(255, 248, 224, 0.45);
+  animation: cardPopIn 0.34s var(--ease-out);
 }
 
 .stage-card[hidden],
@@ -270,57 +334,39 @@ body.drawer-closed .top-actions:focus-within {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.nav-btn {
-  height: 38px;
-  padding: 0 18px;
-  border-radius: 8px;
-  border: 1px solid var(--gold-line);
-  background: rgba(16, 13, 9, 0.86);
-  color: var(--ivory);
-  font-size: 13.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  transition: transform 0.12s, border-color 0.16s, background 0.16s, filter 0.16s;
-}
-
-.nav-btn:hover:not(:disabled) {
-  border-color: var(--gold-hi);
-  background: rgba(229, 193, 88, 0.16);
-}
-
-.nav-btn.primary {
+.draw-btn {
+  min-width: clamp(160px, 14vw, 220px);
+  padding: clamp(11px, 1.45vh, 16px) clamp(24px, 2.6vw, 38px);
   border: 0;
+  border-radius: 10px;
   background: var(--gold-metal);
   color: #171005;
-  font-weight: 800;
-  padding: 0 22px;
-  box-shadow: 0 8px 24px -6px rgba(229, 193, 88, 0.5);
+  font: 800 clamp(15px, 1.25vw, 20px)/1.1 var(--font-body);
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px -6px rgba(229, 193, 88, 0.58);
+  transition: filter 0.16s, transform 0.12s, opacity 0.16s;
 }
 
-.nav-btn.primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+.draw-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
   transform: translateY(-1px);
 }
 
-.nav-btn:disabled {
-  opacity: 0.38;
+.draw-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.draw-btn:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
-}
-
-body.drawer-closed .stage-controls {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-body.drawer-closed .stage-controls:hover,
-body.drawer-closed .stage-controls:focus-within {
-  opacity: 1;
 }
 
 /* ==========================================================================

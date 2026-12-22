@@ -10,13 +10,7 @@
     { id: 'finale', label: '05 Q&A · 클로징', time: '22:10' },
   ];
 
-  const DEFAULT_UNDECIDED_PRIZES = new Set([
-    'CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈',
-    '발굴단 멤버 사인 머그컵',
-    'CFK 게임 한정판',
-    '세가 패키지+게임 코드 & 굿즈',
-    '피날레 1등 스페셜 경품 / 애장품',
-  ]);
+  const DEFAULT_UNDECIDED_PRIZES = new Set();
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

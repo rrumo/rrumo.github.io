@@ -94,7 +94,7 @@
         badge: "ROUND 1",
         shortTitle: "ROUND 1",
         slots: 3,
-        defaultPrize: "CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈",
+        defaultPrize: "풋볼 매니저 27 콘솔 (PS5)",
         hasGrandSlot: false
       },
       2: {
@@ -102,7 +102,7 @@
         badge: "ROUND 2",
         shortTitle: "ROUND 2",
         slots: 3,
-        defaultPrize: "세가 패키지+게임 코드 & 굿즈",
+        defaultPrize: "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)",
         hasGrandSlot: false
       },
       3: {
@@ -110,16 +110,18 @@
         badge: "ROUND 3",
         shortTitle: "ROUND 3",
         slots: 4,
-        defaultPrize: "피날레 1등 스페셜 경품 / 애장품",
+        defaultPrize: "GTA6 듀얼센스",
         hasGrandSlot: true
       }
     },
+    grandPrize: "GTA6 듀얼센스",
     prizePresets: [
-      "CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈",
-      "발굴단 멤버 사인 머그컵",
-      "CFK 게임 한정판",
-      "세가 패키지+게임 코드 & 굿즈",
-      "피날레 1등 스페셜 경품 / 애장품"
+      "GTA6 듀얼센스",
+      "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)",
+      "귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션",
+      "용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)",
+      "스튜피드 네버 다이즈 (PS5)",
+      "풋볼 매니저 27 콘솔 (PS5)"
     ]
   };
 

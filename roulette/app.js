@@ -5,11 +5,26 @@
   const TOKEN_KEY = "balguldan_goty2026_admin_token";
 
   const ROUNDS = (EV && EV.roulette && EV.roulette.rounds) || {
-    1: { id: 1, badge: "ROUND 1", shortTitle: "ROUND 1", slots: 3, defaultPrize: "CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈", hasGrandSlot: false },
-    2: { id: 2, badge: "ROUND 2", shortTitle: "ROUND 2", slots: 3, defaultPrize: "세가 패키지+게임 코드 & 굿즈", hasGrandSlot: false },
-    3: { id: 3, badge: "ROUND 3", shortTitle: "ROUND 3", slots: 4, defaultPrize: "피날레 1등 스페셜 경품 / 애장품", hasGrandSlot: true },
+    1: { id: 1, badge: "ROUND 1", shortTitle: "ROUND 1", slots: 3, defaultPrize: "풋볼 매니저 27 콘솔 (PS5)", hasGrandSlot: false },
+    2: { id: 2, badge: "ROUND 2", shortTitle: "ROUND 2", slots: 3, defaultPrize: "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)", hasGrandSlot: false },
+    3: { id: 3, badge: "ROUND 3", shortTitle: "ROUND 3", slots: 4, defaultPrize: "GTA6 듀얼센스", hasGrandSlot: true },
   };
-  const PRIZE_PRESETS = (EV && EV.roulette && EV.roulette.prizePresets) || Object.values(ROUNDS).map((r) => r.defaultPrize);
+  const GRAND_PRIZE = (EV && EV.roulette && EV.roulette.grandPrize) || "GTA6 듀얼센스";
+  const PRIZE_PRESETS = (EV && EV.roulette && EV.roulette.prizePresets) || [
+    "GTA6 듀얼센스",
+    "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)",
+    "귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션",
+    "용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)",
+    "스튜피드 네버 다이즈 (PS5)",
+    "풋볼 매니저 27 콘솔 (PS5)",
+  ];
+  const LEGACY_REMOVED_PRIZES = new Set([
+    "CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈",
+    "발굴단 멤버 사인 머그컵",
+    "CFK 게임 한정판",
+    "세가 패키지+게임 코드 & 굿즈",
+    "피날레 1등 스페셜 경품 / 애장품",
+  ]);
 
   const SAMPLE_30 = [
     "발굴단원_루모팬", "야희님최고", "노피디의편집실", "위즐로라이크장인", "이솝우화게이머",
@@ -63,6 +78,18 @@
           winners: { 1: [], 2: [], 3: [], ...(p.winners || {}) },
           excludedNoShows: Array.isArray(p.excludedNoShows) ? p.excludedNoShows : [],
         };
+        let migrated = false;
+        for (const r of [1, 2, 3]) {
+          if (!state.roundPrizes[r] || LEGACY_REMOVED_PRIZES.has(state.roundPrizes[r])) {
+            state.roundPrizes[r] = ROUNDS[r].defaultPrize;
+            migrated = true;
+          }
+        }
+        if (!state.prizeText || LEGACY_REMOVED_PRIZES.has(state.prizeText)) {
+          state.prizeText = state.roundPrizes[state.currentRound] || ROUNDS[state.currentRound].defaultPrize;
+          migrated = true;
+        }
+        if (migrated) saveState();
       }
     } catch {}
   }
@@ -438,7 +465,10 @@
 
     const sel = $("prizePresetSelect");
     if (sel && PRIZE_PRESETS.length) {
-      sel.innerHTML = PRIZE_PRESETS.map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join("");
+      sel.innerHTML = PRIZE_PRESETS.map((p) => {
+        const label = p === GRAND_PRIZE ? `👑 [1등] ${p}` : p;
+        return `<option value="${escHtml(p)}">${escHtml(label)}</option>`;
+      }).join("");
     }
     $("syncSheetBtn")?.addEventListener("click", syncEntrantsFromSheet);
     $("sample30Btn").addEventListener("click", () => {
