@@ -92,28 +92,33 @@
     }
   }
 
-  function enterSlideContent(slide, idx) {
+  function enterSlideContent(slide, idx, { skipReset = false } = {}) {
     cancelPendingEnter();
-    slide.classList.remove('is-entered');
-    K.resetSlotOdometers(slide);
-
-    // Replay Slide 04 SVG spline draw-in when entering Slide 04 (index 3)
-    if (idx === 3) {
-      const waveSvg = document.getElementById('s04WaveSvg');
-      if (waveSvg && typeof waveSvg._replayWave === 'function') {
-        waveSvg._replayWave();
+    if (!skipReset) {
+      slide.classList.remove('is-entered');
+      K.resetSlotOdometers(slide);
+      if (idx === 3) {
+        const waveSvg = document.getElementById('s04WaveSvg');
+        if (waveSvg && typeof waveSvg._replayWave === 'function') {
+          waveSvg._replayWave();
+        }
       }
     }
 
-    // Double-rAF hands style state to compositor cleanly without a forced synchronous offsetHeight reflow
-    enterRaf1 = requestAnimationFrame(() => {
-      enterRaf1 = 0;
-      enterRaf2 = requestAnimationFrame(() => {
-        enterRaf2 = 0;
-        slide.classList.add('is-entered');
-        K.fireSlotOdometers(slide);
+    const commit = () => {
+      cancelPendingEnter();
+      slide.classList.add('is-entered');
+      K.fireSlotOdometers(slide);
+    };
+
+    if (skipReset) {
+      enterRaf1 = requestAnimationFrame(commit);
+    } else {
+      enterRaf1 = requestAnimationFrame(() => {
+        enterRaf1 = 0;
+        enterRaf2 = requestAnimationFrame(commit);
       });
-    });
+    }
   }
 
   function updateRailAndSurface(idx) {
@@ -159,6 +164,12 @@
         cancelPendingEnter();
         nextSlide.classList.remove('is-entered');
         K.resetSlotOdometers(nextSlide);
+        if (nextIdx === 3) {
+          const waveSvg = document.getElementById('s04WaveSvg');
+          if (waveSvg && typeof waveSvg._replayWave === 'function') {
+            waveSvg._replayWave();
+          }
+        }
         slides.forEach((s, i) => {
           if (i === nextIdx) {
             s.classList.add('is-active');
@@ -171,7 +182,7 @@
         updateRailAndSurface(nextIdx);
       },
       onEnterContent: () => {
-        enterSlideContent(nextSlide, nextIdx);
+        enterSlideContent(nextSlide, nextIdx, { skipReset: true });
       },
       onComplete: () => {
         slides.forEach((s, i) => {

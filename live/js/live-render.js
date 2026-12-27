@@ -424,7 +424,7 @@
           return `
             <div class="ls-tension-card ${isMember ? 'is-member' : ''} k-pop" style="--d:${110 + idx * 48}ms">
               <div class="ls-tension-card__media">
-                ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="lazy" decoding="async"${ytFb} />` : ''}
+                ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="eager" decoding="async"${ytFb} />` : ''}
               </div>
               <span class="ls-tension-card__name">${keepShortTokens(c.label)}</span>
             </div>`;
@@ -489,7 +489,7 @@
                 <div class="ls-mpod-head">
                   <span class="ls-mpod-rank ${isWin ? 'is-winner' : ''}">${isWin ? iconSvg('trophy') : ''}<span>${c.rank}위</span></span>
                   <div class="ls-mpod-avatar">
-                    ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="lazy" decoding="async" />` : ''}
+                    ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="eager" decoding="async" />` : ''}
                   </div>
                   <h3 class="ls-mpod-name">${esc(c.label)}</h3>
                   <div class="ls-mpod-pct">${isConfirmed ? `${c.pct.toFixed(1)}%` : '--.-%'}</div>
@@ -518,7 +518,7 @@
               <article class="ls-runner-row k-slide-r" style="--d:${150 + idx * 52}ms">
                 <span class="ls-runner-row__rank">${c.rank}</span>
                 <div class="ls-runner-row__thumb">
-                  ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="lazy" decoding="async"${ytFallback} />` : ''}
+                  ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="eager" decoding="async"${ytFallback} />` : ''}
                 </div>
                 <div class="ls-runner-row__mid">
                   <h4 class="ls-runner-row__title">${keepShortTokens(c.label)}</h4>
@@ -536,7 +536,7 @@
           <div class="ls-podium-split">
             <article class="ls-podium-winner k-pop" style="--d:110ms">
               <div class="ls-podium-winner__media">
-                ${winItem.image ? `<img src="${esc(winItem.image)}" alt="${esc(winItem.label)}" loading="lazy" decoding="async"${winFb} />` : `<div class="ls-rank-card__empty">${iconSvg('trophy')}</div>`}
+                ${winItem.image ? `<img src="${esc(winItem.image)}" alt="${esc(winItem.label)}" loading="eager" decoding="async"${winFb} />` : `<div class="ls-rank-card__empty">${iconSvg('trophy')}</div>`}
               </div>
               <div class="ls-podium-winner__body">
                 <div class="ls-podium-winner__top">

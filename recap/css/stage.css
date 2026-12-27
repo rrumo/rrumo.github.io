@@ -20,7 +20,7 @@
   transform: translate3d(-50%, -50%, 0) scale(1);
 }
 
-/* Subtle Ambient Gold Dust Canvas (Dark Surfaces Only, 30fps Low-Overhead Drift) */
+/* Subtle Ambient Gold Dust Canvas (Dark Surfaces Only, Isolated Static GPU Layer) */
 #stageCanvas {
   position: absolute;
   inset: 0;
@@ -28,8 +28,10 @@
   height: 1080px;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.78;
-  transition: opacity 0.55s var(--ease-apple);
+  opacity: 0.72;
+  contain: strict;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.45s var(--ease-fade);
 }
 
 .stage[data-surface="gold"] #stageCanvas,
@@ -171,6 +173,7 @@ body.obs-clean .story-rail {
   position: absolute;
   inset: 0;
   z-index: 10;
+  isolation: isolate;
 }
 
 .slide {
@@ -246,18 +249,6 @@ body.obs-clean .story-rail {
   animation-play-state: paused !important;
 }
 
-.slide.is-transitioning {
-  will-change: transform, opacity;
-}
-
-.slide.is-active:not(.is-entered) .k-word,
-.slide.is-active:not(.is-entered) .k-pop,
-.slide.is-active:not(.is-entered) .k-slide-r,
-.slide.is-active:not(.is-entered) .k-card-fan,
-.slide.is-active:not(.is-entered) .k-slam {
-  will-change: transform, opacity;
-}
-
 .cut-shutter {
   position: absolute;
   inset: 0;
@@ -266,7 +257,7 @@ body.obs-clean .story-rail {
   overflow: hidden;
 }
 
-/* ===== SHARED EDITORIAL SLIDE HEADER (Grandiflora One + Hahmlet Hierarchy) ===== */
+/* ===== SHARED EDITORIAL SLIDE HEADER (Unified Hahmlet Hierarchy) ===== */
 .slide-head {
   display: flex;
   align-items: flex-end;
@@ -285,19 +276,13 @@ body.obs-clean .story-rail {
 }
 
 .slide-title {
-  font-family: var(--font-ceremony);
-  font-size: 62px;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 900;
   line-height: 1.14;
-  letter-spacing: -0.014em;
-  -webkit-text-stroke: 0.018em currentColor;
+  letter-spacing: -0.025em;
   word-break: keep-all;
   text-wrap: balance;
-}
-
-.slide--gold .slide-title,
-.slide--cream .slide-title {
-  -webkit-text-stroke: 0.024em currentColor;
 }
 
 .slide--obsidian .slide-title,
@@ -383,7 +368,7 @@ body.obs-clean .story-rail {
   border-left-color: var(--gold-ink-on-light);
 }
 
-/* ===== APPLE KEYNOTE-GRADE CHOREOGRAPHED ENTRANCES (PURE GPU · ZERO GLYPH CLIPPING) ===== */
+/* ===== APPLE KEYNOTE-GRADE CHOREOGRAPHED ENTRANCES (ZERO SCALE · ZERO SUBPIXEL SNAP) ===== */
 .k-line {
   display: inline-block;
   overflow: visible;
@@ -393,58 +378,58 @@ body.obs-clean .story-rail {
 .k-word {
   display: inline-block;
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.985);
+  transform: translate3d(0, 12px, 0);
   transition:
-    transform 0.74s var(--ease-apple),
-    opacity 0.46s var(--ease-fade);
+    transform 0.5s var(--ease-silk),
+    opacity 0.34s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-word {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-pop {
   opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(0.986);
+  transform: translate3d(0, 14px, 0);
   transition:
-    transform 0.72s var(--ease-apple),
-    opacity 0.44s var(--ease-fade);
+    transform 0.52s var(--ease-silk),
+    opacity 0.36s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-pop {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-slide-r {
   opacity: 0;
-  transform: translate3d(22px, 0, 0) scale(0.992);
+  transform: translate3d(16px, 0, 0);
   transition:
-    transform 0.72s var(--ease-apple),
-    opacity 0.44s var(--ease-fade);
+    transform 0.52s var(--ease-silk),
+    opacity 0.36s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-slide-r {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-card-fan {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(0.978);
+  transform: translate3d(0, 18px, 0);
   transition:
-    transform 0.8s var(--ease-apple),
-    opacity 0.48s var(--ease-fade);
+    transform 0.56s var(--ease-silk),
+    opacity 0.38s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-card-fan {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .k-rule-draw {
@@ -452,9 +437,9 @@ body.obs-clean .story-rail {
   transform: scaleX(0);
   opacity: 0.12;
   transition:
-    transform 0.86s var(--ease-apple),
-    opacity 0.42s var(--ease-fade);
-  transition-delay: var(--d, 140ms);
+    transform 0.62s var(--ease-silk),
+    opacity 0.34s var(--ease-fade);
+  transition-delay: var(--d, 100ms);
 }
 
 .slide.is-entered .k-rule-draw {
@@ -464,16 +449,16 @@ body.obs-clean .story-rail {
 
 .k-slam {
   opacity: 0;
-  transform: translate3d(0, -14px, 0) scale(0.972);
+  transform: translate3d(0, -10px, 0);
   transition:
-    transform 0.78s var(--ease-apple),
-    opacity 0.46s var(--ease-fade);
+    transform 0.54s var(--ease-silk),
+    opacity 0.36s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-slam {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Mechanical Slot-Reel Odometer — Zero Horizontal/Vertical Glyph Clipping */

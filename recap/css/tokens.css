@@ -1,15 +1,7 @@
 /* 발굴단 GOTY 2026 — Unified Ceremony Design System Tokens
-   Typography: Grandiflora One (능소화 · v7 Ceremony Display) × Hahmlet (함렛 · v7 Subtitle/Body/Numerals) × Pretendard (Operator UI)
+   Typography: Hahmlet (함렛 · Unified Display/Body/Numerals) × Pretendard (Operator UI)
    World: Velvet Obsidian (#07070A) × Matte Champagne Gold (#E5B84B) × Editorial Archival Cream (#F3EEE3)
    Zero Purple · Zero Neon · Zero Colored Glow Shadows · Zero 1px Subpixel Seams */
-
-@font-face {
-  font-family: 'Grandiflora One';
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: local('Grandiflora One'), local('GrandifloraOne-Regular');
-}
 
 @font-face {
   font-family: 'Hahmlet';
@@ -110,8 +102,8 @@
   --shadow-hero: 0 38px 88px rgba(0, 0, 0, 0.78);
   --shadow-soft: 0 14px 32px rgba(0, 0, 0, 0.38);
 
-  /* Unified v7 Film Typography + Tabular Numerals */
-  --font-ceremony: 'Grandiflora One', 'Hahmlet', 'Pretendard Variable', serif;
+  /* Unified Hahmlet Typography + Tabular Numerals */
+  --font-ceremony: 'Hahmlet', 'Pretendard Variable', serif;
   --font-display: 'Hahmlet', 'Pretendard Variable', serif;
   --font-num: 'Hahmlet', 'Pretendard Variable', serif;
   --font-sans: 'Hahmlet', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
@@ -170,7 +162,7 @@ html, body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  text-rendering: auto;
   font-variant-numeric: tabular-nums lining-nums;
   word-break: keep-all;
   overflow-wrap: break-word;

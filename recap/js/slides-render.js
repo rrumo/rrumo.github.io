@@ -246,7 +246,7 @@
         (lv, idx) => `
         <button type="button" class="s05-item k-slide-r ${idx === 0 ? 'is-active' : ''}" data-lidx="${idx}" style="--d:${135 + idx * 50}ms">
           <span class="s05-item__rank">${lv.rank}</span>
-          <img class="s05-item__thumb" src="${asset(lv.thumb)}" alt="${plain(lv.title)}" loading="lazy" decoding="async" />
+          <img class="s05-item__thumb" src="${asset(lv.thumb)}" alt="${plain(lv.title)}" loading="eager" decoding="async" />
           <div class="s05-item__mid">
             <div class="s05-item__title">${nl2br(lv.listTitle || lv.title)}</div>
             <div class="s05-item__bar"><i style="width:${((lv.peak / maxLivePeak) * 100).toFixed(1)}%;--d:${220 + idx * 50}ms"></i></div>
@@ -289,7 +289,7 @@
           (r, ri) => `
           <article class="s06-runner k-pop" style="--d:${220 + colIdx * 65 + ri * 65}ms">
             <div class="s06-runner__thumb">
-              <img src="${asset(r.thumb)}" alt="${plain(r.title)}" loading="lazy" decoding="async" />
+              <img src="${asset(r.thumb)}" alt="${plain(r.title)}" loading="eager" decoding="async" />
             </div>
             <div class="s06-runner__body">
               <div class="s06-rank-line"><span>${r.rank}위</span><small>${r.date}</small></div>
@@ -304,7 +304,7 @@
           <div class="s06-col-head"><h3>${heading}</h3><span>${subLabel}</span></div>
           <article class="s06-hero-card">
             <div class="s06-hero-thumb-wrap">
-              <img src="${asset(top.thumb)}" alt="${plain(top.title)}" loading="lazy" decoding="async" />
+              <img src="${asset(top.thumb)}" alt="${plain(top.title)}" loading="eager" decoding="async" />
             </div>
             <div class="s06-hero-info">
               <div class="s06-rank-line s06-rank-line--top"><span>1위</span><small>${top.date}</small></div>
@@ -333,7 +333,7 @@
       .map(
         (s, i) => `
         <article class="s07-poster k-card-fan" style="--d:${140 + i * 85}ms">
-          <div class="s07-poster__img"><img src="${asset(s.thumb)}" alt="${plain(s.title)}" loading="lazy" decoding="async" /></div>
+          <div class="s07-poster__img"><img src="${asset(s.thumb)}" alt="${plain(s.title)}" loading="eager" decoding="async" /></div>
           <div class="s07-poster__body">
             <div class="s07-poster__meta">
               <span class="s07-poster__rank">${s.rank}위 · ${s.date}</span>
@@ -387,7 +387,7 @@
         <div class="s08-grid">
           <div id="s08List" class="s08-list">${frRows}</div>
           <aside id="s08Monitor" class="s08-monitor k-slide-r" style="--d:180ms">
-            <div class="s08-monitor__thumb"><img id="s08Thumb" src="${asset(fr0.thumb)}" alt="${fr0.name}" loading="lazy" decoding="async" /></div>
+            <div class="s08-monitor__thumb"><img id="s08Thumb" src="${asset(fr0.thumb)}" alt="${fr0.name}" loading="eager" decoding="async" /></div>
             <div class="s08-monitor__body">
               <div id="s08Count" class="s08-monitor__count">${fr0.total}편 등장</div>
               <h3 id="s08Name" class="s08-monitor__name">${fr0.name}</h3>
@@ -433,7 +433,7 @@
           </div>
           <div class="s09-marathon k-pop" style="--d:230ms">
             <div class="s09-marathon__hero">
-              <img src="${asset(cm.marathons[0].thumb)}" alt="${cm.marathons[0].title}" loading="lazy" decoding="async" />
+              <img src="${asset(cm.marathons[0].thumb)}" alt="${cm.marathons[0].title}" loading="eager" decoding="async" />
               <div class="s09-marathon__stamp"><strong>11:54:58</strong><span>${cm.marathonAnalogy}</span></div>
             </div>
             <div class="s09-marathon__list">
@@ -453,7 +453,7 @@
         .map(
           (st, si) => `
           <figure class="sq-sub-photo k-pop" style="--d:${210 + si * 70}ms">
-            <img src="${asset(st.src)}" alt="${st.label}" loading="lazy" decoding="async" />
+            <img src="${asset(st.src)}" alt="${st.label}" loading="eager" decoding="async" />
             <figcaption class="sq-photo-cap">${st.label}</figcaption>
           </figure>`
         )
@@ -475,7 +475,7 @@
           <div class="sq-grid">
             <div class="sq-collage">
               <figure class="sq-hero-photo k-pop" style="--d:115ms">
-                <img src="${asset(q.heroThumb)}" alt="${q.heroCaption}" loading="lazy" decoding="async" />
+                <img src="${asset(q.heroThumb)}" alt="${q.heroCaption}" loading="eager" decoding="async" />
                 <figcaption class="sq-photo-cap">${q.heroCaption}</figcaption>
               </figure>
               <div class="sq-sub-photos">${subPhotos}</div>
@@ -493,7 +493,7 @@
         const diagDelay = 110 + (row + col) * 65;
         return `
         <article class="s14-card k-pop" style="--d:${diagDelay}ms">
-          <div class="s14-card__thumb"><img src="${asset(g.thumb)}" alt="${g.name} — ${plain(g.work)}" loading="lazy" decoding="async" /></div>
+          <div class="s14-card__thumb"><img src="${asset(g.thumb)}" alt="${g.name} — ${plain(g.work)}" loading="eager" decoding="async" /></div>
           <div class="s14-card__body">
             <div>
               <div class="s14-card__date">${g.date}</div>
@@ -519,7 +519,7 @@
     const coreTiles = coreMembers
       .map((m, mi) => {
         const avatarMedia = m.avatar
-          ? `<img class="s15-pixel-img" src="${asset(m.avatar)}" alt="${m.name}" loading="lazy" decoding="async" />`
+          ? `<img class="s15-pixel-img" src="${asset(m.avatar)}" alt="${m.name}" loading="eager" decoding="async" />`
           : pixelAvatarSvg(m.pixelIcon);
         return `
           <div class="s15-core-item k-pop" style="--d:${120 + mi * 48}ms">
@@ -533,7 +533,7 @@
     const guestTiles = guestMembers
       .map((m, mi) => {
         const avatarMedia = m.avatar
-          ? `<img class="s15-pixel-img" src="${asset(m.avatar)}" alt="${m.name}" loading="lazy" decoding="async" />`
+          ? `<img class="s15-pixel-img" src="${asset(m.avatar)}" alt="${m.name}" loading="eager" decoding="async" />`
           : pixelAvatarSvg(m.pixelIcon);
         return `
           <div class="s15-sub-item k-pop" style="--d:${340 + mi * 42}ms">

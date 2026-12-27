@@ -120,9 +120,31 @@
   W.addEventListener('pointerdown', pokeCursor, { passive: true });
   pokeCursor();
 
-  /* 3. Background Idle Image & Iframe Pre-Warmer */
+  /* 3. Neighbor-First + Background Idle Image & Iframe Pre-Warmer (Zero Late Decode Jitter) */
+  const warmedSlides = new Set();
+
+  function warmSlideImages(idx) {
+    if (idx < 0 || idx >= slides.length || warmedSlides.has(idx)) return;
+    warmedSlides.add(idx);
+    const s = slides[idx];
+    if (!s) return;
+    s.querySelectorAll('img').forEach((img) => {
+      if (img.loading === 'lazy') img.loading = 'eager';
+      if (typeof img.decode === 'function') img.decode().catch(() => {});
+    });
+  }
+
+  function warmAround(idx) {
+    warmSlideImages(idx);
+    warmSlideImages(idx + 1);
+    warmSlideImages(idx + 2);
+    warmSlideImages(idx + 3);
+    warmSlideImages(idx - 1);
+  }
+
   function startIdlePrewarm() {
     clearTimeout(idleWarmTimer);
+    warmedSlides.clear();
     let rouletteWarmed = false;
     slides.forEach((s) => {
       if (!s.dataset.embedKind || typeof R.activateSlideEmbeds !== 'function') return;
@@ -136,19 +158,14 @@
       }
     });
 
+    warmAround(Math.max(0, currentIdx));
     let cursor = 0;
     function step() {
       if (cursor >= slides.length) return;
-      const s = slides[cursor++];
-      if (s) {
-        s.querySelectorAll('img').forEach((img) => {
-          if (img.loading === 'lazy') img.loading = 'eager';
-          if (typeof img.decode === 'function') img.decode().catch(() => {});
-        });
-      }
-      idleWarmTimer = W.setTimeout(step, 24);
+      warmSlideImages(cursor++);
+      idleWarmTimer = W.setTimeout(step, 18);
     }
-    idleWarmTimer = W.setTimeout(step, 80);
+    idleWarmTimer = W.setTimeout(step, 60);
   }
 
   /* 4. Slide Content Choreography Enter */
@@ -162,17 +179,21 @@
     if (enterTimer) { clearTimeout(enterTimer); enterTimer = 0; }
   }
 
-  function enterSlideContent(slide) {
+  function prepareSlideContent(slide) {
     if (!slide) return;
-    cancelPendingEnter();
     slide.classList.remove('is-entered');
     if (K) K.resetSlotOdometers(slide);
-
     const waveSvg = slide.querySelector('#s04WaveSvg');
     if (waveSvg && typeof waveSvg._replayWave === 'function') {
       waveSvg._replayWave();
       W.GotyEditor.rebind(slide);
     }
+  }
+
+  function enterSlideContent(slide, { skipReset = false } = {}) {
+    if (!slide) return;
+    cancelPendingEnter();
+    if (!skipReset) prepareSlideContent(slide);
 
     const commit = () => {
       cancelPendingEnter();
@@ -180,11 +201,15 @@
       if (K) K.fireSlotOdometers(slide);
     };
 
-    enterRaf1 = requestAnimationFrame(() => {
-      enterRaf1 = 0;
-      enterRaf2 = requestAnimationFrame(commit);
-    });
-    enterTimer = W.setTimeout(commit, 120);
+    if (skipReset) {
+      enterRaf1 = requestAnimationFrame(commit);
+    } else {
+      enterRaf1 = requestAnimationFrame(() => {
+        enterRaf1 = 0;
+        enterRaf2 = requestAnimationFrame(commit);
+      });
+    }
+    enterTimer = W.setTimeout(commit, 90);
   }
 
   /* 5. Build / Rebuild Deck & Act-Grouped Progress Rail */
@@ -298,6 +323,7 @@
     const dir = nextIdx >= prevIdx ? 1 : -1;
 
     currentIdx = nextIdx;
+    warmAround(nextIdx);
     if (prevSlide && prevSlide !== nextSlide) pauseSlideVideos(prevSlide);
 
     updateChromeFast(nextIdx);
@@ -326,12 +352,10 @@
       mode,
       onMidpoint: () => {
         cancelPendingEnter();
-        nextSlide.classList.remove('is-entered');
-        K.resetSlotOdometers(nextSlide);
+        prepareSlideContent(nextSlide);
         slides.forEach((s, i) => {
           if (i === nextIdx) {
             s.classList.add('is-active');
-            s.style.opacity = '1';
           } else {
             s.classList.remove('is-active');
             if (i !== prevIdx) s.classList.remove('is-entered');
@@ -340,15 +364,12 @@
         if (typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
       },
       onEnterContent: () => {
-        enterSlideContent(nextSlide);
+        enterSlideContent(nextSlide, { skipReset: true });
       },
       onComplete: () => {
         slides.forEach((s, i) => {
           if (i !== currentIdx) {
             s.classList.remove('is-active', 'is-entered', 'is-exiting', 'is-transitioning');
-            s.style.opacity = '';
-            s.style.transform = '';
-          } else {
             s.style.opacity = '';
             s.style.transform = '';
           }
@@ -598,53 +619,22 @@
     }
   }
 
-  /* 9. Subtle 30fps Ambient Gold Dust (Pauses during slide transitions & light surfaces for zero jank) */
+  /* 9. Static 1-Shot Ambient Gold Dust (Zero Per-Frame Canvas Repaints During Slide Transitions) */
   const canvas = document.getElementById('stageCanvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     const CW = 960;
     const CH = 540;
-    const particles = Array.from({ length: 28 }, (_, i) => ({
-      x: (i * 97 + 31) % CW,
-      y: (i * 149 + 23) % CH,
-      r: 0.9 + (i % 3) * 0.45,
-      baseA: 0.14 + (i % 4) * 0.05,
-      vx: ((i % 2 === 0 ? 1 : -1) * (0.04 + (i % 5) * 0.015)),
-      vy: -(0.06 + (i % 4) * 0.028),
-      phase: i * 0.72,
-    }));
-
-    function drawDust(t) {
-      ctx.clearRect(0, 0, CW, CH);
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const a = p.baseA * (0.65 + 0.35 * Math.sin(t * 0.0012 + p.phase));
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(243, 213, 152, ${a.toFixed(3)})`;
-        ctx.fill();
-      }
-    }
-
-    drawDust(0);
-    if (!RM) {
-      let lastFrame = 0;
-      function tickDust(now) {
-        requestAnimationFrame(tickDust);
-        if (document.hidden || now - lastFrame < 33) return;
-        if (stage.classList.contains('is-cutting') || canvas.classList.contains('is-light-surface')) return;
-        lastFrame = now;
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.y < -6) p.y = CH + 6;
-          if (p.x < -6) p.x = CW + 6;
-          if (p.x > CW + 6) p.x = -6;
-        }
-        drawDust(now);
-      }
-      requestAnimationFrame(tickDust);
+    ctx.clearRect(0, 0, CW, CH);
+    for (let i = 0; i < 28; i++) {
+      const x = (i * 97 + 31) % CW;
+      const y = (i * 149 + 23) % CH;
+      const r = 0.9 + (i % 3) * 0.45;
+      const a = 0.14 + (i % 4) * 0.05;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(243, 213, 152, ${a.toFixed(3)})`;
+      ctx.fill();
     }
   }
 

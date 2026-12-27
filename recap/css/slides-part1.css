@@ -93,12 +93,11 @@
 }
 
 .s01-main-title {
-  font-family: var(--font-ceremony);
-  font-size: 104px;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: 92px;
+  font-weight: 900;
   line-height: 1.08;
-  letter-spacing: -0.015em;
-  -webkit-text-stroke: 0.013em currentColor;
+  letter-spacing: -0.028em;
   color: var(--ink-white);
   text-shadow: 0 6px 28px rgba(0, 0, 0, 0.52);
 }
@@ -161,12 +160,11 @@
 
 .r01-title {
   margin-top: 12px;
-  font-family: var(--font-ceremony);
-  font-size: 96px;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: 86px;
+  font-weight: 900;
   line-height: 1.08;
-  letter-spacing: -0.015em;
-  -webkit-text-stroke: 0.013em currentColor;
+  letter-spacing: -0.028em;
   color: var(--ink-white);
   text-shadow: 0 6px 28px rgba(0, 0, 0, 0.52);
 }

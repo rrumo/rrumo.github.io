@@ -1,5 +1,5 @@
-/* 발굴단 GOTY 2026 — Apple Keynote-Grade 60fps GPU Compositor Transition, Kinetic Typography & Slot Odometer Engine
-   Zero Gold Sweep Line · Silky Scale+Glide Depth Choreography · Instant Interrupt Safety */
+/* 발굴단 GOTY 2026 — Jitter-Free 60fps GPU Compositor Transition, Kinetic Typography & Slot Odometer Engine
+   Zero Gold Sweep Line · Zero Scale Subpixel Snap · Pure Translate3d+Opacity Glide · Instant Interrupt Safety */
 (() => {
   'use strict';
 
@@ -8,7 +8,7 @@
   if (RM) document.documentElement.classList.add('reduced-motion');
 
   /* 1. Word-by-word kinetic entrance wrapper (preserves explicit \n breaks) */
-  function kineticWords(text, baseDelay = 75, step = 42) {
+  function kineticWords(text, baseDelay = 40, step = 28) {
     const lines = String(text || '').split('\n');
     let idx = 0;
     return lines
@@ -123,8 +123,7 @@
     }
 
     setCuttingState(true);
-    fromSlide.classList.add('is-exiting', 'is-transitioning');
-    toSlide.classList.add('is-transitioning');
+    fromSlide.classList.add('is-exiting');
     onMidpoint();
 
     const isVertical = mode === 'curtain-up' || mode === 'shutter-vertical';
@@ -132,42 +131,42 @@
 
     let outKeyframes;
     let inKeyframes;
-    let outDuration = 460;
-    let inDuration = 660;
-    let enterDelay = 115;
+    let outDuration = 360;
+    let inDuration = 480;
+    let enterDelay = 45;
 
     if (isIris) {
-      // Ceremonial Keynote breath-dissolve (Opening, Tension, Closing)
-      outDuration = 500;
-      inDuration = 720;
-      enterDelay = 135;
+      // Serene Keynote cross-dissolve (Opening, Tension, Closing — zero scale snap)
+      outDuration = 400;
+      inDuration = 520;
+      enterDelay = 55;
       outKeyframes = [
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: 'translate3d(0, 0, 0) scale(0.972)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 0 },
       ];
       inKeyframes = [
-        { transform: 'translate3d(0, 10px, 0) scale(1.018)', opacity: 0 },
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: 'translate3d(0, 10px, 0)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
       ];
     } else if (isVertical) {
-      // Silky vertical depth lift (Charts, Q&A, Archival)
+      // Silky vertical lift (Charts, Q&A, Archival — pure integer translate3d + opacity)
       outKeyframes = [
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(0, ${dir > 0 ? '-22px' : '22px'}, 0) scale(0.982)`, opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+        { transform: `translate3d(0, ${dir > 0 ? '-18px' : '18px'}, 0)`, opacity: 0 },
       ];
       inKeyframes = [
-        { transform: `translate3d(0, ${dir > 0 ? '28px' : '-28px'}, 0) scale(0.992)`, opacity: 0 },
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: `translate3d(0, ${dir > 0 ? '22px' : '-22px'}, 0)`, opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
       ];
     } else {
-      // Default Apple-style horizontal silky glide with subtle z-depth recess
+      // Default Apple-style horizontal silky glide (pure translate3d + opacity, zero scale jitter)
       outKeyframes = [
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-        { transform: `translate3d(${dir > 0 ? '-28px' : '28px'}, 0, 0) scale(0.98)`, opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+        { transform: `translate3d(${dir > 0 ? '-22px' : '22px'}, 0, 0)`, opacity: 0 },
       ];
       inKeyframes = [
-        { transform: `translate3d(${dir > 0 ? '36px' : '-36px'}, 0, 0) scale(0.992)`, opacity: 0 },
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: `translate3d(${dir > 0 ? '28px' : '-28px'}, 0, 0)`, opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
       ];
     }
 
@@ -179,7 +178,7 @@
 
     const aIn = toSlide.animate(inKeyframes, {
       duration: inDuration,
-      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'none',
     });
     activeAnims.push(aOut, aIn);
@@ -195,15 +194,13 @@
     Promise.allSettled(myAnims.map((a) => a.finished)).then(() => {
       if (activeAnims.length === 0 || activeAnims[0] !== aOut) return;
       activeAnims = [];
+      fromSlide.classList.remove('is-exiting', 'is-transitioning');
+      toSlide.classList.remove('is-transitioning');
       try {
         aOut.cancel();
       } catch (_) {}
-      fromSlide.classList.remove('is-exiting', 'is-transitioning');
-      toSlide.classList.remove('is-transitioning');
       fromSlide.style.transform = '';
       fromSlide.style.opacity = '';
-      toSlide.style.transform = '';
-      toSlide.style.opacity = '';
       setCuttingState(false);
       onComplete();
     });

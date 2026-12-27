@@ -205,8 +205,8 @@ body.obs-clean .slide {
 }
 
 .slide:not([data-act="recap"]) .slide-title {
-  font-size: 66px;
-  line-height: 1.1;
+  font-size: 60px;
+  line-height: 1.12;
 }
 
 .slide:not([data-act="recap"]) .slide-sub {
@@ -1049,18 +1049,17 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 }
 
 .ls-cat-bumper__title {
-  font-family: var(--font-ceremony);
-  font-size: 122px;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: 108px;
+  font-weight: 900;
   line-height: 1.08;
-  letter-spacing: -0.014em;
-  -webkit-text-stroke: 0.013em currentColor;
+  letter-spacing: -0.028em;
   color: var(--ink-white);
   text-shadow: 0 8px 32px rgba(0, 0, 0, 0.56);
 }
 
 .ls-bumper-slide.is-goty .ls-cat-bumper__title {
-  font-size: 134px;
+  font-size: 118px;
   color: var(--gold-bright);
 }
 
@@ -1116,18 +1115,17 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 }
 
 .ls-tension-cue {
-  font-family: var(--font-ceremony);
-  font-size: 108px;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: 94px;
+  font-weight: 900;
   line-height: 1.1;
-  letter-spacing: -0.014em;
-  -webkit-text-stroke: 0.013em currentColor;
+  letter-spacing: -0.028em;
   color: var(--ink-white);
   text-shadow: 0 8px 30px rgba(0, 0, 0, 0.56);
 }
 
 .ls-tension-slide.is-goty .ls-tension-cue {
-  font-size: 118px;
+  font-size: 104px;
   color: var(--gold-bright);
 }
 
@@ -1350,19 +1348,18 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 
 .ls-winner-name {
   margin-top: 6px;
-  font-family: var(--font-ceremony);
-  font-size: 82px;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: 74px;
+  font-weight: 900;
   line-height: 1.14;
-  letter-spacing: -0.014em;
-  -webkit-text-stroke: 0.013em currentColor;
+  letter-spacing: -0.024em;
   color: var(--ink-white);
   max-width: 1580px;
   text-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
 }
 
 .ls-winner-slide.is-goty-finale .ls-winner-name {
-  font-size: 100px;
+  font-size: 90px;
   color: var(--gold-bright);
 }
 
@@ -1821,12 +1818,11 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 }
 
 .ls-closing-title {
-  font-family: var(--font-ceremony);
-  font-size: 142px;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: 124px;
+  font-weight: 900;
   line-height: 1.08;
-  letter-spacing: -0.014em;
-  -webkit-text-stroke: 0.013em currentColor;
+  letter-spacing: -0.028em;
   color: var(--ink-white);
   text-shadow: 0 8px 34px rgba(0, 0, 0, 0.56);
 }
