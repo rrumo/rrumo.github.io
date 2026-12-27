@@ -264,7 +264,10 @@
     const sel = $("prizePresetSelect");
     if (Array.from(sel.options).some((o) => o.value === state.prizeText)) sel.value = state.prizeText;
 
-    $("muteBtn").textContent = state.muted ? "🔇" : "🔊";
+    const muteIcon = state.muted
+      ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`
+      : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`;
+    $("muteBtn").innerHTML = muteIcon;
     $("autoDedupeCheck").checked = Boolean(state.autoDedupe);
     $("fastSpinCheck").checked = Boolean(state.fastSpin);
 
@@ -276,12 +279,12 @@
     for (let i = 0; i < roundDef.slots; i++) {
       const entry = roundList[i];
       const isGrand = roundDef.hasGrandSlot && i === roundDef.slots - 1;
-      const slotBadge = isGrand ? "👑" : "";
+      const slotBadge = isGrand ? "GRAND · 1등" : `SLOT ${i + 1}`;
       cards.push(entry ? `
         <div class="slot-card filled ${isGrand ? "is-grand" : ""}" data-slot-index="${i}" data-winner-name="${escHtml(entry.name)}">
           <div class="slot-top">
             <span class="slot-idx">${slotBadge}</span>
-            <button type="button" class="redraw-btn" data-redraw="${i}" title="재추첨" aria-label="재추첨" ${isSpinning ? "disabled" : ""}>↺</button>
+            <button type="button" class="redraw-btn" data-redraw="${i}" title="재추첨" aria-label="재추첨" ${isSpinning ? "disabled" : ""}>재추첨</button>
           </div>
           <div class="slot-winner-name">${escHtml(entry.name)}</div>
           <div class="slot-prize-sub">${escHtml(entry.prize)}</div>
@@ -295,7 +298,7 @@
 
     const remainingSlots = roundDef.slots - roundList.length;
     $("spinOneBtn").disabled = isSpinning || remainingSlots <= 0 || stats.eligible.length === 0;
-    $("spinOneBtn").textContent = remainingSlots <= 0 ? "완료" : "추첨";
+    $("spinOneBtn").textContent = remainingSlots <= 0 ? "추첨 완료" : "추첨 시작";
 
     const summaryLines = [1, 2, 3]
       .filter((r) => (state.winners[r] || []).length > 0)
@@ -318,7 +321,7 @@
         if (step >= totalSteps) {
           const n1 = displayList[cursor % displayList.length], n2 = displayList[(cursor + 1) % displayList.length];
           prevEl.textContent = n1 === winnerName ? "LUCKY WINNER" : n1;
-          mainEl.textContent = `🎉 ${winnerName}`;
+          mainEl.textContent = winnerName;
           nextEl.textContent = n2 === winnerName ? "CONGRATULATIONS" : n2;
           cabinet.classList.remove("is-spinning"); cabinet.classList.add("is-winner");
           resolve();
@@ -430,7 +433,7 @@
     state.prizeText = state.roundPrizes[roundNum] || ROUNDS[roundNum].defaultPrize;
     $("reelCabinet").classList.remove("is-winner");
     const rList = state.winners[roundNum];
-    $("reelMainText").textContent = rList.length > 0 ? `🎉 ${rList[rList.length - 1].name}` : "READY TO DRAW";
+    $("reelMainText").textContent = rList.length > 0 ? rList[rList.length - 1].name : "READY TO DRAW";
     saveState(); renderUI(); setToast(`${ROUNDS[roundNum].badge} 전환 완료`);
   }
 
@@ -443,7 +446,10 @@
     loadState();
     $("entrantInput").value = state.entrantsRaw;
     const params = new URLSearchParams(location.search);
-    if (params.get("clean") === "1" || params.get("obs") === "1" || parseEntrants(state.entrantsRaw, true).uniqueList.length > 0) {
+    if (params.get("embed") === "1") {
+      document.body.classList.add("is-embed");
+    }
+    if (params.get("clean") === "1" || params.get("obs") === "1" || params.get("embed") === "1" || parseEntrants(state.entrantsRaw, true).uniqueList.length > 0) {
       document.body.classList.add("drawer-closed");
     }
 
@@ -466,7 +472,7 @@
     const sel = $("prizePresetSelect");
     if (sel && PRIZE_PRESETS.length) {
       sel.innerHTML = PRIZE_PRESETS.map((p) => {
-        const label = p === GRAND_PRIZE ? `👑 [1등] ${p}` : p;
+        const label = p === GRAND_PRIZE ? `[1등] ${p}` : p;
         return `<option value="${escHtml(p)}">${escHtml(label)}</option>`;
       }).join("");
     }

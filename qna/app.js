@@ -11,6 +11,8 @@
   const params = new URLSearchParams(window.location.search);
   const IS_OVERLAY = params.get("overlay") === "1" || params.get("mode") === "overlay";
   const IS_OBS_PURE = params.get("obs") === "1";
+  const IS_EMBED = params.get("embed") === "1";
+  if (params.get("rm") === "1") document.documentElement.classList.add("reduced-motion");
 
   const TARGET_DEFS = [
     { id: "all", label: "전체", match: null, badge: "", avatar: "../assets/balguldan-logo.webp", isLogo: true },
@@ -268,7 +270,33 @@
     if (badge) badge.textContent = `${remaining.length} / ${totalPool.length}`;
 
     const muteBtn = $("muteBtn");
-    if (muteBtn) muteBtn.textContent = muted ? "🔇" : "🔊";
+    if (muteBtn) {
+      muteBtn.innerHTML = muted
+        ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`
+        : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`;
+    }
+
+    const totalCountEl = $("standbyTotalCount");
+    if (totalCountEl) totalCountEl.textContent = String(ALL_QUESTIONS.length);
+
+    const standbyGrid = $("standbyCastGrid");
+    if (standbyGrid) {
+      standbyGrid.innerHTML = TARGET_DEFS.filter((t) => t.id !== "all")
+        .map((t) => {
+          const rem = getRemainingForTarget(t.id).length;
+          const tot = getPoolForTarget(t.id).length;
+          const isSel = filterTarget === t.id;
+          return `
+            <button type="button" class="standby-cast-card ${isSel ? "is-selected" : ""}" data-standby-target="${t.id}">
+              <div class="standby-cast-card__avatar ${t.isLogo ? "is-logo" : ""}">
+                <img src="${esc(t.avatar)}" alt="${esc(t.label)}" />
+              </div>
+              <span class="standby-cast-card__name">${esc(t.label)}</span>
+              <span class="standby-cast-card__count">${rem} / ${tot}건</span>
+            </button>`;
+        })
+        .join("");
+    }
 
     const resetBtn = $("resetDrawnBtn");
     if (resetBtn) resetBtn.disabled = isDrawing || drawnIds.size === 0;
@@ -419,6 +447,14 @@
       renderUI();
     });
 
+    $("standbyCastGrid")?.addEventListener("click", (e) => {
+      if (isDrawing) return;
+      const card = e.target.closest("[data-standby-target]");
+      if (!card) return;
+      filterTarget = card.dataset.standbyTarget;
+      renderUI();
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === "Space" || e.key === "Enter") {
@@ -443,6 +479,7 @@
     } else {
       document.body.className = "mode-stage";
       if (IS_OBS_PURE) document.body.classList.add("is-obs-clean");
+      if (IS_EMBED) document.body.classList.add("is-embed");
     }
 
     // Drop any stale drawn IDs that no longer exist in the current 20-question set

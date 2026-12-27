@@ -7,33 +7,18 @@
   <title>2026 게임발굴단 GOTY — 통합 본방송 풀 슬라이드</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Heavy.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Bold.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-8ExtraBold.woff2" crossorigin />
   <link rel="preload" as="image" href="../recap/assets/brand/logo.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="../recap/assets/trophy/tt_00.webp" fetchpriority="high" />
-  <style>
-    @font-face {
-      font-family: 'Paperlogy';
-      font-weight: 800;
-      font-style: normal;
-      font-display: swap;
-      src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-8ExtraBold.woff2') format('woff2');
-    }
-    @font-face {
-      font-family: 'Paperlogy';
-      font-weight: 900;
-      font-style: normal;
-      font-display: swap;
-      src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2') format('woff2');
-    }
-  </style>
   <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
-  <link rel="stylesheet" href="../recap/css/tokens.css?v=1909c88d" />
-  <link rel="stylesheet" href="../recap/css/stage.css?v=cbbf4654" />
-  <link rel="stylesheet" href="../recap/css/slides-part1.css?v=098985da" />
-  <link rel="stylesheet" href="../recap/css/slides-part2.css?v=0549f0e2" />
-  <link rel="stylesheet" href="css/live-show.css?v=17fcee29" />
+  <link rel="stylesheet" href="../recap/css/tokens.css?v=90dafbb4" />
+  <link rel="stylesheet" href="../recap/css/stage.css?v=1e20c25a" />
+  <link rel="stylesheet" href="../recap/css/slides-part1.css?v=747ad270" />
+  <link rel="stylesheet" href="../recap/css/slides-part2.css?v=3c28848a" />
+  <link rel="stylesheet" href="css/live-show.css?v=6acba2cc" />
 </head>
 <body>
   <main class="viewport">
@@ -46,11 +31,12 @@
       <canvas id="stageCanvas" width="960" height="540" aria-hidden="true"></canvas>
 
       <header id="operatorChrome" class="operator-chrome" aria-label="방송 챕터 및 진행 컨트롤">
-        <nav id="storyRail" class="story-rail story-rail--full" aria-label="전체 슬라이드 진행 바"></nav>
+        <nav id="storyRail" class="act-progress-rail" aria-label="파트별 진행 바"></nav>
         <div class="act-bar">
           <div id="actTabs" class="act-tabs" role="navigation" aria-label="방송 파트 점프"></div>
           <div class="act-tools">
-            <span id="demoBadge" class="demo-badge" hidden>DEMO 샘플 미리보기 중 (D 해제)</span>
+            <span id="demoBadge" class="demo-badge" hidden>DEMO 샘플 미리보기</span>
+            <span id="slideNowLabel" class="slide-now-label">오프닝</span>
             <span id="slideCounter" class="slide-counter">01 / 49</span>
             <button type="button" id="sfxToggleBtn" class="chrome-btn" title="효과음 켜기/끄기 (M)">효과음 ON</button>
             <button type="button" id="overviewBtn" class="chrome-btn" title="전체 개요 (O)">개요</button>
@@ -70,7 +56,7 @@
       <aside id="overviewDrawer" class="overview-drawer" aria-label="전체 슬라이드 개요 및 슬롯 현황" aria-hidden="true">
         <div class="overview-drawer__head">
           <div class="overview-drawer__title-group">
-            <strong>2026 게임발굴단 GOTY — 전체 식순 개요</strong>
+            <strong>2026 게임발굴단 GOTY — 전체 49장 식순 개요</strong>
             <div id="overviewFilters" class="overview-filters"></div>
           </div>
           <button type="button" id="closeOverviewBtn" class="chrome-btn chrome-btn--close">닫기 (O / Esc)</button>
@@ -80,13 +66,14 @@
     </div>
   </main>
 
-  <script src="../shared/event-config.js?v=20261222a"></script>
+  <script src="../shared/event-config.js?v=9e588524"></script>
   <script src="../vote/data.js?v=bc5f40bc"></script>
-  <script src="../recap/js/data.js?v=b7b1f416"></script>
-  <script src="../recap/js/transitions.js?v=9c660e11"></script>
+  <script src="../recap/js/data.js?v=5dd02305"></script>
+  <script src="../recap/js/transitions.js?v=bf237319"></script>
+  <script src="../recap/js/slides-render.js?v=6d9d06fa"></script>
   <script src="js/live-slots.js?v=165520d4"></script>
-  <script src="js/live-recap-bridge.js?v=8b51cfa8"></script>
-  <script src="js/live-render.js?v=20261222a"></script>
-  <script src="js/live-app.js?v=7b231f3f"></script>
+  <script src="js/live-recap-bridge.js?v=b5879b88"></script>
+  <script src="js/live-render.js?v=24663f37"></script>
+  <script src="js/live-app.js?v=cc2913b1"></script>
 </body>
 </html>

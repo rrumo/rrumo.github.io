@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 리캡 — 1920x1080 OBS Stage, Kinetic Cut Shutters, Choreography & Zero-Clip Odometers */
+/* 발굴단 GOTY 2026 — 1920x1080 OBS Broadcast Stage, Editorial Header, Choreography & Zero-Clip Odometers */
 
 .viewport {
   position: fixed;
@@ -20,7 +20,7 @@
   transform: translate3d(-50%, -50%, 0) scale(1);
 }
 
-/* Ambient Stage Canvas (subtle reactive particle & light field on dark slides) */
+/* Subtle Ambient Gold Dust Canvas (Dark Surfaces Only) */
 #stageCanvas {
   position: absolute;
   inset: 0;
@@ -28,15 +28,17 @@
   height: 1080px;
   pointer-events: none;
   z-index: 2;
-  transition: opacity 0.35s var(--ease-out-expo);
+  opacity: 0.72;
+  transition: opacity 0.3s var(--ease-out-expo);
 }
 
 .stage[data-surface="gold"] #stageCanvas,
-.stage[data-surface="cream"] #stageCanvas {
+.stage[data-surface="cream"] #stageCanvas,
+#stageCanvas.is-light-surface {
   opacity: 0;
 }
 
-/* Oversized Background Kinetic Watermark Ticker */
+/* Restrained Architectural Watermark Layer */
 .bg-kinetic-ribbon {
   position: absolute;
   inset: 0;
@@ -46,11 +48,11 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 54px 0;
-  opacity: 0.042;
-  font-family: var(--font-display);
+  padding: 58px 0;
+  opacity: 0.028;
+  font-family: var(--font-num);
   font-weight: 900;
-  font-size: 168px;
+  font-size: 164px;
   line-height: 0.88;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -58,14 +60,20 @@
   transition: color 0.3s ease, opacity 0.3s ease;
 }
 
-.stage[data-surface="gold"] .bg-kinetic-ribbon {
+.stage[data-surface="gold"] .bg-kinetic-ribbon,
+.bg-kinetic-ribbon[data-surface="gold"] {
   color: var(--ink-black);
-  opacity: 0.055;
+  opacity: 0.042;
 }
 
-.stage[data-surface="cream"] .bg-kinetic-ribbon {
+.stage[data-surface="cream"] .bg-kinetic-ribbon,
+.bg-kinetic-ribbon[data-surface="cream"] {
   color: var(--ink-black);
-  opacity: 0.038;
+  opacity: 0.032;
+}
+
+.bg-kinetic-ribbon.is-hidden {
+  opacity: 0 !important;
 }
 
 .bg-kinetic-ribbon__track {
@@ -77,7 +85,7 @@
   transform: translate3d(-14%, 0, 0);
 }
 
-/* Top Razor-Thin Segmented Broadcast Progress Rail (15 segments · H key hides for pure OBS feed) */
+/* Standalone Recap Top Progress Rail (Hidden in OBS Clean Mode) */
 .story-rail {
   position: absolute;
   top: 22px;
@@ -88,7 +96,7 @@
   grid-template-columns: repeat(15, 1fr);
   gap: 8px;
   z-index: 90;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.24s ease;
 }
 
 body.obs-clean .story-rail {
@@ -105,26 +113,26 @@ body.obs-clean .story-rail {
 }
 
 .story-seg:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .story-seg__track {
   position: relative;
   width: 100%;
-  height: 3px;
+  height: 4px;
   border-radius: 2px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.18);
-  transition: height 0.18s ease, background-color 0.25s ease;
+  background: rgba(255, 255, 255, 0.2);
+  transition: height 0.16s ease, background-color 0.22s ease;
 }
 
 .stage[data-surface="gold"] .story-seg__track,
 .stage[data-surface="cream"] .story-seg__track {
-  background: rgba(11, 10, 8, 0.16);
+  background: rgba(12, 11, 9, 0.18);
 }
 
 .story-seg:hover .story-seg__track {
-  height: 5px;
+  height: 6px;
 }
 
 .story-seg__fill {
@@ -133,7 +141,7 @@ body.obs-clean .story-rail {
   background: var(--gold-solid);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.42s var(--spring-snappy), background-color 0.25s ease;
+  transition: transform 0.36s var(--spring-snappy), background-color 0.22s ease;
 }
 
 .stage[data-surface="gold"] .story-seg__fill,
@@ -146,12 +154,12 @@ body.obs-clean .story-rail {
   transform: scaleX(1);
 }
 
-/* Invisible Left/Right OBS Tap Hotzones (Zero Visible Web Buttons!) */
+/* Invisible Left/Right OBS Tap Hotzones */
 .edge-hotzone {
   position: absolute;
-  top: 56px;
+  top: 68px;
   bottom: 0;
-  width: 64px;
+  width: 60px;
   z-index: 80;
   background: transparent;
 }
@@ -170,7 +178,7 @@ body.obs-clean .story-rail {
   inset: 0;
   width: 1920px;
   height: 1080px;
-  padding: 74px 72px 60px;
+  padding: 68px 72px 58px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -183,22 +191,22 @@ body.obs-clean .story-rail {
 }
 
 .slide--obsidian {
-  background: radial-gradient(ellipse 68% 58% at 72% 24%, rgba(229, 184, 75, 0.11), transparent 70%), var(--obsidian);
+  background: radial-gradient(ellipse 68% 58% at 76% 18%, rgba(229, 184, 75, 0.085), transparent 68%), var(--obsidian);
   color: var(--ink-white);
 }
 
 .slide--obsidian-bronze {
-  background: radial-gradient(ellipse 70% 62% at 24% 22%, rgba(229, 184, 75, 0.14), transparent 68%), var(--obsidian-bronze);
+  background: radial-gradient(ellipse 72% 60% at 24% 18%, rgba(229, 184, 75, 0.115), transparent 66%), var(--obsidian-bronze);
   color: var(--ink-white);
 }
 
 .slide--gold {
-  background: radial-gradient(ellipse 75% 60% at 85% 16%, rgba(255, 240, 184, 0.34), transparent 62%), var(--gold-field);
+  background: radial-gradient(ellipse 76% 56% at 86% 14%, rgba(255, 242, 194, 0.28), transparent 62%), var(--gold-field);
   color: var(--ink-black);
 }
 
 .slide--cream {
-  background: radial-gradient(ellipse 70% 55% at 18% 18%, rgba(229, 184, 75, 0.12), transparent 64%), var(--cream-field);
+  background: radial-gradient(ellipse 70% 52% at 18% 16%, rgba(229, 184, 75, 0.09), transparent 62%), var(--cream-field);
   color: var(--ink-black);
 }
 
@@ -217,16 +225,12 @@ body.obs-clean .story-rail {
 }
 
 .slide:not(.is-active) .s01-trophy-img,
-.slide:not(.is-active) .s01-trophy-aura,
 .slide:not(.is-active) .s01-sheen,
-.slide:not(.is-active) .s02-ambient-glow,
 .slide:not(.is-active) .s04-beacon,
-.slide:not(.is-active) .s15-trophy,
-.slide:not(.is-active) .s15-trophy-aura,
+.slide:not(.is-active) .ls-winner-sheen,
 .stage.is-cutting .s01-trophy-img,
-.stage.is-cutting .s01-trophy-aura,
 .stage.is-cutting .s01-sheen,
-.stage.is-cutting .s02-ambient-glow {
+.stage.is-cutting .ls-winner-sheen {
   animation-play-state: paused !important;
 }
 
@@ -242,7 +246,7 @@ body.obs-clean .story-rail {
   will-change: transform, opacity;
 }
 
-/* ===== 5 SPOTIFY-WRAPPED GEOMETRIC CUT WIPE OVERLAYS ===== */
+/* Razor-Crisp GPU Accent Wipe Line (Chapter Cut) */
 .cut-shutter {
   position: absolute;
   inset: 0;
@@ -251,43 +255,26 @@ body.obs-clean .story-rail {
   overflow: hidden;
 }
 
-.cut-band {
+.cut-gold-sweep {
   position: absolute;
-  display: none;
-  transform: translate3d(-120%, 0, 0);
-}
-
-.cut-band.is-running {
-  display: block;
-  will-change: transform;
-}
-
-.cut-iris-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1680px;
-  height: 1680px;
-  border-radius: 50%;
-  border: 6px solid rgba(229, 184, 75, 0.72);
-  display: none;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  background: var(--gold-solid);
   opacity: 0;
-  pointer-events: none;
-}
-
-.cut-iris-ring.is-running {
-  display: block;
+  transform: translate3d(-12px, 0, 0);
   will-change: transform, opacity;
 }
 
-/* Shared Slide Header Architecture */
+/* ===== SHARED EDITORIAL SLIDE HEADER ===== */
 .slide-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 40px;
-  padding-bottom: 22px;
-  border-bottom: 1.5px solid var(--line-dark);
+  gap: 44px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--line-dark);
 }
 
 .slide--gold .slide-head {
@@ -301,9 +288,9 @@ body.obs-clean .story-rail {
 .slide-title {
   font-family: var(--font-display);
   font-size: 58px;
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.036em;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   word-break: keep-all;
   text-wrap: balance;
 }
@@ -319,7 +306,7 @@ body.obs-clean .story-rail {
 }
 
 .slide--gold .slide-sub {
-  color: rgba(11, 10, 8, 0.78);
+  color: rgba(12, 11, 9, 0.78);
 }
 
 .slide--cream .slide-sub {
@@ -332,11 +319,11 @@ body.obs-clean .story-rail {
 }
 
 .slide-head__big {
-  font-family: var(--font-display);
-  font-size: 46px;
+  font-family: var(--font-num);
+  font-size: 48px;
   font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: var(--gold-bright);
 }
 
@@ -347,60 +334,57 @@ body.obs-clean .story-rail {
 
 .slide-head__meta {
   margin-top: 6px;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--ink-silver);
 }
 
 .slide--gold .slide-head__meta {
-  color: rgba(11, 10, 8, 0.75);
+  color: rgba(12, 11, 9, 0.76);
 }
 
 .slide--cream .slide-head__meta {
   color: var(--ink-warm-muted);
 }
 
-/* Intuitive Analogy Callout Pills (Clean Architectural Typography) */
-.analogy-pill {
+/* Clean Inline Analogy Line (Zero AI Pill Slop) */
+.analogy-note {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: var(--r-sharp);
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.2;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
   letter-spacing: -0.015em;
-  white-space: nowrap;
-}
-
-.analogy-pill--on-gold {
-  background: var(--ink-black);
   color: var(--gold-bright);
+  padding-left: 14px;
+  border-left: 3px solid var(--gold-solid);
 }
 
-.analogy-pill--on-dark {
-  background: rgba(229, 184, 75, 0.14);
-  border: 1px solid rgba(229, 184, 75, 0.45);
-  color: var(--gold-bright);
+.analogy-note--on-gold {
+  color: var(--ink-black);
+  border-left-color: var(--ink-black);
 }
 
-/* ===== CHOREOGRAPHED KINETIC ENTRANCES (VARIED PHYSICS PER ELEMENT ROLE) ===== */
+.analogy-note--on-cream {
+  color: var(--ink-charcoal);
+  border-left-color: var(--gold-ink-on-light);
+}
+
+/* ===== CHOREOGRAPHED KINETIC ENTRANCES (ZERO VERTICAL GLYPH CLIPPING) ===== */
 .k-line {
   display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding: 0.1em 0.14em 0.14em;
-  margin: -0.1em -0.14em -0.14em;
+  overflow: visible;
+  vertical-align: baseline;
 }
 
 .k-word {
   display: inline-block;
   opacity: 0;
-  transform: translate3d(0, 32px, 0);
+  transform: translate3d(0, 24px, 0);
   transition:
-    transform 0.42s var(--spring-elastic),
-    opacity 0.24s ease-out;
+    transform 0.4s var(--spring-elastic),
+    opacity 0.22s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
@@ -411,10 +395,10 @@ body.obs-clean .story-rail {
 
 .k-pop {
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 22px, 0);
   transition:
-    transform 0.42s var(--spring-snappy),
-    opacity 0.24s ease-out;
+    transform 0.4s var(--spring-snappy),
+    opacity 0.22s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
@@ -425,10 +409,10 @@ body.obs-clean .story-rail {
 
 .k-slide-r {
   opacity: 0;
-  transform: translate3d(30px, 0, 0);
+  transform: translate3d(26px, 0, 0);
   transition:
-    transform 0.42s var(--spring-snappy),
-    opacity 0.24s ease-out;
+    transform 0.4s var(--spring-snappy),
+    opacity 0.22s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
@@ -439,10 +423,10 @@ body.obs-clean .story-rail {
 
 .k-card-fan {
   opacity: 0;
-  transform: translate3d(0, 32px, 0);
+  transform: translate3d(0, 28px, 0);
   transition:
-    transform 0.46s var(--spring-elastic),
-    opacity 0.26s ease-out;
+    transform 0.44s var(--spring-elastic),
+    opacity 0.24s ease-out;
   transition-delay: var(--d, 0ms);
 }
 
@@ -456,9 +440,9 @@ body.obs-clean .story-rail {
   transform: scaleX(0);
   opacity: 0.2;
   transition:
-    transform 0.52s var(--ease-out-expo),
-    opacity 0.24s ease-out;
-  transition-delay: var(--d, 160ms);
+    transform 0.48s var(--ease-out-expo),
+    opacity 0.22s ease-out;
+  transition-delay: var(--d, 140ms);
 }
 
 .slide.is-entered .k-rule-draw {
@@ -468,9 +452,9 @@ body.obs-clean .story-rail {
 
 .k-slam {
   opacity: 0;
-  transform: translate3d(0, -18px, 0);
+  transform: translate3d(0, -16px, 0);
   transition:
-    transform 0.42s var(--spring-elastic),
+    transform 0.4s var(--spring-elastic),
     opacity 0.22s ease-out;
   transition-delay: var(--d, 0ms);
 }
@@ -480,26 +464,26 @@ body.obs-clean .story-rail {
   transform: translate3d(0, 0, 0);
 }
 
-/* Mechanical Slot-Reel Odometer — zero horizontal/vertical glyph clipping */
+/* Mechanical Slot-Reel Odometer — Zero Horizontal/Vertical Glyph Clipping */
 .slot-odo {
   --slot-h: 1.14em;
   display: inline-flex;
   align-items: baseline;
-  font-family: var(--font-display);
+  font-family: var(--font-num);
   font-weight: 900;
   line-height: 1.14;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  padding-inline: 0.16em;
-  margin-left: -0.16em;
+  padding-inline: 0.14em;
+  margin-left: -0.14em;
 }
 
 .slot-digit {
   display: inline-block;
   height: var(--slot-h);
   line-height: 1.14;
-  padding-inline: 0.16em;
-  margin-inline: -0.175em;
+  padding-inline: 0.14em;
+  margin-inline: -0.15em;
   overflow: hidden;
   vertical-align: bottom;
   letter-spacing: 0;
@@ -509,7 +493,7 @@ body.obs-clean .story-rail {
   display: flex;
   flex-direction: column;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.74s var(--spring-elastic);
+  transition: transform 0.72s var(--spring-elastic);
   transition-delay: var(--d, 0ms);
 }
 
@@ -533,37 +517,44 @@ body.obs-clean .story-rail {
   letter-spacing: 0;
 }
 
-/* Reduced Motion Graceful Fallback (?rm=1) */
-html.reduced-motion .bg-kinetic-ribbon__track,
+/* Reduced Motion — Explicit ?rm=1 + Safe Decorative Loop Fallback */
+@media (prefers-reduced-motion: reduce) {
+  .s01-trophy-img,
+  .s01-sheen,
+  .s04-beacon,
+  .ls-winner-sheen {
+    animation: none !important;
+  }
+}
+
 html.reduced-motion .s01-trophy-img,
-html.reduced-motion .s01-trophy-aura,
 html.reduced-motion .s01-sheen,
-html.reduced-motion .s02-ambient-glow,
 html.reduced-motion .s04-beacon,
-html.reduced-motion .s05-bg-img,
-html.reduced-motion .s15-trophy,
-html.reduced-motion .s15-trophy-aura {
+html.reduced-motion .ls-winner-sheen {
   animation: none !important;
 }
+
 html.reduced-motion .k-word,
 html.reduced-motion .k-pop,
 html.reduced-motion .k-slide-r,
 html.reduced-motion .k-card-fan,
 html.reduced-motion .k-rule-draw,
 html.reduced-motion .k-slam {
-  transition: opacity 0.2s ease !important;
+  transition: opacity 0.18s ease !important;
   transform: none !important;
   opacity: 1 !important;
 }
+
 html.reduced-motion .slot-digit__strip {
   transition: none !important;
   transform: translate3d(0, 0, 0) !important;
 }
+
 html.reduced-motion .s04-col-rect {
   transition: none !important;
   transform: scaleY(1) !important;
 }
-html.reduced-motion .s04-dot,
+
 html.reduced-motion .s04-val-lbl {
   transition: none !important;
   opacity: 1 !important;

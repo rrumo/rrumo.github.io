@@ -1,68 +1,151 @@
-/* 발굴단 GOTY 2026 리캡 — Design System Tokens & Browser Surfaces
-   World: Obsidian Broadcast Stage (#070709) × Drenched Champagne Gold (#E5B84B) × Editorial Archival Cream (#F3EEE3)
-   Zero Purple · Zero Neon · Solid High-Contrast Broadcast Typography (Paperlogy + Wanted Sans / Apple SD Gothic Neo / Pretendard) */
+/* 발굴단 GOTY 2026 — Unified Broadcast Design System Tokens
+   Typography: SeoulAlrim (Noonnu WOFF2 -> local) × Paperlogy (WOFF2 -> local) × Pretendard Variable
+   World: Obsidian Stage (#070709) × Matte Champagne Gold (#E5B84B) × Editorial Archival Cream (#F3EEE3)
+   Zero Purple · Zero Neon · Zero Colored Glow Shadows · Zero 1px Subpixel Seams */
+
+@font-face {
+  font-family: 'SeoulAlrim';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Medium.woff2') format('woff2'),
+    local('SeoulAlrimTTF-Medium'),
+    local('SeoulAlrim TTF Medium');
+}
+
+@font-face {
+  font-family: 'SeoulAlrim';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Bold.woff2') format('woff2'),
+    local('SeoulAlrimTTF-Bold'),
+    local('SeoulAlrim TTF Bold');
+}
+
+@font-face {
+  font-family: 'SeoulAlrim';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-ExtraBold.woff2') format('woff2'),
+    local('SeoulAlrimTTF-ExtraBold'),
+    local('SeoulAlrim TTF ExtraBold');
+}
+
+@font-face {
+  font-family: 'SeoulAlrim';
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Heavy.woff2') format('woff2'),
+    local('SeoulAlrimTTF-Heavy'),
+    local('SeoulAlrim TTF Heavy');
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-7Bold.woff2') format('woff2'),
+    local('Paperlogy 7Bold'),
+    local('Paperlogy-7Bold');
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-8ExtraBold.woff2') format('woff2'),
+    local('Paperlogy 8ExtraBold'),
+    local('Paperlogy-8ExtraBold');
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2') format('woff2'),
+    local('Paperlogy 9Black'),
+    local('Paperlogy-9Black');
+}
 
 :root {
   /* Stage & Obsidian Surfaces */
-  --void: #030304;
-  --obsidian: #070709;
-  --obsidian-2: #0f0f13;
-  --obsidian-3: #17171d;
-  --obsidian-bronze: #100d09;
-  --obsidian-bronze-2: #1b150e;
+  --void: #000000;
+  --obsidian: #08080a;
+  --obsidian-2: #111115;
+  --obsidian-3: #191920;
+  --obsidian-bronze: #0f0c08;
+  --obsidian-bronze-2: #19130c;
+  --surface-elevated: rgba(255, 255, 255, 0.04);
+  --surface-elevated-strong: rgba(255, 255, 255, 0.075);
 
-  /* Drenched Champagne Gold Field (Spotify Wrapped Full-Bleed Chapter Blocks) */
+  /* Matte Champagne Gold Field */
   --gold-field: #e5b84b;
   --gold-field-hi: #efc65c;
-  --gold-field-deep: #cfa032;
-  --gold-bright: #f5d67b;
+  --gold-field-deep: #c9982c;
+  --gold-bright: #f3d684;
   --gold-solid: #e5b84b;
-  --gold-ink-on-light: #96680a;
+  --gold-dim: #bfa15a;
+  --gold-soft: rgba(229, 184, 75, 0.14);
+  --gold-ink-on-light: #805707;
 
-  /* Editorial Warm Cream Field (TF & Briefing Harmony) */
+  /* Editorial Archival Cream Field */
   --cream-field: #f3eee3;
-  --cream-card: #fbf8f1;
-  --cream-muted: #e6dfd0;
+  --cream-card: #faf6ee;
+  --cream-muted: #e5ddd0;
 
-  /* Solid Ink Hierarchy (No Gradient Text) */
+  /* High-Contrast Ink Hierarchy */
   --ink-white: #ffffff;
   --ink-ivory: #f4efe6;
-  --ink-silver: #b9b8c0;
-  --ink-dim: #7e7d87;
+  --ink-silver: #bdbbc4;
+  --ink-dim: #8a8894;
 
-  --ink-black: #0b0a08;
-  --ink-charcoal: #1c1a16;
-  --ink-warm-muted: #575248;
+  --ink-black: #0c0b09;
+  --ink-charcoal: #1e1c18;
+  --ink-warm-muted: #524d43;
 
-  /* Architectural Hairlines (No 1-Sided Borders, Sharp 4px–6px Broadcast Geometry) */
-  --line-dark: rgba(255, 255, 255, 0.13);
-  --line-dark-strong: rgba(255, 255, 255, 0.26);
-  --line-gold: rgba(229, 184, 75, 0.45);
-  --line-on-gold: rgba(11, 10, 8, 0.2);
-  --line-on-gold-strong: rgba(11, 10, 8, 0.42);
-  --line-on-cream: rgba(18, 17, 15, 0.14);
-  --line-on-cream-strong: rgba(18, 17, 15, 0.3);
+  /* Architectural Hairlines (1.5px–2px minimum to survive 0.711x 1366px scaling cleanly) */
+  --line-dark: rgba(255, 255, 255, 0.14);
+  --line-dark-strong: rgba(255, 255, 255, 0.28);
+  --line-gold: rgba(229, 184, 75, 0.48);
+  --line-gold-soft: rgba(229, 184, 75, 0.24);
+  --line-on-gold: rgba(12, 11, 9, 0.22);
+  --line-on-gold-strong: rgba(12, 11, 9, 0.46);
+  --line-on-cream: rgba(18, 17, 15, 0.16);
+  --line-on-cream-strong: rgba(18, 17, 15, 0.34);
 
-  /* Installed Korean Display & UI Typography + Web Fallbacks */
-  --font-display: 'Paperlogy', 'Wanted Sans Variable', 'Wanted Sans', 'Apple SD Gothic Neo', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-sans: 'Wanted Sans Variable', 'Wanted Sans', 'Apple SD Gothic Neo', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Neutral Broadcast Depth Shadows (No Colored Glow) */
+  --shadow-frame: 0 24px 56px rgba(0, 0, 0, 0.58);
+  --shadow-hero: 0 36px 84px rgba(0, 0, 0, 0.76);
+  --shadow-soft: 0 12px 28px rgba(0, 0, 0, 0.36);
 
-  /* Radii — Architectural Broadcast Sharpness */
+  /* Two-Family Brand Typography + Tabular Numerals */
+  --font-display: 'SeoulAlrim', 'Paperlogy', 'Pretendard Variable', Pretendard, sans-serif;
+  --font-num: 'Paperlogy', 'SeoulAlrim', 'Pretendard Variable', Pretendard, sans-serif;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+
+  /* Architectural Sharp Radii */
   --r-sharp: 2px;
   --r-frame: 6px;
+  --r-panel: 8px;
 
-  /* Pure GPU 60fps Smooth Curves (Zero multi-stop linear() compositor stutter) */
+  /* Pure GPU 60fps Curves */
   --ease-cut: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --spring-elastic: cubic-bezier(0.22, 1, 0.36, 1);
   --spring-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-
-@supports not (transition-timing-function: linear(0, 1)) {
-  :root {
-    --spring-elastic: cubic-bezier(0.2, 1.38, 0.34, 1);
-    --spring-snappy: cubic-bezier(0.24, 1.24, 0.38, 1);
-  }
 }
 
 *, *::before, *::after {
@@ -71,7 +154,6 @@
   padding: 0;
 }
 
-/* Browser surfaces — themed selection, focus ring, scrollbars, tabular numerals */
 ::selection {
   background: var(--gold-solid);
   color: var(--ink-black);

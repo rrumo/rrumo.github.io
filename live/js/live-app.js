@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 — 통합 본방송 37장 초저지연 GPU 스테이지 컨트롤러 (F11 전체화면 · 2-Layer 60/120fps 전환) */
+/* 발굴단 GOTY 2026 — 통합 본방송 49장 GPU 스테이지 컨트롤러 (F11 전체화면 · 60fps 전환 · Act 그룹 진행바) */
 (function (W) {
   'use strict';
 
@@ -11,6 +11,7 @@
   const railEl = document.getElementById('storyRail');
   const actTabsEl = document.getElementById('actTabs');
   const counterEl = document.getElementById('slideCounter');
+  const nowLabelEl = document.getElementById('slideNowLabel');
   const demoBadgeEl = document.getElementById('demoBadge');
   const ribbonWrap = stage.querySelector('.bg-kinetic-ribbon');
   const overviewDrawer = document.getElementById('overviewDrawer');
@@ -68,57 +69,23 @@
   let demoMode = params.get('demo') === '1';
 
   let slides = [];
-  let segs = [];
+  let actRanges = [];
+  let actRailFills = [];
   let actTabs = [];
   let actFirstIdx = {};
   let currentIdx = -1;
   let overviewOpen = false;
   let overviewFilter = 'all';
-  let activeCutAnims = [];
-  let activeExitingSlide = null;
-  let exitCleanupTimer = 0;
   let idleWarmTimer = 0;
-  let neighborTimer = 0;
-  const readySet = new Set();
-
-  function syncReadyWindow(centerIdx) {
-    const prevN = centerIdx - 1 >= 0 ? centerIdx - 1 : -1;
-    const next1 = centerIdx + 1 < slides.length ? centerIdx + 1 : -1;
-    const next2 = centerIdx + 2 < slides.length ? centerIdx + 2 : -1;
-
-    readySet.forEach((idx) => {
-      if (idx !== prevN && idx !== next1 && idx !== next2 && slides[idx]) {
-        slides[idx].classList.remove('is-ready-prev', 'is-ready-next');
-        readySet.delete(idx);
-      }
-    });
-
-    if (prevN >= 0 && slides[prevN] && slides[prevN] !== activeExitingSlide) {
-      slides[prevN].classList.remove('is-ready-next');
-      slides[prevN].classList.add('is-ready-prev');
-      readySet.add(prevN);
-    }
-    for (const nIdx of [next1, next2]) {
-      if (nIdx >= 0 && slides[nIdx] && slides[nIdx] !== activeExitingSlide) {
-        slides[nIdx].classList.remove('is-ready-prev');
-        slides[nIdx].classList.add('is-ready-next');
-        readySet.add(nIdx);
-      }
-    }
-  }
-
-  function scheduleReadyWindow(centerIdx, delayMs = 175) {
-    clearTimeout(neighborTimer);
-    neighborTimer = W.setTimeout(() => {
-      syncReadyWindow(centerIdx);
-    }, delayMs);
-  }
 
   /* 1. 1920x1080 Viewport Auto-Scale + Fullscreen (F11 / F) */
   let stageScale = 1;
   function fitStage() {
     stageScale = Math.min(W.innerWidth / 1920, W.innerHeight / 1080);
     stage.style.transform = `translate3d(-50%, -50%, 0) scale(${stageScale.toFixed(6)})`;
+    if (slides[currentIdx] && slides[currentIdx].dataset.embedKind === 'roulette') {
+      R.syncSharedOverlayBounds?.(slides[currentIdx]);
+    }
   }
   W.addEventListener('resize', fitStage, { passive: true });
   fitStage();
@@ -129,6 +96,7 @@
 
   function syncFullscreenUi() {
     fitStage();
+    requestAnimationFrame(fitStage);
     W.setTimeout(fitStage, 60);
     if (fullscreenBtn) {
       fullscreenBtn.textContent = isFullscreenActive() ? '창모드' : '전체화면';
@@ -161,10 +129,9 @@
   W.addEventListener('pointerdown', pokeCursor, { passive: true });
   pokeCursor();
 
-  /* 3. Background Idle Image & Iframe Pre-Warmer (Zero decode/load hitch on slide turn) */
+  /* 3. Background Idle Image & Iframe Pre-Warmer */
   function startIdlePrewarm() {
     clearTimeout(idleWarmTimer);
-    // Warm single shared Roulette + Q&A iframes right away at boot
     let rouletteWarmed = false;
     slides.forEach((s) => {
       if (!s.dataset.embedKind || typeof R.activateSlideEmbeds !== 'function') return;
@@ -188,30 +155,20 @@
           if (typeof img.decode === 'function') img.decode().catch(() => {});
         });
       }
-      idleWarmTimer = W.setTimeout(step, 25);
+      idleWarmTimer = W.setTimeout(step, 24);
     }
     idleWarmTimer = W.setTimeout(step, 80);
   }
 
-  /* 4. Build / Rebuild Deck */
+  /* 4. Slide Content Choreography Enter */
   let enterRaf1 = 0;
   let enterRaf2 = 0;
-
   let enterTimer = 0;
 
   function cancelPendingEnter() {
-    if (enterRaf1) {
-      cancelAnimationFrame(enterRaf1);
-      enterRaf1 = 0;
-    }
-    if (enterRaf2) {
-      cancelAnimationFrame(enterRaf2);
-      enterRaf2 = 0;
-    }
-    if (enterTimer) {
-      clearTimeout(enterTimer);
-      enterTimer = 0;
-    }
+    if (enterRaf1) { cancelAnimationFrame(enterRaf1); enterRaf1 = 0; }
+    if (enterRaf2) { cancelAnimationFrame(enterRaf2); enterRaf2 = 0; }
+    if (enterTimer) { clearTimeout(enterTimer); enterTimer = 0; }
   }
 
   function enterSlideContent(slide) {
@@ -235,37 +192,42 @@
       enterRaf1 = 0;
       enterRaf2 = requestAnimationFrame(commit);
     });
-    // Guarantee .is-entered even if background tab / OBS throttles rAF
     enterTimer = W.setTimeout(commit, 120);
   }
 
+  /* 5. Build / Rebuild Deck & Act-Grouped Progress Rail */
   function mountDeck(targetIdx = 0) {
-    cancelCut();
-    clearTimeout(neighborTimer);
-    readySet.clear();
+    if (K) K.cancelActiveTransition(slides);
     if (typeof R.resetEmbedPool === 'function') R.resetEmbedPool();
     R.buildFullShow(deckEl, { useDemo: demoMode });
     slides = [...deckEl.querySelectorAll('.slide')];
     const COUNT = slides.length;
-    railEl.style.setProperty('--slide-count', String(COUNT));
     if (demoBadgeEl) demoBadgeEl.hidden = !demoMode;
 
     actFirstIdx = {};
+    const actBuckets = {};
     slides.forEach((s, idx) => {
       s.classList.remove('is-entered');
       const act = s.dataset.act || 'opening';
       if (actFirstIdx[act] === undefined) actFirstIdx[act] = idx;
+      if (!actBuckets[act]) actBuckets[act] = { start: idx, end: idx };
+      actBuckets[act].end = idx;
     });
 
-    railEl.innerHTML = slides
+    actRanges = R.ACTS.map((a) => {
+      const b = actBuckets[a.id] || { start: 0, end: 0 };
+      return { id: a.id, label: a.label, start: b.start, end: b.end, count: b.end - b.start + 1 };
+    });
+
+    railEl.innerHTML = actRanges
       .map(
-        (s, i) => `
-        <button type="button" class="story-seg" data-go="${i}" title="${i + 1}. ${s.getAttribute('aria-label') || ''}" aria-label="${i + 1}. ${s.getAttribute('aria-label') || ''}">
-          <span class="story-seg__track"><span class="story-seg__fill"></span></span>
+        (ar) => `
+        <button type="button" class="act-prog-seg" style="flex:${ar.count}" data-act-jump="${ar.id}" title="${ar.label} (${ar.count}장)" aria-label="${ar.label}">
+          <span class="act-prog-seg__track"><span class="act-prog-seg__fill"></span></span>
         </button>`
       )
       .join('');
-    segs = [...railEl.querySelectorAll('.story-seg')];
+    actRailFills = [...railEl.querySelectorAll('.act-prog-seg__fill')];
 
     actTabsEl.innerHTML = R.ACTS.map(
       (a) => `<button type="button" class="act-tab" data-act-jump="${a.id}">${a.label}</button>`
@@ -279,25 +241,14 @@
     startIdlePrewarm();
   }
 
-  function cancelCut() {
-    clearTimeout(exitCleanupTimer);
-    exitCleanupTimer = 0;
-    if (activeExitingSlide) {
-      activeExitingSlide.classList.remove('is-active', 'is-exiting-left', 'is-exiting-right');
-      activeExitingSlide = null;
-    }
-  }
-
   function pauseSlideVideos(slide) {
     if (!slide) return;
     slide.querySelectorAll('video').forEach((v) => {
-      try {
-        v.pause();
-      } catch (_) {}
+      try { v.pause(); } catch (_) {}
     });
   }
 
-  function updateChromeFast(prevIdx, nextIdx) {
+  function updateChromeFast(nextIdx) {
     const slide = slides[nextIdx];
     if (!slide) return;
 
@@ -313,50 +264,39 @@
       ribbonWrap.classList.toggle('is-hidden', slide.dataset.ribbon === '');
     }
 
-    if (prevIdx < 0 || Math.abs(nextIdx - prevIdx) > 1) {
-      for (let i = 0; i < segs.length; i++) {
-        segs[i].classList.toggle('is-past', i < nextIdx);
-        segs[i].classList.toggle('is-active', i === nextIdx);
-      }
-    } else if (nextIdx > prevIdx) {
-      if (segs[prevIdx]) {
-        segs[prevIdx].classList.remove('is-active');
-        segs[prevIdx].classList.add('is-past');
-      }
-      if (segs[nextIdx]) {
-        segs[nextIdx].classList.remove('is-past');
-        segs[nextIdx].classList.add('is-active');
-      }
-    } else {
-      if (segs[prevIdx]) segs[prevIdx].classList.remove('is-active', 'is-past');
-      if (segs[nextIdx]) {
-        segs[nextIdx].classList.remove('is-past');
-        segs[nextIdx].classList.add('is-active');
-      }
-    }
+    actRanges.forEach((ar, i) => {
+      const fill = actRailFills[i];
+      if (!fill) return;
+      let ratio = 0;
+      if (nextIdx > ar.end) ratio = 1;
+      else if (nextIdx >= ar.start) ratio = (nextIdx - ar.start + 1) / ar.count;
+      fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    });
 
     const curAct = slide.dataset.act || 'opening';
     for (let i = 0; i < actTabs.length; i++) {
       actTabs[i].classList.toggle('is-active', actTabs[i].dataset.actJump === curAct);
     }
 
+    if (nowLabelEl) {
+      nowLabelEl.textContent = slide.getAttribute('aria-label') || '';
+    }
     if (counterEl) {
       counterEl.textContent = `${String(nextIdx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
   }
 
-  /* 5. Restored Luxury Broadcast Transition + Recap Kinetic Choreography */
+  /* 6. Pure-GPU Broadcast Navigation */
   function goTo(targetIdx, { instant = false } = {}) {
     const COUNT = slides.length;
     if (!COUNT) return;
     const nextIdx = Math.max(0, Math.min(COUNT - 1, targetIdx));
     if (nextIdx === currentIdx && !instant) return;
 
-    cancelCut();
     cancelPendingEnter();
+    if (K) K.cancelActiveTransition(slides);
 
     const prevIdx = currentIdx;
-    // Remove legacy .is-ready-* window styles so slides cleanly hand off to RecapKinetic WAAPI transitions
     const prevSlide = prevIdx >= 0 ? slides[prevIdx] : null;
     const nextSlide = slides[nextIdx];
     const dir = nextIdx >= prevIdx ? 1 : -1;
@@ -364,16 +304,8 @@
     currentIdx = nextIdx;
     if (prevSlide && prevSlide !== nextSlide) pauseSlideVideos(prevSlide);
 
-    if (typeof R.activateSlideEmbeds === 'function') {
-      R.activateSlideEmbeds(nextSlide);
-    }
-
-    updateChromeFast(prevIdx, nextIdx);
+    updateChromeFast(nextIdx);
     triggerSlideSfx(nextSlide);
-
-    slides.forEach((s) => {
-      s.classList.remove('is-ready-prev', 'is-ready-next', 'is-exiting-left', 'is-exiting-right');
-    });
 
     if (instant || RM || !prevSlide || prevSlide === nextSlide || !K || typeof K.runCutTransition !== 'function') {
       if (prevSlide && prevSlide !== nextSlide) {
@@ -383,6 +315,7 @@
       nextSlide.style.opacity = '';
       nextSlide.style.transform = '';
       requestAnimationFrame(() => nextSlide.classList.remove('no-cut-anim'));
+      if (typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
       enterSlideContent(nextSlide);
       return;
     }
@@ -407,6 +340,7 @@
             if (i !== prevIdx) s.classList.remove('is-entered');
           }
         });
+        if (typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
       },
       onEnterContent: () => {
         enterSlideContent(nextSlide);
@@ -434,18 +368,13 @@
   }
   function replay() {
     const s = slides[currentIdx];
-    if (!s || !K) return;
-    K.resetSlotOdometers(s);
-    const waveSvg = s.querySelector('#s04WaveSvg');
-    if (waveSvg && typeof waveSvg._replayWave === 'function') waveSvg._replayWave();
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => K.fireSlotOdometers(s));
-    });
+    if (!s) return;
+    enterSlideContent(s);
   }
 
   function settleAll(idx) {
     if (typeof idx === 'number') goTo(idx, { instant: true });
-    cancelCut();
+    cancelPendingEnter();
     const s = slides[currentIdx];
     if (!s) return;
     s.classList.add('is-active', 'is-entered');
@@ -453,20 +382,18 @@
       strip.style.transition = 'none';
       strip.style.transform = 'translate3d(0, 0, 0)';
     });
-    const waveLine = s.querySelector('#s04WaveLine');
-    if (waveLine) {
-      waveLine.style.transition = 'none';
-      waveLine.style.strokeDashoffset = '0';
+    if (s.dataset.embedKind === 'roulette') {
+      R.syncSharedOverlayBounds?.(s);
     }
   }
 
-  /* 6. Overview Drawer (O Key) */
+  /* 7. Overview Drawer (O Key) */
   function renderOverviewFilters() {
     if (!overviewFilters) return;
     const tbdCount = slides.filter((s) => s.dataset.slot === 'tbd').length;
     const items = [
       { id: 'all', label: `전체 (${slides.length})` },
-      { id: 'tbd', label: `추후 채울 슬롯 (${tbdCount})` },
+      { id: 'tbd', label: `추후 슬롯 (${tbdCount})` },
       ...R.ACTS.map((a) => ({ id: a.id, label: a.label })),
     ];
     overviewFilters.innerHTML = items
@@ -515,10 +442,19 @@
     mountDeck(keepIdx);
   }
 
-  /* 7. Event Listeners */
+  function toggleObsClean() {
+    document.body.classList.toggle('obs-clean');
+    if (slides[currentIdx] && slides[currentIdx].dataset.embedKind === 'roulette') {
+      requestAnimationFrame(() => R.syncSharedOverlayBounds?.(slides[currentIdx]));
+    }
+  }
+
+  /* 8. Event Listeners */
   railEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-go]');
-    if (btn) goTo(Number(btn.dataset.go));
+    const btn = e.target.closest('[data-act-jump]');
+    if (!btn) return;
+    const idx = actFirstIdx[btn.dataset.actJump];
+    if (typeof idx === 'number') goTo(idx);
   });
 
   actTabsEl.addEventListener('click', (e) => {
@@ -532,7 +468,7 @@
   document.getElementById('nextZone').addEventListener('click', next);
   document.getElementById('overviewBtn')?.addEventListener('click', () => toggleOverview());
   document.getElementById('closeOverviewBtn')?.addEventListener('click', () => toggleOverview(false));
-  document.getElementById('obsToggleBtn')?.addEventListener('click', () => document.body.classList.toggle('obs-clean'));
+  document.getElementById('obsToggleBtn')?.addEventListener('click', toggleObsClean);
   sfxToggleBtn?.addEventListener('click', toggleSfx);
   fullscreenBtn?.addEventListener('click', toggleFullscreen);
 
@@ -592,7 +528,7 @@
       toggleOverview();
     } else if (e.key === 'h' || e.key === 'H') {
       e.preventDefault();
-      document.body.classList.toggle('obs-clean');
+      toggleObsClean();
     } else if (e.key === 'r' || e.key === 'R') {
       e.preventDefault();
       replay();
@@ -647,26 +583,26 @@
     }
   }
 
-  /* 8. Static 1-Shot Ambient Gold Dust on 960x540 Canvas */
+  /* 9. Subtle Static Ambient Gold Dust */
   const canvas = document.getElementById('stageCanvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     const CW = 960;
     const CH = 540;
     ctx.clearRect(0, 0, CW, CH);
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 24; i++) {
       const x = (i * 97 + 31) % CW;
       const y = (i * 149 + 23) % CH;
-      const r = 0.9 + (i % 4) * 0.45;
-      const a = 0.16 + (i % 5) * 0.05;
+      const r = 0.8 + (i % 3) * 0.4;
+      const a = 0.14 + (i % 4) * 0.04;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = i % 3 === 0 ? `rgba(245, 214, 123, ${a})` : `rgba(229, 184, 75, ${a})`;
+      ctx.fillStyle = `rgba(229, 184, 75, ${a})`;
       ctx.fill();
     }
   }
 
-  /* 9. Initial Slide Boot (?slide=1..37 or #sN) */
+  /* 10. Initial Slide Boot (?slide=1..49 or #sN) */
   let startSlide = 0;
   const qSlide = Number(params.get('slide'));
   if (qSlide >= 1) startSlide = qSlide - 1;
