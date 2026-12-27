@@ -150,7 +150,7 @@
       { code: '02', title: '젤다의 전설: 시간의 오카리나', image: '../assets/games/zelda-oot.webp' },
       { code: '03', title: '붉은사막', image: '../assets/games/crimson-desert.webp' },
       { code: '04', title: '바이오하자드 레퀴엠', image: '../assets/games/re-requiem.webp' },
-      { code: '05', title: '하늘의 궤적 the 2nd', image: '../assets/games/trails-sky-2nd.webp' },
+      { code: '05', title: '하늘의 궤적 2nd', image: '../assets/games/trails-sky-2nd.webp' },
       { code: '06', title: '파이널 판타지 레조넌스', image: '../assets/games/ff-resonance.webp' },
     ],
 
@@ -197,7 +197,7 @@
     ['젤다의 전설: 시간의 오카리나', /시간의오카리나|시간의오까네|젤다시오/],
     ['붉은사막', /붉은사막|븕은사막/],
     ['바이오하자드 레퀴엠', /바이오하자드\d*레퀴엠|바하\d*레퀴엠|residentevilrequiem/],
-    ['하늘의 궤적 the 2nd', /하늘의궤적(?:the)?2|하궤2|1rd2rd/],
+    ['하늘의 궤적 2nd', /하늘의궤적(?:the)?2|하궤2|1rd2rd/],
     ['파이널 판타지 레조넌스', /파이널판타지레조[넌런]스|파판레조[넌런]스/],
     ['파이어 엠블렘 만자천홍', /파이어엠블렘만자천홍|만자천홍/],
     ['귀무자: 검의 길', /귀무자/],
@@ -214,7 +214,7 @@
     '젤다의 전설: 시간의 오카리나': '../assets/games/zelda-oot.webp',
     '붉은사막': '../assets/games/crimson-desert.webp',
     '바이오하자드 레퀴엠': '../assets/games/re-requiem.webp',
-    '하늘의 궤적 the 2nd': '../assets/games/trails-sky-2nd.webp',
+    '하늘의 궤적 2nd': '../assets/games/trails-sky-2nd.webp',
     '파이널 판타지 레조넌스': '../assets/games/ff-resonance.webp',
   };
 

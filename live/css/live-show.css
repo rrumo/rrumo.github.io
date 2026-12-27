@@ -1834,3 +1834,8 @@ body.obs-clean .slide {
   height: 18px;
   background: var(--line-dark-strong);
 }
+
+/* Follow the portrait crop used in the v7 film on the 800 × 258 banner. */
+.slide img[src$="/crimson-desert.webp"] {
+  object-position: 96% center;
+}
