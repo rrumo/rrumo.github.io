@@ -169,7 +169,7 @@
   background: var(--gold-solid);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.72s var(--spring-snappy);
+  transition: transform 0.88s var(--ease-apple);
   transition-delay: var(--d, 190ms);
 }
 

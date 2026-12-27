@@ -47,8 +47,8 @@
   height: 650px;
   object-fit: contain;
   transform: translate3d(var(--tx), var(--ty), 0);
-  transition: transform 0.35s var(--ease-out-expo);
-  animation: trophyFloat 5.6s ease-in-out infinite;
+  transition: transform 0.52s var(--ease-apple);
+  animation: trophyFloat 6.8s ease-in-out infinite;
 }
 
 @keyframes trophyFloat {
@@ -93,12 +93,14 @@
 }
 
 .s01-main-title {
-  font-family: var(--font-display);
-  font-size: 94px;
-  font-weight: 900;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  font-family: var(--font-ceremony);
+  font-size: 104px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  -webkit-text-stroke: 0.013em currentColor;
   color: var(--ink-white);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.52);
 }
 
 .s01-rule {
@@ -159,12 +161,14 @@
 
 .r01-title {
   margin-top: 12px;
-  font-family: var(--font-display);
-  font-size: 88px;
-  font-weight: 900;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  font-family: var(--font-ceremony);
+  font-size: 96px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  -webkit-text-stroke: 0.013em currentColor;
   color: var(--ink-white);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.52);
 }
 
 .r01-rule {
@@ -351,8 +355,8 @@
   font-weight: 900;
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.72s var(--spring-snappy);
-  transition-delay: var(--d, 140ms);
+  transition: transform 0.92s var(--ease-apple);
+  transition-delay: var(--d, 160ms);
 }
 
 .slide.is-entered .s02-bar-fill {
@@ -366,7 +370,7 @@
 }
 
 .s02-bar-fill--2025 {
-  width: 64.84%;
+  width: 64.32%;
   background: rgba(12, 11, 9, 0.22);
   color: var(--ink-black);
 }
@@ -540,7 +544,7 @@
   background: var(--gold-solid);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.7s var(--spring-snappy);
+  transition: transform 0.88s var(--ease-apple);
   transition-delay: var(--d, 200ms);
 }
 
@@ -594,8 +598,8 @@
 
 .s04-col-rect {
   transform: scaleY(0);
-  transition: transform 0.58s var(--spring-snappy);
-  transition-delay: var(--d, 110ms);
+  transition: transform 0.82s var(--ease-apple);
+  transition-delay: var(--d, 120ms);
 }
 
 .slide.is-entered .s04-col-rect {
@@ -799,7 +803,7 @@
   background: var(--gold-solid);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.68s var(--spring-snappy);
+  transition: transform 0.86s var(--ease-apple);
   transition-delay: var(--d, 200ms);
 }
 
@@ -1226,7 +1230,7 @@
   background: var(--gold-solid);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.7s var(--spring-snappy);
+  transition: transform 0.88s var(--ease-apple);
   transition-delay: var(--d, 150ms);
 }
 

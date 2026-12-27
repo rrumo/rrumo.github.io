@@ -1,13 +1,14 @@
-/* 발굴단 GOTY 2026 — Lean 60fps GPU Compositor Transition, Kinetic Typography & Slot Odometer Engine */
+/* 발굴단 GOTY 2026 — Apple Keynote-Grade 60fps GPU Compositor Transition, Kinetic Typography & Slot Odometer Engine
+   Zero Gold Sweep Line · Silky Scale+Glide Depth Choreography · Instant Interrupt Safety */
 (() => {
   'use strict';
 
-  // Explicit ?rm=1 gates full reduced motion; Windows OS perf flags will never freeze OBS odometers or slide cuts
+  // Explicit ?rm=1 gates full reduced motion; Windows OS perf flags will never freeze OBS odometers or slide transitions
   const RM = new URLSearchParams(window.location.search).get('rm') === '1';
   if (RM) document.documentElement.classList.add('reduced-motion');
 
   /* 1. Word-by-word kinetic entrance wrapper (preserves explicit \n breaks) */
-  function kineticWords(text, baseDelay = 48, step = 34) {
+  function kineticWords(text, baseDelay = 75, step = 42) {
     const lines = String(text || '').split('\n');
     let idx = 0;
     return lines
@@ -27,7 +28,7 @@
   }
 
   /* 2. Mechanical vertical digit-wheel slot odometer (resting translate3d(0,0,0) = final value) */
-  function createSlotOdometer(numValue, { baseDelay = 75, step = 32 } = {}) {
+  function createSlotOdometer(numValue, { baseDelay = 90, step = 36 } = {}) {
     const formatted = Number(numValue).toLocaleString('ko-KR');
     let col = 0;
     const parts = [...formatted].map((ch) => {
@@ -54,7 +55,7 @@
       const strip = d.querySelector('.slot-digit__strip');
       if (strip) {
         strip.style.transition = 'none';
-        strip.style.transform = `translate3d(0, calc(-${steps} * var(--slot-h, 1.14em)), 0)`;
+        strip.style.transform = `translate3d(0, calc(-${steps} * var(--slot-h, 1.16em)), 0)`;
       }
     });
   }
@@ -74,19 +75,7 @@
     });
   }
 
-  /* 3. Single pre-allocated 6px gold sweep line for chapter cuts (zero DOM allocation) */
-  let goldSweepEl = null;
-  function getGoldSweep() {
-    if (goldSweepEl && goldSweepEl.isConnected) return goldSweepEl;
-    const shutter = document.getElementById('cutShutter');
-    if (!shutter) return null;
-    goldSweepEl = document.createElement('div');
-    goldSweepEl.className = 'cut-gold-sweep';
-    shutter.appendChild(goldSweepEl);
-    return goldSweepEl;
-  }
-
-  /* 4. Interruptible Pure-GPU Broadcast Transition Engine */
+  /* 3. Interruptible Pure-GPU Apple Keynote-Grade Transition Engine (Zero Sweep Line) */
   let activeAnims = [];
   let pendingSwapTimer = 0;
   let transitioning = false;
@@ -138,53 +127,68 @@
     toSlide.classList.add('is-transitioning');
     onMidpoint();
 
-    const vertical = mode === 'curtain-up' || mode === 'shutter-vertical';
-    const isChapterGold = mode === 'slash-gold';
-    const shiftOut = vertical
-      ? `translate3d(0, ${dir > 0 ? '-44px' : '44px'}, 0)`
-      : `translate3d(${dir > 0 ? '-64px' : '64px'}, 0, 0)`;
-    const shiftIn = vertical
-      ? `translate3d(0, ${dir > 0 ? '48px' : '-48px'}, 0)`
-      : `translate3d(${dir > 0 ? '64px' : '-64px'}, 0, 0)`;
+    const isVertical = mode === 'curtain-up' || mode === 'shutter-vertical';
+    const isIris = mode === 'iris-frame';
 
-    const aOut = fromSlide.animate(
-      [
-        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-        { transform: shiftOut, opacity: 0 },
-      ],
-      { duration: 220, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
-    );
+    let outKeyframes;
+    let inKeyframes;
+    let outDuration = 460;
+    let inDuration = 660;
+    let enterDelay = 115;
 
-    const aIn = toSlide.animate(
-      [
-        { transform: shiftIn, opacity: 0 },
-        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-      ],
-      { duration: 290, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
-    );
-    activeAnims.push(aOut, aIn);
-
-    if (isChapterGold) {
-      const sweep = getGoldSweep();
-      if (sweep) {
-        const startX = dir > 0 ? '-12px' : '1932px';
-        const endX = dir > 0 ? '1932px' : '-12px';
-        const aSweep = sweep.animate(
-          [
-            { transform: `translate3d(${startX}, 0, 0)`, opacity: 0.9 },
-            { transform: `translate3d(${endX}, 0, 0)`, opacity: 0 },
-          ],
-          { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
-        );
-        activeAnims.push(aSweep);
-      }
+    if (isIris) {
+      // Ceremonial Keynote breath-dissolve (Opening, Tension, Closing)
+      outDuration = 500;
+      inDuration = 720;
+      enterDelay = 135;
+      outKeyframes = [
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: 'translate3d(0, 0, 0) scale(0.972)', opacity: 0 },
+      ];
+      inKeyframes = [
+        { transform: 'translate3d(0, 10px, 0) scale(1.018)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+      ];
+    } else if (isVertical) {
+      // Silky vertical depth lift (Charts, Q&A, Archival)
+      outKeyframes = [
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: `translate3d(0, ${dir > 0 ? '-22px' : '22px'}, 0) scale(0.982)`, opacity: 0 },
+      ];
+      inKeyframes = [
+        { transform: `translate3d(0, ${dir > 0 ? '28px' : '-28px'}, 0) scale(0.992)`, opacity: 0 },
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+      ];
+    } else {
+      // Default Apple-style horizontal silky glide with subtle z-depth recess
+      outKeyframes = [
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: `translate3d(${dir > 0 ? '-28px' : '28px'}, 0, 0) scale(0.98)`, opacity: 0 },
+      ];
+      inKeyframes = [
+        { transform: `translate3d(${dir > 0 ? '36px' : '-36px'}, 0, 0) scale(0.992)`, opacity: 0 },
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+      ];
     }
+
+    const aOut = fromSlide.animate(outKeyframes, {
+      duration: outDuration,
+      easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      fill: 'forwards',
+    });
+
+    const aIn = toSlide.animate(inKeyframes, {
+      duration: inDuration,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      fill: 'none',
+    });
+    activeAnims.push(aOut, aIn);
 
     if (onEnterContent) {
       pendingSwapTimer = window.setTimeout(() => {
         pendingSwapTimer = 0;
         onEnterContent();
-      }, 80);
+      }, enterDelay);
     }
 
     const myAnims = [aOut, aIn];

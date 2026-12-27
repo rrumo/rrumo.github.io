@@ -12,13 +12,25 @@
     '<button id="editPublish">웹 반영</button><p id="editMessage" role="status"></p></footer>';
   document.body.append(panel);
   const list=$('editFields'), picker=$('editPage'), find=$('editFind');
-  let api, slides=[], current=0, demo=false, key='', changes={}, published={}, focused, dirty=false, webReady=false;
+  let api, slides=[], current=0, demo=false, key='', changes={}, published={}, pubRev='', savedPubRev='', focused, dirty=false, webReady=false;
   let back=[], forward=[], group=null;
   const embeds=new Map();
   const pad=n=>String(n).padStart(2,'0');
+  function hashMap(obj){
+    let h=5381;
+    for(const k of Object.keys(obj).sort()){
+      const s=k+'\u0000'+obj[k]+'\u0001';
+      for(let i=0;i<s.length;i++) h=(Math.imul(h,33)^s.charCodeAt(i))>>>0;
+    }
+    return h.toString(36);
+  }
   function load(){
-    try { return T.clean(JSON.parse(localStorage.getItem(key)||'{"version":1,"edits":{}}')); }
-    catch { return {}; }
+    try {
+      const raw=JSON.parse(localStorage.getItem(key)||'{"version":1,"edits":{}}');
+      savedPubRev=typeof raw.pubRev==='string'?raw.pubRev:'';
+      return T.clean(raw);
+    }
+    catch { savedPubRev=''; return {}; }
   }
   const value=f=>changes[f.key]??published[f.key]??f.base;
   const fields=slide=>[...T.fields(slide),...(embeds.get(slide?.dataset.embedKind)||[])];
@@ -37,7 +49,7 @@
       (demo?'데모 · ':'')+'이 브라우저에 자동 저장 · 수정 '+Object.keys(changes).length+'개';
   }
   function save() {
-    try { localStorage.setItem(key,JSON.stringify({version:1,edits:changes})); dirty=false; }
+    try { localStorage.setItem(key,JSON.stringify({version:1,pubRev,edits:changes})); savedPubRev=pubRev; dirty=false; }
     catch { dirty=true; }
     buttons();
   }
@@ -238,12 +250,24 @@
     setup(controller){
       api=controller;
       fetch('text.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
-        published=T.clean(data);webReady=true;applyAll();buttons();
+        published=T.clean(data);pubRev=hashMap(published);webReady=true;
+        if (savedPubRev && savedPubRev!==pubRev && Object.keys(changes).length) {
+          changes={};
+          save();
+        } else if (Object.keys(changes).length) {
+          let pruned=false;
+          for (const [k,v] of Object.entries(changes)) {
+            if (published[k]===v) { delete changes[k]; pruned=true; }
+          }
+          if (pruned || !savedPubRev) save();
+        }
+        applyAll();buttons();
         if(!panel.contains(document.activeElement)||!panel.querySelector('textarea:focus'))render();
       }).catch(()=>{note('공개 문구 파일을 읽지 못했어. 로컬 편집은 가능해.');});
     },
     mount(items,isDemo) {
-      slides=items;demo=isDemo;embeds.clear();key='balguldan:goty26:copy:v1:'+(demo?'demo':'live');
+      slides=items;demo=isDemo;embeds.clear();key='balguldan:goty26:copy:v2:'+(demo?'demo':'live');
+      try { localStorage.removeItem('balguldan:goty26:copy:v1:'+(demo?'demo':'live')); } catch {}
       changes=load();back=[];forward=[];
       slides.forEach((s,i)=>T.scan(s,i+1));applyAll();
     }

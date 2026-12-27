@@ -193,6 +193,7 @@
     if (typeof R.resetEmbedPool === 'function') R.resetEmbedPool();
     R.buildFullShow(deckEl, { useDemo: demoMode });
     slides = [...deckEl.querySelectorAll('.slide')];
+    W.LiveVideoPlayer?.mountAll(deckEl);
     W.GotyEditor.mount(slides, demoMode);
     document.getElementById('overviewCount').textContent = slides.length;
     const COUNT = slides.length;
@@ -278,6 +279,7 @@
     if (counterEl) {
       counterEl.textContent = `${String(nextIdx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
+    W.LiveVideoPlayer?.onSlideChange(slide);
   }
 
   /* 6. Pure-GPU Broadcast Navigation */
@@ -517,7 +519,11 @@
     const video = slides[currentIdx]?.querySelector('video');
     if (video && (e.key === ' ' || e.key.toLowerCase() === 'k')) {
       e.preventDefault();
-      if (!e.repeat) video.paused ? video.play().catch(() => {}) : video.pause();
+      if (!e.repeat) {
+        if (!W.LiveVideoPlayer?.togglePlayForSlide(slides[currentIdx])) {
+          video.paused ? video.play().catch(() => {}) : video.pause();
+        }
+      }
       return;
     }
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
@@ -592,22 +598,53 @@
     }
   }
 
-  /* 9. Subtle Static Ambient Gold Dust */
+  /* 9. Subtle 30fps Ambient Gold Dust (Pauses during slide transitions & light surfaces for zero jank) */
   const canvas = document.getElementById('stageCanvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     const CW = 960;
     const CH = 540;
-    ctx.clearRect(0, 0, CW, CH);
-    for (let i = 0; i < 24; i++) {
-      const x = (i * 97 + 31) % CW;
-      const y = (i * 149 + 23) % CH;
-      const r = 0.8 + (i % 3) * 0.4;
-      const a = 0.14 + (i % 4) * 0.04;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(229, 184, 75, ${a})`;
-      ctx.fill();
+    const particles = Array.from({ length: 28 }, (_, i) => ({
+      x: (i * 97 + 31) % CW,
+      y: (i * 149 + 23) % CH,
+      r: 0.9 + (i % 3) * 0.45,
+      baseA: 0.14 + (i % 4) * 0.05,
+      vx: ((i % 2 === 0 ? 1 : -1) * (0.04 + (i % 5) * 0.015)),
+      vy: -(0.06 + (i % 4) * 0.028),
+      phase: i * 0.72,
+    }));
+
+    function drawDust(t) {
+      ctx.clearRect(0, 0, CW, CH);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const a = p.baseA * (0.65 + 0.35 * Math.sin(t * 0.0012 + p.phase));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(243, 213, 152, ${a.toFixed(3)})`;
+        ctx.fill();
+      }
+    }
+
+    drawDust(0);
+    if (!RM) {
+      let lastFrame = 0;
+      function tickDust(now) {
+        requestAnimationFrame(tickDust);
+        if (document.hidden || now - lastFrame < 33) return;
+        if (stage.classList.contains('is-cutting') || canvas.classList.contains('is-light-surface')) return;
+        lastFrame = now;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -6) p.y = CH + 6;
+          if (p.x < -6) p.x = CW + 6;
+          if (p.x > CW + 6) p.x = -6;
+        }
+        drawDust(now);
+      }
+      requestAnimationFrame(tickDust);
     }
   }
 

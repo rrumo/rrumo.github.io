@@ -165,8 +165,19 @@ button, input { font: inherit; color: inherit; }
   gap: 10px;
 }
 
+@font-face {
+  font-family: "Hahmlet";
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: local("Hahmlet ExtraBold"), local("Hahmlet-ExtraBold");
+}
+
 .entry-title {
-  font: 800 clamp(28px, 3.2vw, 40px)/1.18 var(--kr);
+  font-family: "Hahmlet", var(--kr);
+  font-weight: 800;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.2;
   letter-spacing: -0.025em;
   color: var(--white);
   overflow-wrap: break-word;

@@ -1,151 +1,136 @@
-/* 발굴단 GOTY 2026 — Unified Broadcast Design System Tokens
-   Typography: SeoulAlrim (Noonnu WOFF2 -> local) × Paperlogy (WOFF2 -> local) × Pretendard Variable
-   World: Obsidian Stage (#070709) × Matte Champagne Gold (#E5B84B) × Editorial Archival Cream (#F3EEE3)
+/* 발굴단 GOTY 2026 — Unified Ceremony Design System Tokens
+   Typography: Grandiflora One (능소화 · v7 Ceremony Display) × Hahmlet (함렛 · v7 Subtitle/Body/Numerals) × Pretendard (Operator UI)
+   World: Velvet Obsidian (#07070A) × Matte Champagne Gold (#E5B84B) × Editorial Archival Cream (#F3EEE3)
    Zero Purple · Zero Neon · Zero Colored Glow Shadows · Zero 1px Subpixel Seams */
 
 @font-face {
-  font-family: 'SeoulAlrim';
+  font-family: 'Grandiflora One';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: local('Grandiflora One'), local('GrandifloraOne-Regular');
+}
+
+@font-face {
+  font-family: 'Hahmlet';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: local('Hahmlet Regular'), local('Hahmlet-Regular');
+}
+
+@font-face {
+  font-family: 'Hahmlet';
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Medium.woff2') format('woff2'),
-    local('SeoulAlrimTTF-Medium'),
-    local('SeoulAlrim TTF Medium');
+  src: local('Hahmlet Medium'), local('Hahmlet-Medium');
 }
 
 @font-face {
-  font-family: 'SeoulAlrim';
+  font-family: 'Hahmlet';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: local('Hahmlet SemiBold'), local('Hahmlet-SemiBold');
+}
+
+@font-face {
+  font-family: 'Hahmlet';
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Bold.woff2') format('woff2'),
-    local('SeoulAlrimTTF-Bold'),
-    local('SeoulAlrim TTF Bold');
+  src: local('Hahmlet Bold'), local('Hahmlet-Bold');
 }
 
 @font-face {
-  font-family: 'SeoulAlrim';
+  font-family: 'Hahmlet';
   font-weight: 800;
   font-style: normal;
   font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-ExtraBold.woff2') format('woff2'),
-    local('SeoulAlrimTTF-ExtraBold'),
-    local('SeoulAlrim TTF ExtraBold');
+  src: local('Hahmlet ExtraBold'), local('Hahmlet-ExtraBold');
 }
 
 @font-face {
-  font-family: 'SeoulAlrim';
+  font-family: 'Hahmlet';
   font-weight: 900;
   font-style: normal;
   font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Heavy.woff2') format('woff2'),
-    local('SeoulAlrimTTF-Heavy'),
-    local('SeoulAlrim TTF Heavy');
-}
-
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-7Bold.woff2') format('woff2'),
-    local('Paperlogy 7Bold'),
-    local('Paperlogy-7Bold');
-}
-
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-8ExtraBold.woff2') format('woff2'),
-    local('Paperlogy 8ExtraBold'),
-    local('Paperlogy-8ExtraBold');
-}
-
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2') format('woff2'),
-    local('Paperlogy 9Black'),
-    local('Paperlogy-9Black');
+  src: local('Hahmlet Black'), local('Hahmlet-Black');
 }
 
 :root {
-  /* Stage & Obsidian Surfaces */
+  /* Stage & Velvet Obsidian Surfaces (Matched to v7 Award Films) */
   --void: #000000;
-  --obsidian: #08080a;
-  --obsidian-2: #111115;
-  --obsidian-3: #191920;
-  --obsidian-bronze: #0f0c08;
-  --obsidian-bronze-2: #19130c;
-  --surface-elevated: rgba(255, 255, 255, 0.04);
-  --surface-elevated-strong: rgba(255, 255, 255, 0.075);
+  --obsidian: #07070a;
+  --obsidian-2: #101015;
+  --obsidian-3: #181820;
+  --obsidian-bronze: #0d0a07;
+  --obsidian-bronze-2: #18120b;
+  --surface-elevated: rgba(255, 255, 255, 0.042);
+  --surface-elevated-strong: rgba(255, 255, 255, 0.08);
 
-  /* Matte Champagne Gold Field */
+  /* Matte Champagne Gold Field (Matched to v7 #F3D598 / #E5B84B) */
   --gold-field: #e5b84b;
-  --gold-field-hi: #efc65c;
+  --gold-field-hi: #f1ca69;
   --gold-field-deep: #c9982c;
-  --gold-bright: #f3d684;
+  --gold-bright: #f3d598;
   --gold-solid: #e5b84b;
-  --gold-dim: #bfa15a;
+  --gold-dim: #c3a462;
   --gold-soft: rgba(229, 184, 75, 0.14);
-  --gold-ink-on-light: #805707;
+  --gold-ink-on-light: #7c5406;
 
   /* Editorial Archival Cream Field */
-  --cream-field: #f3eee3;
-  --cream-card: #faf6ee;
-  --cream-muted: #e5ddd0;
+  --cream-field: #f4efe4;
+  --cream-card: #fbf8f1;
+  --cream-muted: #e6dfd1;
 
   /* High-Contrast Ink Hierarchy */
-  --ink-white: #ffffff;
-  --ink-ivory: #f4efe6;
-  --ink-silver: #bdbbc4;
-  --ink-dim: #8a8894;
+  --ink-white: #fffdf7;
+  --ink-ivory: #f6efe2;
+  --ink-silver: #c2bfb8;
+  --ink-dim: #8f8c86;
 
   --ink-black: #0c0b09;
   --ink-charcoal: #1e1c18;
   --ink-warm-muted: #524d43;
 
   /* Architectural Hairlines (1.5px–2px minimum to survive 0.711x 1366px scaling cleanly) */
-  --line-dark: rgba(255, 255, 255, 0.14);
-  --line-dark-strong: rgba(255, 255, 255, 0.28);
-  --line-gold: rgba(229, 184, 75, 0.48);
-  --line-gold-soft: rgba(229, 184, 75, 0.24);
+  --line-dark: rgba(243, 213, 152, 0.15);
+  --line-dark-strong: rgba(243, 213, 152, 0.3);
+  --line-gold: rgba(243, 213, 152, 0.52);
+  --line-gold-soft: rgba(243, 213, 152, 0.24);
   --line-on-gold: rgba(12, 11, 9, 0.22);
   --line-on-gold-strong: rgba(12, 11, 9, 0.46);
   --line-on-cream: rgba(18, 17, 15, 0.16);
   --line-on-cream-strong: rgba(18, 17, 15, 0.34);
 
   /* Neutral Broadcast Depth Shadows (No Colored Glow) */
-  --shadow-frame: 0 24px 56px rgba(0, 0, 0, 0.58);
-  --shadow-hero: 0 36px 84px rgba(0, 0, 0, 0.76);
-  --shadow-soft: 0 12px 28px rgba(0, 0, 0, 0.36);
+  --shadow-frame: 0 26px 60px rgba(0, 0, 0, 0.6);
+  --shadow-hero: 0 38px 88px rgba(0, 0, 0, 0.78);
+  --shadow-soft: 0 14px 32px rgba(0, 0, 0, 0.38);
 
-  /* Two-Family Brand Typography + Tabular Numerals */
-  --font-display: 'SeoulAlrim', 'Paperlogy', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-num: 'Paperlogy', 'SeoulAlrim', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  /* Unified v7 Film Typography + Tabular Numerals */
+  --font-ceremony: 'Grandiflora One', 'Hahmlet', 'Pretendard Variable', serif;
+  --font-display: 'Hahmlet', 'Pretendard Variable', serif;
+  --font-num: 'Hahmlet', 'Pretendard Variable', serif;
+  --font-sans: 'Hahmlet', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  --font-ui: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
 
   /* Architectural Sharp Radii */
-  --r-sharp: 2px;
-  --r-frame: 6px;
-  --r-panel: 8px;
+  --r-sharp: 3px;
+  --r-frame: 8px;
+  --r-panel: 12px;
 
-  /* Pure GPU 60fps Curves */
-  --ease-cut: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Apple Keynote-Grade Pure GPU 60fps Curves */
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-fade: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-cut: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --spring-elastic: cubic-bezier(0.22, 1, 0.36, 1);
-  --spring-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --spring-elastic: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-snappy: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 *, *::before, *::after {

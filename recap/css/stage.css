@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 — 1920x1080 OBS Broadcast Stage, Editorial Header, Choreography & Zero-Clip Odometers */
+/* 발굴단 GOTY 2026 — 1920x1080 OBS Broadcast Stage, Ceremonial Surfaces, Apple-Grade Choreography & Zero-Clip Odometers */
 
 .viewport {
   position: fixed;
@@ -20,7 +20,7 @@
   transform: translate3d(-50%, -50%, 0) scale(1);
 }
 
-/* Subtle Ambient Gold Dust Canvas (Dark Surfaces Only) */
+/* Subtle Ambient Gold Dust Canvas (Dark Surfaces Only, 30fps Low-Overhead Drift) */
 #stageCanvas {
   position: absolute;
   inset: 0;
@@ -28,8 +28,8 @@
   height: 1080px;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.72;
-  transition: opacity 0.3s var(--ease-out-expo);
+  opacity: 0.78;
+  transition: opacity 0.55s var(--ease-apple);
 }
 
 .stage[data-surface="gold"] #stageCanvas,
@@ -49,27 +49,27 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 58px 0;
-  opacity: 0.028;
-  font-family: var(--font-num);
-  font-weight: 900;
-  font-size: 164px;
+  opacity: 0.022;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 156px;
   line-height: 0.88;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   contain: strict;
-  transition: color 0.3s ease, opacity 0.3s ease;
+  transition: color 0.5s var(--ease-fade), opacity 0.5s var(--ease-fade);
 }
 
 .stage[data-surface="gold"] .bg-kinetic-ribbon,
 .bg-kinetic-ribbon[data-surface="gold"] {
   color: var(--ink-black);
-  opacity: 0.042;
+  opacity: 0.036;
 }
 
 .stage[data-surface="cream"] .bg-kinetic-ribbon,
 .bg-kinetic-ribbon[data-surface="cream"] {
   color: var(--ink-black);
-  opacity: 0.032;
+  opacity: 0.026;
 }
 
 .bg-kinetic-ribbon.is-hidden {
@@ -96,7 +96,7 @@
   grid-template-columns: repeat(15, 1fr);
   gap: 8px;
   z-index: 90;
-  transition: opacity 0.24s ease;
+  transition: opacity 0.28s var(--ease-fade);
 }
 
 body.obs-clean .story-rail {
@@ -109,7 +109,7 @@ body.obs-clean .story-rail {
   height: 16px;
   display: flex;
   align-items: center;
-  transition: transform 0.1s ease-out;
+  transition: transform 0.14s var(--ease-apple);
 }
 
 .story-seg:active {
@@ -123,7 +123,7 @@ body.obs-clean .story-rail {
   border-radius: 2px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.2);
-  transition: height 0.16s ease, background-color 0.22s ease;
+  transition: height 0.18s var(--ease-apple), background-color 0.28s ease;
 }
 
 .stage[data-surface="gold"] .story-seg__track,
@@ -141,7 +141,7 @@ body.obs-clean .story-rail {
   background: var(--gold-solid);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.36s var(--spring-snappy), background-color 0.22s ease;
+  transition: transform 0.56s var(--ease-apple), background-color 0.28s ease;
 }
 
 .stage[data-surface="gold"] .story-seg__fill,
@@ -166,7 +166,7 @@ body.obs-clean .story-rail {
 .edge-hotzone--prev { left: 0; }
 .edge-hotzone--next { right: 0; }
 
-/* ===== SLIDES STACK & SURFACE FIELDS ===== */
+/* ===== SLIDES STACK & CEREMONIAL MULTI-LAYER SURFACES ===== */
 .slides-deck {
   position: absolute;
   inset: 0;
@@ -191,22 +191,34 @@ body.obs-clean .story-rail {
 }
 
 .slide--obsidian {
-  background: radial-gradient(ellipse 68% 58% at 76% 18%, rgba(229, 184, 75, 0.085), transparent 68%), var(--obsidian);
+  background:
+    radial-gradient(ellipse 64% 52% at 78% 14%, rgba(243, 213, 152, 0.105), transparent 66%),
+    radial-gradient(ellipse 52% 46% at 14% 88%, rgba(229, 184, 75, 0.055), transparent 64%),
+    linear-gradient(180deg, #09090d 0%, var(--obsidian) 46%, #050507 100%);
   color: var(--ink-white);
 }
 
 .slide--obsidian-bronze {
-  background: radial-gradient(ellipse 72% 60% at 24% 18%, rgba(229, 184, 75, 0.115), transparent 66%), var(--obsidian-bronze);
+  background:
+    radial-gradient(ellipse 68% 54% at 24% 14%, rgba(243, 213, 152, 0.135), transparent 64%),
+    radial-gradient(ellipse 56% 48% at 84% 86%, rgba(201, 152, 44, 0.08), transparent 64%),
+    linear-gradient(180deg, #120e09 0%, var(--obsidian-bronze) 48%, #070503 100%);
   color: var(--ink-white);
 }
 
 .slide--gold {
-  background: radial-gradient(ellipse 76% 56% at 86% 14%, rgba(255, 242, 194, 0.28), transparent 62%), var(--gold-field);
+  background:
+    radial-gradient(ellipse 76% 56% at 86% 12%, rgba(255, 246, 212, 0.34), transparent 60%),
+    radial-gradient(ellipse 54% 48% at 10% 92%, rgba(168, 118, 18, 0.16), transparent 64%),
+    linear-gradient(165deg, #ecc259 0%, var(--gold-field) 52%, #d8a738 100%);
   color: var(--ink-black);
 }
 
 .slide--cream {
-  background: radial-gradient(ellipse 70% 52% at 18% 16%, rgba(229, 184, 75, 0.09), transparent 62%), var(--cream-field);
+  background:
+    radial-gradient(ellipse 68% 50% at 18% 12%, rgba(229, 184, 75, 0.115), transparent 60%),
+    radial-gradient(ellipse 56% 46% at 88% 90%, rgba(212, 188, 146, 0.2), transparent 62%),
+    linear-gradient(180deg, #f8f4eb 0%, var(--cream-field) 55%, #ede6d8 100%);
   color: var(--ink-black);
 }
 
@@ -246,7 +258,6 @@ body.obs-clean .story-rail {
   will-change: transform, opacity;
 }
 
-/* Razor-Crisp GPU Accent Wipe Line (Chapter Cut) */
 .cut-shutter {
   position: absolute;
   inset: 0;
@@ -255,19 +266,7 @@ body.obs-clean .story-rail {
   overflow: hidden;
 }
 
-.cut-gold-sweep {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 6px;
-  background: var(--gold-solid);
-  opacity: 0;
-  transform: translate3d(-12px, 0, 0);
-  will-change: transform, opacity;
-}
-
-/* ===== SHARED EDITORIAL SLIDE HEADER ===== */
+/* ===== SHARED EDITORIAL SLIDE HEADER (Grandiflora One + Hahmlet Hierarchy) ===== */
 .slide-head {
   display: flex;
   align-items: flex-end;
@@ -286,20 +285,32 @@ body.obs-clean .story-rail {
 }
 
 .slide-title {
-  font-family: var(--font-display);
-  font-size: 58px;
-  font-weight: 900;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-family: var(--font-ceremony);
+  font-size: 62px;
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.014em;
+  -webkit-text-stroke: 0.018em currentColor;
   word-break: keep-all;
   text-wrap: balance;
 }
 
+.slide--gold .slide-title,
+.slide--cream .slide-title {
+  -webkit-text-stroke: 0.024em currentColor;
+}
+
+.slide--obsidian .slide-title,
+.slide--obsidian-bronze .slide-title {
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.48);
+}
+
 .slide-sub {
   margin-top: 10px;
+  font-family: var(--font-sans);
   font-size: 22px;
   font-weight: 600;
-  line-height: 1.38;
+  line-height: 1.4;
   color: var(--ink-silver);
   word-break: keep-all;
   text-wrap: balance;
@@ -320,9 +331,9 @@ body.obs-clean .story-rail {
 
 .slide-head__big {
   font-family: var(--font-num);
-  font-size: 48px;
-  font-weight: 900;
-  line-height: 1;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.04;
   letter-spacing: -0.025em;
   color: var(--gold-bright);
 }
@@ -334,7 +345,7 @@ body.obs-clean .story-rail {
 
 .slide-head__meta {
   margin-top: 6px;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--ink-silver);
 }
@@ -352,9 +363,10 @@ body.obs-clean .story-rail {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 22px;
+  font-family: var(--font-sans);
+  font-size: 21px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.38;
   letter-spacing: -0.015em;
   color: var(--gold-bright);
   padding-left: 14px;
@@ -371,7 +383,7 @@ body.obs-clean .story-rail {
   border-left-color: var(--gold-ink-on-light);
 }
 
-/* ===== CHOREOGRAPHED KINETIC ENTRANCES (ZERO VERTICAL GLYPH CLIPPING) ===== */
+/* ===== APPLE KEYNOTE-GRADE CHOREOGRAPHED ENTRANCES (PURE GPU · ZERO GLYPH CLIPPING) ===== */
 .k-line {
   display: inline-block;
   overflow: visible;
@@ -381,67 +393,67 @@ body.obs-clean .story-rail {
 .k-word {
   display: inline-block;
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 20px, 0) scale(0.985);
   transition:
-    transform 0.4s var(--spring-elastic),
-    opacity 0.22s ease-out;
+    transform 0.74s var(--ease-apple),
+    opacity 0.46s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-word {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .k-pop {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 18px, 0) scale(0.986);
   transition:
-    transform 0.4s var(--spring-snappy),
-    opacity 0.22s ease-out;
+    transform 0.72s var(--ease-apple),
+    opacity 0.44s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-pop {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .k-slide-r {
   opacity: 0;
-  transform: translate3d(26px, 0, 0);
+  transform: translate3d(22px, 0, 0) scale(0.992);
   transition:
-    transform 0.4s var(--spring-snappy),
-    opacity 0.22s ease-out;
+    transform 0.72s var(--ease-apple),
+    opacity 0.44s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-slide-r {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .k-card-fan {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 26px, 0) scale(0.978);
   transition:
-    transform 0.44s var(--spring-elastic),
-    opacity 0.24s ease-out;
+    transform 0.8s var(--ease-apple),
+    opacity 0.48s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-card-fan {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .k-rule-draw {
   transform-origin: left center;
   transform: scaleX(0);
-  opacity: 0.2;
+  opacity: 0.12;
   transition:
-    transform 0.48s var(--ease-out-expo),
-    opacity 0.22s ease-out;
+    transform 0.86s var(--ease-apple),
+    opacity 0.42s var(--ease-fade);
   transition-delay: var(--d, 140ms);
 }
 
@@ -452,26 +464,26 @@ body.obs-clean .story-rail {
 
 .k-slam {
   opacity: 0;
-  transform: translate3d(0, -16px, 0);
+  transform: translate3d(0, -14px, 0) scale(0.972);
   transition:
-    transform 0.4s var(--spring-elastic),
-    opacity 0.22s ease-out;
+    transform 0.78s var(--ease-apple),
+    opacity 0.46s var(--ease-fade);
   transition-delay: var(--d, 0ms);
 }
 
 .slide.is-entered .k-slam {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 /* Mechanical Slot-Reel Odometer — Zero Horizontal/Vertical Glyph Clipping */
 .slot-odo {
-  --slot-h: 1.14em;
+  --slot-h: 1.16em;
   display: inline-flex;
   align-items: baseline;
   font-family: var(--font-num);
-  font-weight: 900;
-  line-height: 1.14;
+  font-weight: 800;
+  line-height: 1.16;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   padding-inline: 0.14em;
@@ -481,9 +493,9 @@ body.obs-clean .story-rail {
 .slot-digit {
   display: inline-block;
   height: var(--slot-h);
-  line-height: 1.14;
+  line-height: 1.16;
   padding-inline: 0.14em;
-  margin-inline: -0.15em;
+  margin-inline: -0.14em;
   overflow: hidden;
   vertical-align: bottom;
   letter-spacing: 0;
@@ -493,7 +505,7 @@ body.obs-clean .story-rail {
   display: flex;
   flex-direction: column;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.72s var(--spring-elastic);
+  transition: transform 0.98s var(--ease-apple);
   transition-delay: var(--d, 0ms);
 }
 
@@ -506,7 +518,7 @@ body.obs-clean .story-rail {
   flex-shrink: 0;
   font-style: normal;
   height: var(--slot-h);
-  line-height: 1.14;
+  line-height: 1.16;
   letter-spacing: 0;
   text-align: center;
 }

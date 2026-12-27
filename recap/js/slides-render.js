@@ -115,14 +115,14 @@
       <section class="slide slide--obsidian-bronze"${actAttr} data-time="20:10" data-surface="obsidian" data-cut="slash-gold" data-ribbon="BALGULDAN 2026 RECAP" aria-label="2026 리캡 오프닝">
         <div class="r01-grid">
           <div class="r01-lockup">
-            <div class="r01-kicker k-pop" style="--d:60ms">2026 연말 결산 · 344일의 기록</div>
+            <div class="r01-kicker k-pop" style="--d:60ms">2026 연말 결산 · 360일의 기록</div>
             <div class="r01-year k-slam" style="--d:105ms">2026</div>
             <h2 class="r01-title">${K.kineticWords('게임발굴단 리캡', 165, 48)}</h2>
             <div class="r01-rule k-rule-draw" style="--d:250ms"></div>
             <div class="r01-stats k-pop" style="--d:310ms">
               <div class="r01-stat"><strong>${D.volume.publicCount}편</strong><span>연간 공개 영상</span></div>
               <div class="r01-stat"><strong>${D.volume.publicHours}시간</strong><span>누적 재생 분량</span></div>
-              <div class="r01-stat"><strong>748만</strong><span>연간 조회수 (${D.heroViews.yoyPct})</span></div>
+              <div class="r01-stat"><strong>${Math.round(D.heroViews.views2026 / 10000)}만</strong><span>연간 조회수 (${D.heroViews.yoyPct})</span></div>
             </div>
           </div>
           <div class="r01-mosaic" aria-label="2026년 게임발굴단 주요 장면">${mosaicItems}</div>
@@ -164,16 +164,16 @@
                 <div class="s02-bar-fill s02-bar-fill--2025" style="--d:290ms">
                   <span>${fmt(D.heroViews.views2025)}회</span>
                 </div>
-                <span class="s02-bar-outside-meta">동일 344일 기준</span>
+                <span class="s02-bar-outside-meta">동일 360일 기준</span>
               </div>
             </div>
           </div>
 
           <div class="s02-ledger">
-            <div class="s02-stat k-pop" style="--d:300ms"><div class="s02-stat__val">${D.heroViews.impressions}</div><div class="s02-stat__label">연간 썸네일 노출</div></div>
-            <div class="s02-stat k-pop" style="--d:350ms"><div class="s02-stat__val">${D.heroViews.watchHours}</div><div class="s02-stat__label">누적 시청 시간</div></div>
-            <div class="s02-stat k-pop" style="--d:400ms"><div class="s02-stat__val">${D.heroViews.likes}</div><div class="s02-stat__label">누적 좋아요</div></div>
-            <div class="s02-stat k-pop" style="--d:450ms"><div class="s02-stat__val">${D.heroViews.peakDayViews}</div><div class="s02-stat__label">일일 최고 조회수 (09. 17)</div></div>
+            <div class="s02-stat k-pop" style="--d:210ms"><div class="s02-stat__val">${D.heroViews.impressions}</div><div class="s02-stat__label">연간 썸네일 노출</div></div>
+            <div class="s02-stat k-pop" style="--d:255ms"><div class="s02-stat__val">${D.heroViews.watchHours}</div><div class="s02-stat__label">누적 시청 시간</div></div>
+            <div class="s02-stat k-pop" style="--d:300ms"><div class="s02-stat__val">${D.heroViews.likes}</div><div class="s02-stat__label">누적 좋아요</div></div>
+            <div class="s02-stat k-pop" style="--d:345ms"><div class="s02-stat__val">${D.heroViews.peakDayViews}</div><div class="s02-stat__label">일일 최고 조회수 (09. 17)</div></div>
           </div>
         </div>
       </section>`);
@@ -212,7 +212,7 @@
                 <div class="s03-giant-sub">${D.volume.paceAnalogy}</div>
               </div>
               <div class="s03-giant-item">
-                <div class="s03-giant-num">${K.createSlotOdometer(D.volume.publicHours, { baseDelay: 185, step: 40 })}<small>시간&nbsp;01분</small></div>
+                <div class="s03-giant-num">${K.createSlotOdometer(D.volume.publicHours, { baseDelay: 185, step: 40 })}<small>시간&nbsp;${String(D.volume.publicMinutes ?? 36).padStart(2, '0')}분</small></div>
                 <div class="s03-giant-sub">${D.volume.nonstopDays}</div>
               </div>
             </div>
@@ -261,7 +261,7 @@
 
     html.push(`
       <section class="slide slide--obsidian"${actAttr} data-time="20:19" data-surface="obsidian" data-cut="iris-frame" data-ribbon="LIVE PEAK 7,027" aria-label="리캡 · 라이브 최고 동접 TOP 5">
-        ${renderHead('라이브 최고 동시 시청자', '닌텐도 다이렉트와 젤다 40주년 생중계가 상위권 석권', '71편 생중계', '회원 전용 19편 별도')}
+        ${renderHead('라이브 최고 동시 시청자', '닌텐도 다이렉트와 젤다 40주년 생중계가 상위권 석권', '73편 생중계', '회원 전용 21편 별도')}
         <div class="s05-grid">
           <div id="s05HeroPanel" class="s05-hero-panel k-pop" style="--d:110ms">
             <div class="s05-hero-thumb">
@@ -320,8 +320,8 @@
       <section class="slide slide--obsidian-bronze"${actAttr} data-time="20:22" data-surface="obsidian" data-cut="shutter-vertical" data-ribbon="TOP VOD & LIVE ARCHIVE" aria-label="리캡 · 본편 및 라이브 TOP 3">
         ${renderHead('본편 · 라이브 누적 조회수 TOP 3', '2026년 시청자가 가장 많이 찾은 대표 히트작')}
         <div class="s06-cols">
-          ${renderPodiumCol('본편 영상 TOP 3', '공개 89편 중 최고 실적', D.vodTop3, 0)}
-          ${renderPodiumCol('라이브 다시보기 TOP 3', '공개 71편 누적 조회수', D.liveViewsTop3, 1)}
+          ${renderPodiumCol('본편 영상 TOP 3', '공개 91편 중 최고 실적', D.vodTop3, 0)}
+          ${renderPodiumCol('라이브 다시보기 TOP 3', '공개 73편 누적 조회수', D.liveViewsTop3, 1)}
         </div>
       </section>`);
 
@@ -383,7 +383,7 @@
 
     html.push(`
       <section class="slide slide--obsidian"${actAttr} data-time="20:27" data-surface="obsidian" data-cut="split-shear" data-ribbon="TOP GAME SERIES 2026" aria-label="리캡 · 최다 등장 게임 시리즈">
-        ${renderHead('올해 가장 많이 다룬 게임 · 시리즈', '동일 영상 내 중복 등장은 1편으로 합산', '30편 1위', '파이널 판타지')}
+        ${renderHead('올해 가장 많이 다룬 게임 · 시리즈', '동일 영상 내 중복 등장은 1편으로 합산', `${D.franchises[0].total}편 1위`, D.franchises[0].name)}
         <div class="s08-grid">
           <div id="s08List" class="s08-list">${frRows}</div>
           <aside id="s08Monitor" class="s08-monitor k-slide-r" style="--d:180ms">
@@ -412,7 +412,7 @@
 
     html.push(`
       <section class="slide slide--cream"${actAttr} data-time="20:29" data-surface="cream" data-cut="curtain-up" data-ribbon="COMMUNITY & MARATHON" aria-label="리캡 · 커뮤니티와 마라톤 기록">
-        ${renderHead('커뮤니티 성장과 마라톤 기록', '전년 동기 대비 댓글·공유 모두 두 자릿수 성장')}
+        ${renderHead('커뮤니티 성장과 마라톤 기록', '전년 동기 대비 댓글·공유 모두 꾸준한 성장')}
         <div class="s09-body">
           <div class="s09-metrics">
             <div class="s09-metric k-pop" style="--d:115ms">
@@ -548,7 +548,7 @@
 
     html.push(`
       <section class="slide slide--obsidian"${actAttr} data-time="20:43" data-surface="obsidian" data-cut="iris-frame" data-ribbon="BALGULDAN FAMILY 2026" aria-label="리캡 · 함께 만든 12인 패밀리 월">
-        ${renderHead('함께 만든 2026 게임발굴단', '올 한 해 280편의 방송을 함께 채운 12인')}
+        ${renderHead('함께 만든 2026 게임발굴단', `올 한 해 ${D.volume.totalWithMemberCount}편의 방송을 함께 채운 12인`)}
         <div class="s15-stage">
           <div class="s15-core-row">${coreTiles}</div>
           <div class="s15-divider" aria-hidden="true"></div>
@@ -605,7 +605,7 @@
             const lbl = gv === 0 ? '0' : `${gv / 10000}만`;
             return `
               <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${Wd - padR}" y2="${gy.toFixed(1)}" stroke="${gv === 0 ? 'rgba(18,17,15,0.45)' : 'rgba(18,17,15,0.12)'}" stroke-width="${gv === 0 ? '2' : '1.5'}" />
-              <text x="${padL - 16}" y="${(gy + 7).toFixed(1)}" text-anchor="end" fill="#524d43" font-family="Paperlogy, Pretendard, sans-serif" font-size="20" font-weight="700">${lbl}</text>`;
+              <text x="${padL - 16}" y="${(gy + 7).toFixed(1)}" text-anchor="end" fill="#524d43" font-family="Hahmlet, Pretendard Variable, serif" font-size="20" font-weight="700">${lbl}</text>`;
           })
           .join('');
 
@@ -619,15 +619,15 @@
             const callout = p.m.callout
               ? `<g class="s04-callout" style="--d:${delay + 200}ms">
                    <line x1="${p.x.toFixed(1)}" y1="${(lblY - 26).toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${(lblY - 46).toFixed(1)}" stroke="${p.m.best ? '#0c0b09' : '#805707'}" stroke-width="2" />
-                   <text x="${p.x.toFixed(1)}" y="${(lblY - 54).toFixed(1)}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#805707'}" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="19" font-weight="800">${p.m.callout}</text>
+                   <text x="${p.x.toFixed(1)}" y="${(lblY - 54).toFixed(1)}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#805707'}" font-family="Hahmlet, Pretendard Variable, serif" font-size="19" font-weight="800">${p.m.callout}</text>
                  </g>`
               : '';
             return `
               <g class="s04-bar" data-midx="${p.i}">
                 <rect class="s04-col-rect" x="${(p.x - bw / 2).toFixed(1)}" y="${p.y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" style="transform-origin:${p.x.toFixed(1)}px ${baseY}px;--d:${delay}ms" />
-                <text class="s04-val-lbl" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" fill="${p.m.best || p.m.peak ? '#0c0b09' : '#524d43'}" font-family="Paperlogy, Pretendard, sans-serif" font-size="${p.m.best ? 24 : 21}" font-weight="${p.m.best || p.m.peak ? 900 : 700}" style="--d:${delay + 120}ms">${valText}</text>
+                <text class="s04-val-lbl" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" fill="${p.m.best || p.m.peak ? '#0c0b09' : '#524d43'}" font-family="Hahmlet, Pretendard Variable, serif" font-size="${p.m.best ? 24 : 21}" font-weight="${p.m.best || p.m.peak ? 900 : 700}" style="--d:${delay + 120}ms">${valText}</text>
                 ${callout}
-                <text x="${p.x.toFixed(1)}" y="${baseY + 38}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#524d43'}" font-family="SeoulAlrim, Pretendard, sans-serif" font-size="22" font-weight="${p.m.best ? 900 : 700}">${p.m.m}</text>
+                <text x="${p.x.toFixed(1)}" y="${baseY + 38}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#524d43'}" font-family="Hahmlet, Pretendard Variable, serif" font-size="22" font-weight="${p.m.best ? 900 : 700}">${p.m.m}</text>
               </g>`;
           })
           .join('');

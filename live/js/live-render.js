@@ -60,24 +60,23 @@
 
   function renderEditorialRundown() {
     const rows = [
-      { t: '20:00', name: '오프닝 · 럭키드로우 안내', dur: '10분', tone: 'base' },
-      { t: '20:10', name: '2026 게임발굴단 리캡', dur: '35분', tone: 'base' },
-      { t: '20:45', name: '시상식 전반 3부문 (영상 · 리플레이 · 멤버)', dur: '35분', tone: 'base' },
-      { t: '21:20', name: '럭키드로우 ROUND 1', dur: '5분', tone: 'draw' },
-      { t: '21:25', name: '시상식 후반 3부문 & 2026 GOTY 대상', dur: '40분', tone: 'climax' },
-      { t: '22:05', name: '럭키드로우 ROUND 2', dur: '5분', tone: 'draw' },
-      { t: '22:10', name: '시청자 Q&A · ROUND 3 · 클로징 · 파이널 추첨', dur: '20분', tone: 'base' },
+      { n: '1', name: '오프닝 · 럭키드로우 안내', tone: 'base' },
+      { n: '2', name: '2026 게임발굴단 리캡', tone: 'base' },
+      { n: '3', name: '시상식 전반 3부문 (영상 · 리플레이 · 멤버)', tone: 'base' },
+      { n: '4', name: '럭키드로우 1차', tone: 'draw' },
+      { n: '5', name: '시상식 후반 3부문 & 2026 고티', tone: 'climax' },
+      { n: '6', name: '럭키드로우 2차', tone: 'draw' },
+      { n: '7', name: '시청자 문답 · 럭키드로우 3차 · 피날레', tone: 'base' },
     ];
     return `
       <div class="ls-rundown-grid">
-        <div class="ls-timeline" role="list" aria-label="20:00부터 22:30까지 방송 식순">
+        <div class="ls-timeline" role="list" aria-label="방송 진행 식순">
           ${rows
             .map(
               (r, idx) => `
-            <div class="ls-tl-row ls-tl-row--${r.tone} k-slide-r" role="listitem" style="--d:${100 + idx * 36}ms">
-              <span class="ls-tl-row__time">${esc(r.t)}</span>
+            <div class="ls-tl-row ls-tl-row--${r.tone} k-slide-r" role="listitem" style="--d:${100 + idx * 42}ms">
+              <span class="ls-tl-row__time">${esc(r.n)}</span>
               <strong class="ls-tl-row__name">${esc(r.name)}</strong>
-              <span class="ls-tl-row__dur">${esc(r.dur)}</span>
             </div>`
             )
             .join('')}
@@ -86,7 +85,7 @@
           <div class="ls-part-block">
             <span class="ls-part-block__num">1부</span>
             <h3>연말 결산 리캡</h3>
-            <p>344일 채널 기록과 분기별 사건, 함께한 12인 조명</p>
+            <p>360일 채널 기록과 분기별 사건, 함께한 12인 조명</p>
           </div>
           <div class="ls-part-block ls-part-block--peak">
             <span class="ls-part-block__num">2부 · 메인</span>
@@ -398,7 +397,7 @@
           ${
             hasVideo
               ? `<div class="ls-video-full k-pop" style="--d:80ms">
-                   <video class="ls-video-el" playsinline controls preload="none" aria-label="${esc(catTitle)} 시상 영상" ${vSlot.posterSrc ? `poster="${esc(vSlot.posterSrc)}"` : ''} src="${esc(vSlot.videoSrc)}"></video>
+                   <video class="ls-video-el" playsinline preload="none" aria-label="${esc(catTitle)} 시상 영상" ${vSlot.posterSrc ? `poster="${esc(vSlot.posterSrc)}"` : ''} src="${esc(vSlot.videoSrc)}"></video>
                  </div>`
               : `<div class="ls-bumper-ghost" aria-hidden="true">${esc(cat.indexLabel)}</div>
                  <div class="ls-cat-bumper">
