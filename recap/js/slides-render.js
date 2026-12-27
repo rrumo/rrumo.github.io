@@ -605,7 +605,7 @@
             const lbl = gv === 0 ? '0' : `${gv / 10000}만`;
             return `
               <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${Wd - padR}" y2="${gy.toFixed(1)}" stroke="${gv === 0 ? 'rgba(18,17,15,0.45)' : 'rgba(18,17,15,0.12)'}" stroke-width="${gv === 0 ? '2' : '1.5'}" />
-              <text x="${padL - 16}" y="${(gy + 7).toFixed(1)}" text-anchor="end" fill="#524d43" font-family="var(--font-num)" font-size="20" font-weight="700">${lbl}</text>`;
+              <text x="${padL - 16}" y="${(gy + 7).toFixed(1)}" text-anchor="end" fill="#524d43" font-family="Paperlogy, Pretendard, sans-serif" font-size="20" font-weight="700">${lbl}</text>`;
           })
           .join('');
 
@@ -619,15 +619,15 @@
             const callout = p.m.callout
               ? `<g class="s04-callout" style="--d:${delay + 200}ms">
                    <line x1="${p.x.toFixed(1)}" y1="${(lblY - 26).toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${(lblY - 46).toFixed(1)}" stroke="${p.m.best ? '#0c0b09' : '#805707'}" stroke-width="2" />
-                   <text x="${p.x.toFixed(1)}" y="${(lblY - 54).toFixed(1)}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#805707'}" font-family="var(--font-sans)" font-size="19" font-weight="800">${p.m.callout}</text>
+                   <text x="${p.x.toFixed(1)}" y="${(lblY - 54).toFixed(1)}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#805707'}" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="19" font-weight="800">${p.m.callout}</text>
                  </g>`
               : '';
             return `
               <g class="s04-bar" data-midx="${p.i}">
                 <rect class="s04-col-rect" x="${(p.x - bw / 2).toFixed(1)}" y="${p.y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" style="transform-origin:${p.x.toFixed(1)}px ${baseY}px;--d:${delay}ms" />
-                <text class="s04-val-lbl" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" fill="${p.m.best || p.m.peak ? '#0c0b09' : '#524d43'}" font-family="var(--font-num)" font-size="${p.m.best ? 24 : 21}" font-weight="${p.m.best || p.m.peak ? 900 : 700}" style="--d:${delay + 120}ms">${valText}</text>
+                <text class="s04-val-lbl" x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" fill="${p.m.best || p.m.peak ? '#0c0b09' : '#524d43'}" font-family="Paperlogy, Pretendard, sans-serif" font-size="${p.m.best ? 24 : 21}" font-weight="${p.m.best || p.m.peak ? 900 : 700}" style="--d:${delay + 120}ms">${valText}</text>
                 ${callout}
-                <text x="${p.x.toFixed(1)}" y="${baseY + 38}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#524d43'}" font-family="var(--font-display)" font-size="22" font-weight="${p.m.best ? 900 : 700}">${p.m.m}</text>
+                <text x="${p.x.toFixed(1)}" y="${baseY + 38}" text-anchor="middle" fill="${p.m.best ? '#0c0b09' : '#524d43'}" font-family="SeoulAlrim, Pretendard, sans-serif" font-size="22" font-weight="${p.m.best ? 900 : 700}">${p.m.m}</text>
               </g>`;
           })
           .join('');
