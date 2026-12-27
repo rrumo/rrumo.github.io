@@ -433,7 +433,7 @@
         .join('');
 
       html.push(`
-        <section class="slide ${isGoty ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-tension-slide ${isGoty ? 'is-goty' : ''}" data-act="${actId}" data-time="${baseTime}" data-sfx="drumroll" data-surface="obsidian" data-cut="iris-frame" data-ribbon="" aria-label="${esc(catTitle)} 발표 직전">
+        <section class="slide ${isGoty ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-tension-slide ${isGoty ? 'is-goty' : ''}" data-act="${actId}" data-time="${baseTime}" data-surface="obsidian" data-cut="iris-frame" data-ribbon="" aria-label="${esc(catTitle)} 발표 직전">
           <div class="ls-tension-stage">
             <div class="ls-tension-hero">
               <div class="ls-tension-kicker k-pop" style="--d:50ms">부문 ${esc(cat.indexLabel)} · ${esc(catTitle)}</div>

@@ -20,21 +20,13 @@
   const fullscreenBtn = document.getElementById('fullscreenBtn');
   const sfxToggleBtn = document.getElementById('sfxToggleBtn');
 
-  /* ===== Broadcast Reveal SFX Engine (Drumroll loop + Winner Fanfare) ===== */
+  /* ===== Broadcast Reveal SFX Engine (Winner Fanfare) ===== */
   let sfxEnabled = true;
-  const drumrollAudio = new Audio('assets/sfx/drumroll_tension.mp3');
-  drumrollAudio.loop = true;
-  drumrollAudio.preload = 'auto';
-  drumrollAudio.volume = 0.85;
   const fanfareAudio = new Audio('assets/sfx/winner_reveal_fanfare.mp3');
   fanfareAudio.preload = 'auto';
   fanfareAudio.volume = 0.92;
 
   function stopAllSfx() {
-    try {
-      drumrollAudio.pause();
-      drumrollAudio.currentTime = 0;
-    } catch (_) {}
     try {
       fanfareAudio.pause();
       fanfareAudio.currentTime = 0;
@@ -45,9 +37,7 @@
     stopAllSfx();
     if (!sfxEnabled || !slide) return;
     const cue = slide.dataset.sfx;
-    if (cue === 'drumroll') {
-      drumrollAudio.play().catch(() => {});
-    } else if (cue === 'fanfare') {
+    if (cue === 'fanfare') {
       fanfareAudio.play().catch(() => {});
     }
   }

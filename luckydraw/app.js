@@ -61,31 +61,6 @@
     return Date.now() > Date.parse(closeIso);
   }
 
-  function renderPrizeList() {
-    const listEl = $("prizeList");
-    if (!listEl) return;
-    const catalog = (EV && EV.roulette && EV.roulette.prizeCatalog) || [];
-    const presets = (EV && EV.roulette && EV.roulette.prizePresets) || [];
-    const grand = (EV && EV.roulette && EV.roulette.grandPrize) || "";
-    const items = catalog.length
-      ? catalog
-      : presets.map((name) => ({ name, qty: 1, grand: Boolean(grand && name === grand) }));
-    listEl.innerHTML = "";
-    items.forEach((item) => {
-      const li = document.createElement("li");
-      const isGrand = Boolean(item.grand || (grand && item.name === grand));
-      if (isGrand) li.className = "is-grand";
-      const span = document.createElement("span");
-      span.textContent = item.name;
-      li.appendChild(span);
-      const tag = document.createElement("span");
-      tag.className = "prize-tag";
-      tag.textContent = isGrand ? "피날레 1등" : `${item.qty || 1}명`;
-      li.appendChild(tag);
-      listEl.appendChild(li);
-    });
-  }
-
   function setFieldError(inputEl, errEl, msg) {
     if (!errEl) return;
     if (msg) {
@@ -204,8 +179,6 @@
   }
 
   function boot() {
-    renderPrizeList();
-
     const entryId = getOrCreateEntryId();
     const saved = loadSavedEntry();
     const closed = isClosedBySchedule();

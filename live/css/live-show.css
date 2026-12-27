@@ -621,7 +621,7 @@ body.obs-clean .slide {
   padding: 12px 20px;
   border-bottom: 1.5px solid var(--line-on-gold-strong);
   display: grid;
-  grid-template-columns: 270px 1fr auto;
+  grid-template-columns: 136px 1fr auto;
   align-items: center;
   gap: 18px;
 }
