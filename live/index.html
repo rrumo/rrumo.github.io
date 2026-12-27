@@ -7,18 +7,18 @@
   <title>2026 게임발굴단 GOTY — 통합 본방송 풀 슬라이드</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Heavy.woff2" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Bold.woff2" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2" crossorigin />
   <link rel="preload" as="image" href="../recap/assets/brand/logo.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="../recap/assets/trophy/tt_00.webp" fetchpriority="high" />
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
-  <link rel="stylesheet" href="../recap/css/tokens.css?v=90dafbb4" />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/GraceSerif-Bold.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@font-512/font-512/세창감정체.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/Project-Noonnu/2610102356@gs/gs/GSHYEJAROUNTTF-Bold.woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/fonts/award-fonts.css?v=452dac64" />
+  <link rel="stylesheet" href="../recap/css/tokens.css?v=42cd5008" />
   <link rel="stylesheet" href="../recap/css/stage.css?v=1e20c25a" />
   <link rel="stylesheet" href="../recap/css/slides-part1.css?v=747ad270" />
-  <link rel="stylesheet" href="../recap/css/slides-part2.css?v=3c28848a" />
-  <link rel="stylesheet" href="css/live-show.css?v=6acba2cc" />
+  <link rel="stylesheet" href="../recap/css/slides-part2.css?v=1031f83a" />
+  <link rel="stylesheet" href="css/live-show.css?v=13c87d36" />
+  <link rel="stylesheet" href="css/live-editor.css?v=6c2042ca" />
 </head>
 <body>
   <main class="viewport">
@@ -37,8 +37,9 @@
           <div class="act-tools">
             <span id="demoBadge" class="demo-badge" hidden>DEMO 샘플 미리보기</span>
             <span id="slideNowLabel" class="slide-now-label">오프닝</span>
-            <span id="slideCounter" class="slide-counter">01 / 49</span>
+            <span id="slideCounter" class="slide-counter">01 / 50</span>
             <button type="button" id="sfxToggleBtn" class="chrome-btn" title="효과음 켜기/끄기 (M)">효과음 ON</button>
+            <button type="button" id="openEditor" class="chrome-btn" title="문구 편집 (E)" aria-controls="textPanel" aria-expanded="false">편집</button>
             <button type="button" id="overviewBtn" class="chrome-btn" title="전체 개요 (O)">개요</button>
             <button type="button" id="obsToggleBtn" class="chrome-btn" title="OBS 클린 피드 (H)">클린</button>
             <button type="button" id="fullscreenBtn" class="chrome-btn" title="전체화면 (F11 / F)">전체화면</button>
@@ -56,7 +57,7 @@
       <aside id="overviewDrawer" class="overview-drawer" aria-label="전체 슬라이드 개요 및 슬롯 현황" aria-hidden="true">
         <div class="overview-drawer__head">
           <div class="overview-drawer__title-group">
-            <strong>2026 게임발굴단 GOTY — 전체 49장 식순 개요</strong>
+            <strong>2026 게임발굴단 GOTY — 전체 <span id="overviewCount">50</span>장 식순 개요</strong>
             <div id="overviewFilters" class="overview-filters"></div>
           </div>
           <button type="button" id="closeOverviewBtn" class="chrome-btn chrome-btn--close">닫기 (O / Esc)</button>
@@ -66,14 +67,16 @@
     </div>
   </main>
 
-  <script src="../shared/event-config.js?v=9e588524"></script>
+  <script src="../shared/event-config.js?v=816b08cc"></script>
   <script src="../vote/data.js?v=bc5f40bc"></script>
   <script src="../recap/js/data.js?v=5dd02305"></script>
   <script src="../recap/js/transitions.js?v=bf237319"></script>
-  <script src="../recap/js/slides-render.js?v=6d9d06fa"></script>
-  <script src="js/live-slots.js?v=165520d4"></script>
+  <script src="../recap/js/slides-render.js?v=e5e30aa6"></script>
+  <script src="js/live-slots.js?v=cdd3d799"></script>
   <script src="js/live-recap-bridge.js?v=b5879b88"></script>
-  <script src="js/live-render.js?v=24663f37"></script>
-  <script src="js/live-app.js?v=cc2913b1"></script>
+  <script src="js/live-render.js?v=d5dcc557"></script>
+  <script src="js/live-text.js?v=640ec424"></script>
+  <script src="js/live-editor.js?v=d486c352"></script>
+  <script src="js/live-app.js?v=5d2d6e02"></script>
 </body>
 </html>

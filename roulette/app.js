@@ -1,13 +1,16 @@
 // Balguldan GOTY 2026 — Standalone Mini Roulette Web
 (function () {
   const EV = window.BALGULDAN_EVENT;
-  const STORAGE_KEY = "balguldan_goty2026_roulette_state_v2";
+  const STORAGE_KEY = "balguldan_goty2026_roulette_state_v3";
+  const LEGACY_STORAGE_KEY = "balguldan_goty2026_roulette_state_v2";
   const TOKEN_KEY = "balguldan_goty2026_admin_token";
+  const ROUND_IDS = [1, 2, 3, 4];
 
   const ROUNDS = (EV && EV.roulette && EV.roulette.rounds) || {
-    1: { id: 1, badge: "ROUND 1", shortTitle: "ROUND 1", slots: 3, defaultPrize: "풋볼 매니저 27 콘솔 (PS5)", hasGrandSlot: false },
-    2: { id: 2, badge: "ROUND 2", shortTitle: "ROUND 2", slots: 3, defaultPrize: "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)", hasGrandSlot: false },
-    3: { id: 3, badge: "ROUND 3", shortTitle: "ROUND 3", slots: 4, defaultPrize: "GTA6 듀얼센스", hasGrandSlot: true },
+    1: { id: 1, badge: "ROUND 1", shortTitle: "ROUND 1", slots: 5, defaultPrize: "기적의 분식집 스팀키", slotPrizes: ["기적의 분식집 스팀키", "기적의 분식집 스팀키", "기적의 분식집 스팀키", "썸썸편의점 스팀키", "썸썸편의점 스팀키"], hasGrandSlot: false },
+    2: { id: 2, badge: "ROUND 2", shortTitle: "ROUND 2", slots: 5, defaultPrize: "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)", slotPrizes: ["메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)", "귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션", "용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)", "스튜피드 네버 다이즈 (PS5)", "풋볼 매니저 27 콘솔 (PS5)"], hasGrandSlot: false },
+    3: { id: 3, badge: "ROUND 3", shortTitle: "ROUND 3", slots: 4, defaultPrize: "CDPR 사이버펑크 엣지러너 2 음료 패키지", slotPrizes: ["CDPR 사이버펑크 엣지러너 2 음료 패키지", "게임발굴단 머그컵", "게임발굴단 머그컵", "게임발굴단 머그컵"], hasGrandSlot: false },
+    4: { id: 4, badge: "FINAL", shortTitle: "ROUND 4 · FINAL", slots: 1, defaultPrize: "GTA6 듀얼센스", slotPrizes: ["GTA6 듀얼센스"], hasGrandSlot: true },
   };
   const GRAND_PRIZE = (EV && EV.roulette && EV.roulette.grandPrize) || "GTA6 듀얼센스";
   const PRIZE_PRESETS = (EV && EV.roulette && EV.roulette.prizePresets) || [
@@ -17,14 +20,25 @@
     "용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)",
     "스튜피드 네버 다이즈 (PS5)",
     "풋볼 매니저 27 콘솔 (PS5)",
+    "CDPR 사이버펑크 엣지러너 2 음료 패키지",
+    "게임발굴단 머그컵",
+    "기적의 분식집 스팀키",
+    "썸썸편의점 스팀키",
   ];
   const LEGACY_REMOVED_PRIZES = new Set([
-    "CDPR 사이버펑크: 엣지러너 2 음료수 & 굿즈",
-    "발굴단 멤버 사인 머그컵",
     "CFK 게임 한정판",
     "세가 패키지+게임 코드 & 굿즈",
     "피날레 1등 스페셜 경품 / 애장품",
   ]);
+
+  function getSlotDefaultPrize(roundNum, slotIdx) {
+    const def = ROUNDS[roundNum];
+    if (!def) return "";
+    if (Array.isArray(def.slotPrizes) && def.slotPrizes[slotIdx]) {
+      return def.slotPrizes[slotIdx];
+    }
+    return def.defaultPrize || "";
+  }
 
   const SAMPLE_30 = [
     "발굴단원_루모팬", "야희님최고", "노피디의편집실", "위즐로라이크장인", "이솝우화게이머",
@@ -39,17 +53,25 @@
 
   let state = {
     entrantsRaw: "",
+    entrantEmails: {}, // { lowerNickname: email } — 방송 화면 비노출, 당첨자 복사 시 내부 출력 전용
+    autoSync: false,
     autoDedupe: true,
     currentRound: 1,
-    prizeText: ROUNDS[1].defaultPrize,
-    roundPrizes: { 1: ROUNDS[1].defaultPrize, 2: ROUNDS[2].defaultPrize, 3: ROUNDS[3].defaultPrize },
-    winners: { 1: [], 2: [], 3: [] },
+    prizeText: getSlotDefaultPrize(1, 0),
+    roundPrizes: {
+      1: getSlotDefaultPrize(1, 0),
+      2: getSlotDefaultPrize(2, 0),
+      3: getSlotDefaultPrize(3, 0),
+      4: getSlotDefaultPrize(4, 0),
+    },
+    winners: { 1: [], 2: [], 3: [], 4: [] },
     excludedNoShows: [],
     muted: false,
     fastSpin: false,
   };
 
   let isSpinning = false;
+  let autoSyncTimer = null;
   let audioCtx = null;
   let confettiParticles = [];
   let confettiRaf = null;
@@ -67,6 +89,18 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), isError ? 3400 : 2400);
   }
 
+  // Keep a no-show's prize in its original slot until a replacement is drawn.
+  function nextSlotIndex(list) {
+    const pending = list.findIndex(entry => !entry?.name);
+    return pending < 0 ? list.length : pending;
+  }
+
+  function nextPrizeFor(round) {
+    const list = state.winners[round];
+    const i = Math.min(nextSlotIndex(list), ROUNDS[round].slots - 1);
+    return list[i]?.prize || getSlotDefaultPrize(round, i);
+  }
+
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -74,22 +108,37 @@
         const p = JSON.parse(saved);
         state = {
           ...state, ...p,
+          entrantEmails: { ...(p.entrantEmails || {}) },
           roundPrizes: { ...state.roundPrizes, ...(p.roundPrizes || {}) },
-          winners: { 1: [], 2: [], 3: [], ...(p.winners || {}) },
+          winners: { 1: [], 2: [], 3: [], 4: [], ...(p.winners || {}) },
           excludedNoShows: Array.isArray(p.excludedNoShows) ? p.excludedNoShows : [],
         };
         let migrated = false;
-        for (const r of [1, 2, 3]) {
+        if (!ROUNDS[state.currentRound]) {
+          state.currentRound = 1;
+          migrated = true;
+        }
+        for (const r of ROUND_IDS) {
           if (!state.roundPrizes[r] || LEGACY_REMOVED_PRIZES.has(state.roundPrizes[r])) {
-            state.roundPrizes[r] = ROUNDS[r].defaultPrize;
+            state.roundPrizes[r] = nextPrizeFor(r);
             migrated = true;
           }
         }
         if (!state.prizeText || LEGACY_REMOVED_PRIZES.has(state.prizeText)) {
-          state.prizeText = state.roundPrizes[state.currentRound] || ROUNDS[state.currentRound].defaultPrize;
+          state.prizeText = state.roundPrizes[state.currentRound] || getSlotDefaultPrize(state.currentRound, 0);
           migrated = true;
         }
         if (migrated) saveState();
+      } else {
+        // One-time migration: carry over synced entrants & emails from v2 without carrying stale 3-round prizes
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const lp = JSON.parse(legacyRaw);
+          if (lp.entrantsRaw) state.entrantsRaw = String(lp.entrantsRaw);
+          if (lp.entrantEmails && typeof lp.entrantEmails === "object") state.entrantEmails = { ...lp.entrantEmails };
+          if (typeof lp.autoSync === "boolean") state.autoSync = lp.autoSync;
+          saveState();
+        }
       }
     } catch {}
   }
@@ -98,32 +147,40 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
 
-  const TS_OR_ID_RE = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|[qv]_[a-z0-9_]+|[0-9a-f]{8}-[0-9a-f]{4}-)/i;
+  const TS_OR_ID_RE = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|[qv]_[a-z0-9_]+|ld_[a-z0-9_]+|[0-9a-f]{8}-[0-9a-f]{4}-)/i;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const TARGET_NAMES = new Set(["발굴단 전체", "노피디", "루모", "손야희", "위즐로", "이솝", "익명"]);
 
-  function normalizeLine(line) {
+  function parseLineEntry(line) {
     let s = String(line || "").trim();
-    if (!s) return "";
+    if (!s) return { name: "", email: "" };
+    let email = "";
     if (s.includes("\t")) {
       const parts = s.split("\t").map((p) => p.trim()).filter(Boolean);
-      const candidates = parts.filter((p) => !TS_OR_ID_RE.test(p) && !HEADER_BLACKLIST.has(p.toLowerCase()));
-      // Q&A 시트(제출시각, questionId, voterId, 대상, 닉네임, 질문내용) 등 다중 열 복사 대응
+      const emailPart = parts.find((p) => EMAIL_RE.test(p));
+      if (emailPart) email = emailPart.toLowerCase();
+      const candidates = parts.filter((p) => !TS_OR_ID_RE.test(p) && !EMAIL_RE.test(p) && !HEADER_BLACKLIST.has(p.toLowerCase()));
       const nickCandidate =
-        candidates.find((p) => !TARGET_NAMES.has(p) && p.length <= 24) ||
-        candidates.find((p) => p.length <= 24) ||
+        candidates.find((p) => !TARGET_NAMES.has(p) && p.length <= 32) ||
+        candidates.find((p) => p.length <= 32) ||
         candidates[0] ||
         "";
       s = nickCandidate;
+    } else if (EMAIL_RE.test(s)) {
+      return { name: "", email: "" };
     }
-    if (!s || s === "익명") return "";
-    return HEADER_BLACKLIST.has(s.toLowerCase()) ? "" : s;
+    if (!s || s === "익명" || HEADER_BLACKLIST.has(s.toLowerCase())) return { name: "", email: "" };
+    return { name: s, email };
   }
 
   function parseEntrants(rawText, dedupe) {
     const rawList = [];
     for (const line of String(rawText || "").split(/\r?\n/)) {
-      const clean = normalizeLine(line);
-      if (clean) rawList.push(clean);
+      const { name, email } = parseLineEntry(line);
+      if (name) {
+        rawList.push(name);
+        if (email) state.entrantEmails[name.toLowerCase()] = email;
+      }
     }
     if (!dedupe) return { rawList, uniqueList: rawList };
     const seen = new Set();
@@ -137,7 +194,7 @@
 
   function getAllExcludedSet() {
     const ex = new Set();
-    for (const r of [1, 2, 3]) {
+    for (const r of ROUND_IDS) {
       for (const w of state.winners[r] || []) if (w && w.name) ex.add(w.name.toLowerCase());
     }
     for (const ns of state.excludedNoShows || []) if (ns) ex.add(String(ns).toLowerCase());
@@ -149,7 +206,7 @@
     const activeBase = state.autoDedupe ? uniqueList : rawList;
     const excluded = getAllExcludedSet();
     const eligible = activeBase.filter((n) => !excluded.has(n.toLowerCase()));
-    const totalWinners = (state.winners[1]?.length || 0) + (state.winners[2]?.length || 0) + (state.winners[3]?.length || 0);
+    const totalWinners = ROUND_IDS.reduce((sum, r) => sum + state.winners[r].filter(w => w?.name).length, 0);
     return { rawList, uniqueList, eligible, totalWinners };
   }
 
@@ -243,6 +300,27 @@
   }
 
   /* ---------------- UI Rendering ---------------- */
+  // Presentation labels only. Prize assignments and claim exports use the original values.
+  const displayCopy = new Map();
+  const shown = text => displayCopy.get(text) ?? text;
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    const prizes = [...new Set(Object.values(ROUNDS).flatMap(r => r.slotPrizes || []))];
+    window.deckCopy = {
+      fields: [
+        ...prizes.map(text => ({id:text,text,kind:"경품 표시",selector:"#stagePrizeTitle"})),
+        ...["추첨 시작","추첨 완료","재추첨","당첨자","READY TO DRAW","FINAL · 1등","SLOT"].map(text =>
+          ({id:text,text,kind:"추첨 표시",selector:text==="READY TO DRAW"?"#reelMainText":"#spinOneBtn"}))
+      ],
+      set(id,value) {
+        if (displayCopy.get(id)===value) return;
+        displayCopy.set(id,value);
+        if (!isSpinning) {
+          if(id==="READY TO DRAW" && !state.winners[state.currentRound]?.some(w=>w?.name)) $("reelMainText").textContent=value;
+          renderUI();
+        }
+      }
+    };
+  }
   function renderUI() {
     const roundDef = ROUNDS[state.currentRound];
     const roundList = state.winners[state.currentRound] || [];
@@ -259,7 +337,7 @@
     $("eligibleCountLabel").textContent = stats.eligible.length;
 
     const badgeEl = $("roundBadgeLabel"); if (badgeEl) badgeEl.textContent = roundDef.badge;
-    $("stagePrizeTitle").textContent = state.prizeText || roundDef.defaultPrize;
+    $("stagePrizeTitle").textContent = shown(state.prizeText || roundDef.defaultPrize);
     if (document.activeElement !== $("prizeCustomInput")) $("prizeCustomInput").value = state.prizeText;
     const sel = $("prizePresetSelect");
     if (Array.from(sel.options).some((o) => o.value === state.prizeText)) sel.value = state.prizeText;
@@ -268,41 +346,46 @@
       ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`
       : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`;
     $("muteBtn").innerHTML = muteIcon;
+    if ($("autoSyncCheck")) $("autoSyncCheck").checked = Boolean(state.autoSync);
     $("autoDedupeCheck").checked = Boolean(state.autoDedupe);
     $("fastSpinCheck").checked = Boolean(state.fastSpin);
 
     const grid = $("winnerSlotsGrid");
     grid.style.setProperty("--slot-cols", String(roundDef.slots));
-    $("slotsSectionTitle").textContent = `당첨자 ${roundList.length} / ${roundDef.slots}`;
+    grid.dataset.cols = String(roundDef.slots);
+    const filledCount = roundList.filter(w => w?.name).length;
+    $("slotsSectionTitle").textContent = `${shown("당첨자")} ${filledCount} / ${roundDef.slots}`;
 
     const cards = [];
     for (let i = 0; i < roundDef.slots; i++) {
       const entry = roundList[i];
       const isGrand = roundDef.hasGrandSlot && i === roundDef.slots - 1;
-      const slotBadge = isGrand ? "GRAND · 1등" : `SLOT ${i + 1}`;
-      cards.push(entry ? `
+      const slotBadge = isGrand ? shown("FINAL · 1등") : `${shown("SLOT")} ${i + 1}`;
+      const plannedPrize = entry?.prize || getSlotDefaultPrize(state.currentRound, i);
+      cards.push(entry?.name ? `
         <div class="slot-card filled ${isGrand ? "is-grand" : ""}" data-slot-index="${i}" data-winner-name="${escHtml(entry.name)}">
           <div class="slot-top">
-            <span class="slot-idx">${slotBadge}</span>
-            <button type="button" class="redraw-btn" data-redraw="${i}" title="재추첨" aria-label="재추첨" ${isSpinning ? "disabled" : ""}>재추첨</button>
+            <span class="slot-idx">${escHtml(slotBadge)}</span>
+            <button type="button" class="redraw-btn" data-redraw="${i}" title="재추첨" aria-label="재추첨" ${isSpinning ? "disabled" : ""}>${escHtml(shown("재추첨"))}</button>
           </div>
           <div class="slot-winner-name">${escHtml(entry.name)}</div>
-          <div class="slot-prize-sub">${escHtml(entry.prize)}</div>
+          <div class="slot-prize-sub">${escHtml(shown(entry.prize))}</div>
         </div>` : `
         <div class="slot-card ${isGrand ? "is-grand" : ""}" data-slot-index="${i}">
-          <div class="slot-top"><span class="slot-idx">${slotBadge}</span></div>
+          <div class="slot-top"><span class="slot-idx">${escHtml(slotBadge)}</span></div>
           <div class="slot-winner-name">—</div>
+          ${plannedPrize ? `<div class="slot-prize-sub is-planned">${escHtml(shown(plannedPrize))}</div>` : ""}
         </div>`);
     }
     grid.innerHTML = cards.join("");
 
-    const remainingSlots = roundDef.slots - roundList.length;
+    const remainingSlots = roundDef.slots - filledCount;
     $("spinOneBtn").disabled = isSpinning || remainingSlots <= 0 || stats.eligible.length === 0;
-    $("spinOneBtn").textContent = remainingSlots <= 0 ? "추첨 완료" : "추첨 시작";
+    $("spinOneBtn").textContent = shown(remainingSlots <= 0 ? "추첨 완료" : "추첨 시작");
 
-    const summaryLines = [1, 2, 3]
-      .filter((r) => (state.winners[r] || []).length > 0)
-      .map((r) => `<b>R${r}:</b> ${state.winners[r].map((w) => escHtml(w.name)).join(", ")}`);
+    const summaryLines = ROUND_IDS
+      .filter((r) => state.winners[r].some(w => w?.name))
+      .map((r) => `<b>${r === 4 ? "FINAL" : `R${r}`}:</b> ${state.winners[r].filter(w => w?.name).map((w) => escHtml(w.name)).join(", ")}`);
     $("allWinnersBox").innerHTML = summaryLines.length > 0 ? summaryLines.join("<br>") : "아직 추첨된 당첨자 없음";
   }
 
@@ -343,20 +426,30 @@
     const roundList = state.winners[state.currentRound];
     const stats = getPoolStats();
     if (stats.eligible.length === 0) { setToast("추첨 가능한 남은 응모자가 없음 (명단 추가 또는 초기화 필요)"); return null; }
-    const slotIdx = targetSlotIndex !== null ? targetSlotIndex : roundList.length;
+    const slotIdx = targetSlotIndex ?? nextSlotIndex(roundList);
     if (slotIdx >= roundDef.slots) { setToast(`${roundDef.shortTitle} 슬롯(${roundDef.slots}명) 추첨 완료 상태`); return null; }
 
     const winnerName = stats.eligible[secureRandomIndex(stats.eligible.length)];
     const isGrand = roundDef.hasGrandSlot && slotIdx === roundDef.slots - 1;
-    const activePrize = state.prizeText || roundDef.defaultPrize;
+    const activePrize = state.prizeText || getSlotDefaultPrize(state.currentRound, slotIdx);
     const spinMs = customDuration || (state.fastSpin ? 480 : 1450);
 
     setToast(`${roundDef.shortTitle} (${slotIdx + 1}/${roundDef.slots}) 추첨 진행 중…`);
     await animateReelToWinner(stats.eligible, winnerName, spinMs);
 
-    const entry = { name: winnerName, prize: activePrize, round: state.currentRound };
-    if (targetSlotIndex !== null) roundList[targetSlotIndex] = entry;
-    else roundList.push(entry);
+    const email = state.entrantEmails[winnerName.toLowerCase()] || "";
+    const entry = { name: winnerName, email, prize: activePrize, round: state.currentRound };
+    roundList[slotIdx] = entry;
+
+    // Auto-advance headline to the next unfilled slot's assigned prize
+    const nextIdx = nextSlotIndex(roundList);
+    if (nextIdx < roundDef.slots) {
+      const nextPrize = nextPrizeFor(state.currentRound);
+      if (nextPrize) {
+        state.prizeText = nextPrize;
+        state.roundPrizes[state.currentRound] = nextPrize;
+      }
+    }
 
     saveState(); playFanfareSound(isGrand); burstGoldConfetti(isGrand ? 115 : 68); renderUI();
     setToast(`당첨 확정 [${slotIdx + 1}/${roundDef.slots}]: ${winnerName} (${activePrize})`);
@@ -373,11 +466,15 @@
     if (isSpinning) return;
     const roundList = state.winners[state.currentRound];
     const prev = roundList[slotIdx];
-    if (!prev) return;
+    if (!prev?.name) return;
     state.excludedNoShows.push(prev.name);
-    roundList.splice(slotIdx, 1);
+    const prize = prev.prize || getSlotDefaultPrize(state.currentRound, slotIdx);
+    roundList[slotIdx] = { prize };
+    const canRedraw = getPoolStats().eligible.length > 0;
+    state.prizeText = canRedraw ? prize : nextPrizeFor(state.currentRound);
+    state.roundPrizes[state.currentRound] = state.prizeText;
     saveState();
-    if (getPoolStats().eligible.length === 0) {
+    if (!canRedraw) {
       $("reelCabinet").classList.remove("is-winner");
       $("reelMainText").textContent = "NO ELIGIBLE LEFT";
       setToast(`노쇼 제외(${prev.name}) 완료 — 남은 추첨 인원이 없습니다.`, true);
@@ -385,55 +482,94 @@
       return;
     }
     isSpinning = true; renderUI();
-    try { await drawSingleSlot(null, state.fastSpin ? 450 : 1200); } finally { isSpinning = false; renderUI(); }
+    try { await drawSingleSlot(slotIdx, state.fastSpin ? 450 : 1200); } finally { isSpinning = false; renderUI(); }
   }
 
-  async function syncEntrantsFromSheet() {
+  async function syncEntrantsFromSheet(opts = {}) {
+    const silent = Boolean(opts.silent);
     const apiUrl = EV && EV.apiUrl ? String(EV.apiUrl).trim() : "";
     if (!apiUrl) {
-      setToast("시트 API URL이 설정되지 않았습니다.", true);
+      if (!silent) setToast("시트 API URL이 설정되지 않았습니다.", true);
       return;
     }
     let token = "";
     try { token = sessionStorage.getItem(TOKEN_KEY) || ""; } catch {}
     if (!token) {
+      if (silent) return;
       token = window.prompt("Apps Script 관리자 토큰(ADMIN_EXPORT_TOKEN)을 입력하세요:") || "";
       token = token.trim();
       if (!token) return;
     }
     const btn = $("syncSheetBtn");
-    if (btn) { btn.disabled = true; btn.textContent = "불러오는 중..."; }
+    if (btn && !silent) { btn.disabled = true; btn.textContent = "불러오는 중..."; }
     try {
-      const url = `${apiUrl}?action=participants&token=${encodeURIComponent(token)}`;
+      const url = `${apiUrl}?action=luckydraw&token=${encodeURIComponent(token)}`;
       const res = await fetch(url, { redirect: "follow" });
       const json = await res.json();
       if (!json || json.ok === false) {
         if (json && json.code === "UNAUTHORIZED") {
           try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+          if (state.autoSync) {
+            state.autoSync = false;
+            stopAutoSync();
+            saveState();
+          }
         }
         throw new Error((json && json.error) || "명단 불러오기에 실패했습니다.");
       }
       try { sessionStorage.setItem(TOKEN_KEY, token); } catch {}
-      const list = Array.isArray(json.participants) ? json.participants : [];
+      const entries = Array.isArray(json.entries) ? json.entries : [];
+      const list = entries.length > 0
+        ? entries.map((e) => String(e.nickname || "").trim()).filter(Boolean)
+        : (Array.isArray(json.participants) ? json.participants : []);
+
+      entries.forEach((e) => {
+        const nick = String(e.nickname || "").trim();
+        const email = String(e.email || "").trim().toLowerCase();
+        if (nick && email) state.entrantEmails[nick.toLowerCase()] = email;
+      });
+
+      const prevCount = parseEntrants(state.entrantsRaw, true).uniqueList.length;
       state.entrantsRaw = list.join("\n");
-      $("entrantInput").value = state.entrantsRaw;
+      if (document.activeElement !== $("entrantInput")) $("entrantInput").value = state.entrantsRaw;
       saveState();
       renderUI();
-      setToast(`시트에서 고유 닉네임 ${list.length}명을 불러왔습니다.`);
+      const added = list.length - prevCount;
+      if (!silent) {
+        const srcLbl = json.source === "qa" ? "Q&A 시트" : "럭키드로우 시트";
+        setToast(`${srcLbl}에서 응모자 ${list.length}명을 불러왔습니다.`);
+      } else if (added > 0) {
+        setToast(`실시간 동기화: 신규 응모자 +${added}명 (총 ${list.length}명)`);
+      }
     } catch (err) {
-      setToast((err && err.message) || "시트 연동 중 오류가 발생했습니다.", true);
+      if (!silent) setToast((err && err.message) || "시트 연동 중 오류가 발생했습니다.", true);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "시트 명단 불러오기"; }
+      if (btn && !silent) { btn.disabled = false; btn.textContent = "시트 명단 불러오기"; }
+    }
+  }
+
+  function startAutoSync() {
+    stopAutoSync();
+    autoSyncTimer = setInterval(() => {
+      if (!isSpinning) syncEntrantsFromSheet({ silent: true });
+    }, 30000);
+  }
+
+  function stopAutoSync() {
+    if (autoSyncTimer) {
+      clearInterval(autoSyncTimer);
+      autoSyncTimer = null;
     }
   }
 
   function switchRound(roundNum) {
     if (isSpinning || !ROUNDS[roundNum]) return;
     state.currentRound = roundNum;
-    state.prizeText = state.roundPrizes[roundNum] || ROUNDS[roundNum].defaultPrize;
+    const rList = state.winners[roundNum] || [];
+    state.prizeText = nextPrizeFor(roundNum);
+    state.roundPrizes[roundNum] = state.prizeText;
     $("reelCabinet").classList.remove("is-winner");
-    const rList = state.winners[roundNum];
-    $("reelMainText").textContent = rList.length > 0 ? rList[rList.length - 1].name : "READY TO DRAW";
+    $("reelMainText").textContent = rList.findLast(w => w?.name)?.name || shown("READY TO DRAW");
     saveState(); renderUI(); setToast(`${ROUNDS[roundNum].badge} 전환 완료`);
   }
 
@@ -476,7 +612,18 @@
         return `<option value="${escHtml(p)}">${escHtml(label)}</option>`;
       }).join("");
     }
-    $("syncSheetBtn")?.addEventListener("click", syncEntrantsFromSheet);
+    $("syncSheetBtn")?.addEventListener("click", () => syncEntrantsFromSheet({ silent: false }));
+    $("autoSyncCheck")?.addEventListener("change", (e) => {
+      state.autoSync = e.target.checked;
+      saveState();
+      if (state.autoSync) {
+        syncEntrantsFromSheet({ silent: false });
+        startAutoSync();
+      } else {
+        stopAutoSync();
+      }
+    });
+    if (state.autoSync) startAutoSync();
     $("sample30Btn").addEventListener("click", () => {
       state.entrantsRaw = SAMPLE_30.join("\n"); $("entrantInput").value = state.entrantsRaw;
       saveState(); renderUI(); setToast("리허설용 샘플 30명 명단 채우기 완료");
@@ -487,7 +634,7 @@
       saveState(); renderUI(); setToast(`중복 닉네임 ${rawList.length - uniqueList.length}건 제거 완료 (고유 ${uniqueList.length}명)`);
     });
     $("clearEntrantsBtn").addEventListener("click", () => {
-      state.entrantsRaw = ""; $("entrantInput").value = ""; saveState(); renderUI(); setToast("응모자 명단 비우기 완료");
+      state.entrantsRaw = ""; state.entrantEmails = {}; $("entrantInput").value = ""; saveState(); renderUI(); setToast("응모자 명단 비우기 완료");
     });
     $("autoDedupeCheck").addEventListener("change", (e) => { state.autoDedupe = e.target.checked; saveState(); renderUI(); });
     $("prizePresetSelect").addEventListener("change", (e) => {
@@ -501,19 +648,31 @@
 
     $("resetRoundBtn").addEventListener("click", () => {
       if (isSpinning) return;
-      state.winners[state.currentRound] = []; $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = "READY TO DRAW";
+      state.winners[state.currentRound] = [];
+      state.prizeText = getSlotDefaultPrize(state.currentRound, 0);
+      state.roundPrizes[state.currentRound] = state.prizeText;
+      $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = shown("READY TO DRAW");
       saveState(); renderUI(); setToast(`${ROUNDS[state.currentRound].shortTitle} 당첨 슬롯 초기화 완료`);
     });
     $("resetAllBtn").addEventListener("click", () => {
       if (isSpinning) return;
-      state.winners = { 1: [], 2: [], 3: [] }; state.excludedNoShows = [];
-      $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = "READY TO DRAW";
+      state.winners = { 1: [], 2: [], 3: [], 4: [] }; state.excludedNoShows = [];
+      for (const r of ROUND_IDS) state.roundPrizes[r] = getSlotDefaultPrize(r, 0);
+      state.prizeText = getSlotDefaultPrize(state.currentRound, 0);
+      $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = shown("READY TO DRAW");
       saveState(); renderUI(); setToast("전체 라운드 당첨 기록 및 노쇼 제외 목록 초기화 완료");
     });
     $("copyWinnersBtn").addEventListener("click", async () => {
       const lines = [];
-      for (const r of [1, 2, 3]) for (const w of state.winners[r] || []) lines.push(`[R${r}] ${w.name} — ${w.prize}`);
-      try { await navigator.clipboard.writeText(lines.join("\n") || "당첨자 없음"); setToast("당첨자 명단 클립보드 복사 완료"); }
+      for (const r of ROUND_IDS) {
+        const tag = r === 4 ? "FINAL" : `R${r}`;
+        for (const w of state.winners[r] || []) {
+          if (!w?.name) continue;
+          const email = w.email || state.entrantEmails[(w.name || "").toLowerCase()] || "이메일 미등록";
+          lines.push(`[${tag}] ${w.name} (${email}) — ${w.prize}`);
+        }
+      }
+      try { await navigator.clipboard.writeText(lines.join("\n") || "당첨자 없음"); setToast("당첨자+이메일 명단 클립보드 복사 완료"); }
       catch { setToast("클립보드 복사 권한 확인 필요"); }
     });
 
@@ -524,7 +683,7 @@
       if (k === "h") { e.preventDefault(); toggleDrawer(); }
       else if (e.code === "Space") { e.preventDefault(); handleSpinOne(); }
       else if (k === "m") { e.preventDefault(); state.muted = !state.muted; saveState(); renderUI(); }
-      else if (k === "1" || k === "2" || k === "3") { e.preventDefault(); switchRound(Number(k)); }
+      else if (k === "1" || k === "2" || k === "3" || k === "4") { e.preventDefault(); switchRound(Number(k)); }
       else if (e.key === "Escape") toggleDrawer(false);
     });
     renderUI();

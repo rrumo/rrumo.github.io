@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 — 통합 본방송 49장 GPU 스테이지 컨트롤러 (F11 전체화면 · 60fps 전환 · Act 그룹 진행바) */
+/* 발굴단 GOTY 2026 — 통합 본방송 GPU 스테이지 컨트롤러 (F11 전체화면 · 60fps 전환 · Act 그룹 진행바) */
 (function (W) {
   'use strict';
 
@@ -81,7 +81,8 @@
   /* 1. 1920x1080 Viewport Auto-Scale + Fullscreen (F11 / F) */
   let stageScale = 1;
   function fitStage() {
-    stageScale = Math.min(W.innerWidth / 1920, W.innerHeight / 1080);
+    const area = document.querySelector('.viewport');
+    stageScale = Math.min(area.clientWidth / 1920, area.clientHeight / 1080);
     stage.style.transform = `translate3d(-50%, -50%, 0) scale(${stageScale.toFixed(6)})`;
     if (slides[currentIdx] && slides[currentIdx].dataset.embedKind === 'roulette') {
       R.syncSharedOverlayBounds?.(slides[currentIdx]);
@@ -122,7 +123,7 @@
     document.body.classList.remove('cursor-idle');
     clearTimeout(cursorTimer);
     cursorTimer = W.setTimeout(() => {
-      if (!overviewOpen) document.body.classList.add('cursor-idle');
+      if (!overviewOpen && !W.GotyEditor.active) document.body.classList.add('cursor-idle');
     }, 1800);
   }
   W.addEventListener('pointermove', pokeCursor, { passive: true });
@@ -180,6 +181,7 @@
     const waveSvg = slide.querySelector('#s04WaveSvg');
     if (waveSvg && typeof waveSvg._replayWave === 'function') {
       waveSvg._replayWave();
+      W.GotyEditor.rebind(slide);
     }
 
     const commit = () => {
@@ -201,6 +203,8 @@
     if (typeof R.resetEmbedPool === 'function') R.resetEmbedPool();
     R.buildFullShow(deckEl, { useDemo: demoMode });
     slides = [...deckEl.querySelectorAll('.slide')];
+    W.GotyEditor.mount(slides, demoMode);
+    document.getElementById('overviewCount').textContent = slides.length;
     const COUNT = slides.length;
     if (demoBadgeEl) demoBadgeEl.hidden = !demoMode;
 
@@ -305,7 +309,8 @@
     if (prevSlide && prevSlide !== nextSlide) pauseSlideVideos(prevSlide);
 
     updateChromeFast(nextIdx);
-    triggerSlideSfx(nextSlide);
+    if (!W.GotyEditor.active) triggerSlideSfx(nextSlide);
+    W.GotyEditor.visit(nextIdx);
 
     if (instant || RM || !prevSlide || prevSlide === nextSlide || !K || typeof K.runCutTransition !== 'function') {
       if (prevSlide && prevSlide !== nextSlide) {
@@ -414,7 +419,9 @@
       .map(({ s, idx }) => {
         const isTbd = s.dataset.slot === 'tbd';
         const time = s.dataset.time || '';
-        const label = s.getAttribute('aria-label') || `슬라이드 ${idx + 1}`;
+        const safeLabel = document.createElement('span');
+        safeLabel.textContent = s.getAttribute('aria-label') || `슬라이드 ${idx + 1}`;
+        const label = safeLabel.innerHTML;
         return `
           <button type="button" class="ov-card ${idx === currentIdx ? 'is-current' : ''}" data-ov-go="${idx}">
             <div class="ov-card__top">
@@ -488,6 +495,7 @@
   });
 
   W.addEventListener('keydown', (e) => {
+    if (W.GotyEditor.active || e.defaultPrevented) return;
     if (e.key === 'F11') {
       e.preventDefault();
       toggleFullscreen();
@@ -511,6 +519,17 @@
       return;
     }
 
+    if (e.key.toLowerCase() === 'e' && !e.ctrlKey && !e.altKey && !e.metaKey && !document.body.classList.contains('obs-clean')) {
+      e.preventDefault();
+      W.GotyEditor.open();
+      return;
+    }
+    const video = slides[currentIdx]?.querySelector('video');
+    if (video && (e.key === ' ' || e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      if (!e.repeat) video.paused ? video.play().catch(() => {}) : video.pause();
+      return;
+    }
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
       e.preventDefault();
       next();
@@ -554,7 +573,7 @@
   W.addEventListener(
     'wheel',
     (e) => {
-      if (overviewOpen || e.target.closest('.overview-grid')) return;
+      if (W.GotyEditor.active || overviewOpen || e.target.closest('.overview-grid')) return;
       const now = performance.now();
       if (now - lastWheelAt < 260) return;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -602,14 +621,18 @@
     }
   }
 
-  /* 10. Initial Slide Boot (?slide=1..49 or #sN) */
+  /* 10. Initial Slide Boot (?slide=1..50 or #sN) */
   let startSlide = 0;
   const qSlide = Number(params.get('slide'));
   if (qSlide >= 1) startSlide = qSlide - 1;
   else if (/^#s(\d+)$/i.test(W.location.hash)) {
     startSlide = Math.max(0, Number(W.location.hash.slice(2)) - 1);
   }
+  W.GotyEditor.setup({fitStage, stopAllSfx, closeOverview: () => toggleOverview(false),
+    move: (idx) => { if (currentIdx !== idx) goTo(idx, {instant:true}); },
+    getIndex: () => currentIdx});
   mountDeck(startSlide);
+  if (params.get('edit') === '1' && !document.body.classList.contains('obs-clean')) W.GotyEditor.open();
 
   W.LiveOBS = {
     goTo,

@@ -1,0 +1,50 @@
+/* 우아한 세리프 · Pear Type Foundry · https://noonnu.cc/font_page/1800 */
+@font-face {
+  font-family: 'Grace Serif';
+  font-style: normal;
+  font-weight: 1 500;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/GraceSerif-Regular.woff2') format('woff2'),
+       local('Grace Serif Regular'), local('GraceSerif-Regular');
+}
+
+@font-face {
+  font-family: 'Grace Serif';
+  font-style: normal;
+  font-weight: 501 1000;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/GraceSerif-Bold.woff2') format('woff2'),
+       local('Grace Serif Bold'), local('GraceSerif-Bold');
+}
+
+/* 세창감정체 · Design 세창 · https://noonnu.cc/font_page/2056 */
+@font-face {
+  font-family: 'SC Jaemi Cut';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@font-512/font-512/세창감정체.woff2') format('woff2'),
+       local('SC Jaemi Cut'), local('SCJaemiCut-Regular');
+}
+
+/* GS혜자로운체 · GS리테일 · https://noonnu.cc/font_page/1984 */
+@font-face {
+  font-family: 'GS HYEJAROUN TTF';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610102356@gs/gs/GSHYEJAROUNTTF-Bold.woff2') format('woff2'),
+       local('GS HYEJAROUN TTF Bold'), local('GSHYEJAROUNTTF-Bold');
+}
+
+:root {
+  /* 우아한 세리프에 없는 영문은 숫자와 같은 서체로 표시함. */
+  --font-display: 'Grace Serif', 'SC Jaemi Cut', 'GS HYEJAROUN TTF', 'Malgun Gothic', sans-serif;
+  --font-num: 'SC Jaemi Cut', 'GS HYEJAROUN TTF', 'Malgun Gothic', sans-serif;
+  --font-sans: 'GS HYEJAROUN TTF', 'SC Jaemi Cut', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  --font-body: var(--font-sans);
+}
+
+:where(button, input, textarea, select) {
+  font-family: inherit;
+}

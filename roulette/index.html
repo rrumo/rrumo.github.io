@@ -7,9 +7,11 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/balguldan-logo.webp" type="image/webp">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-  <link rel="stylesheet" href="styles.css?v=53ad8edf">
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/GraceSerif-Bold.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@font-512/font-512/세창감정체.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/Project-Noonnu/2610102356@gs/gs/GSHYEJAROUNTTF-Bold.woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/fonts/award-fonts.css?v=452dac64" />
+  <link rel="stylesheet" href="styles.css?v=4eb1f0d5">
 </head>
 <body>
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
@@ -27,8 +29,11 @@
         <button type="button" class="round-tab" id="roundTab2" data-round="2">
           <span class="rt-code">ROUND 2</span>
         </button>
-        <button type="button" class="round-tab is-finale" id="roundTab3" data-round="3">
+        <button type="button" class="round-tab" id="roundTab3" data-round="3">
           <span class="rt-code">ROUND 3</span>
+        </button>
+        <button type="button" class="round-tab is-finale" id="roundTab4" data-round="4">
+          <span class="rt-code">FINAL</span>
         </button>
       </nav>
 
@@ -48,7 +53,7 @@
     </header>
 
     <section class="reel-section" aria-label="슬롯 추첨기">
-      <h1 class="prize-headline" id="stagePrizeTitle">풋볼 매니저 27 콘솔 (PS5)</h1>
+      <h1 class="prize-headline" id="stagePrizeTitle">기적의 분식집 스팀키</h1>
       <div class="reel-cabinet" id="reelCabinet">
         <div class="reel-pointer left" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><polygon points="4,3 17,10 4,17"/></svg>
@@ -71,7 +76,7 @@
 
     <section class="slots-section" aria-label="라운드 당첨자 슬롯">
       <div class="slots-header">
-        <span class="slots-title" id="slotsSectionTitle">당첨자 0 / 3</span>
+        <span class="slots-title" id="slotsSectionTitle">당첨자 0 / 5</span>
       </div>
       <div class="winner-slots" id="winnerSlotsGrid"></div>
     </section>
@@ -89,16 +94,20 @@
     <div class="drawer-body">
       <div class="drawer-group">
         <div class="group-label-row">
-          <label for="entrantInput">1. 구글폼 닉네임 열 붙여넣기 (줄바꿈 구분)</label>
+          <label for="entrantInput">1. 럭키드로우 응모 명단 (시트 자동 연동 또는 복붙)</label>
           <span class="count-strip">입력 <b id="rawCountLabel">0</b> · 고유 <b id="uniqueCountLabel">0</b> · 대상 <b id="eligibleCountLabel">0</b>명</span>
         </div>
-        <textarea id="entrantInput" rows="6" placeholder="구글 시트 닉네임 열 전체 복사 후 붙여넣기&#10;예:&#10;발굴단원_루모&#10;세가의아들"></textarea>
+        <textarea id="entrantInput" rows="6" placeholder="상단 [시트 명단 불러오기]를 누르거나 시트 닉네임·이메일 열을 붙여넣으세요&#10;(방송 화면에는 닉네임만 표시되며 이메일은 당첨자 복사 시 내부 출력)"></textarea>
         <div class="btn-row">
           <button type="button" class="sm-btn gold-fill" id="syncSheetBtn">시트 명단 불러오기</button>
           <button type="button" class="sm-btn" id="sample30Btn">샘플 30명</button>
           <button type="button" class="sm-btn" id="dedupeBtn">중복 제거</button>
           <button type="button" class="sm-btn" id="clearEntrantsBtn">비우기</button>
         </div>
+        <label class="check-row">
+          <input type="checkbox" id="autoSyncCheck">
+          <span>30초마다 시트 신규 응모자 자동 동기화 (실시간 생방송 모드)</span>
+        </label>
         <label class="check-row">
           <input type="checkbox" id="autoDedupeCheck" checked>
           <span>중복 제출 닉네임 자동 1회 통합</span>
@@ -108,20 +117,24 @@
       <div class="drawer-group">
         <label for="prizePresetSelect">2. 경품 선택 및 문구 편집</label>
         <select id="prizePresetSelect">
-          <option value="GTA6 듀얼센스">[1등] GTA6 듀얼센스</option>
+          <option value="GTA6 듀얼센스">[피날레 1등] GTA6 듀얼센스</option>
           <option value="메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)">메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)</option>
           <option value="귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션">귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션</option>
           <option value="용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)">용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)</option>
           <option value="스튜피드 네버 다이즈 (PS5)">스튜피드 네버 다이즈 (PS5)</option>
           <option value="풋볼 매니저 27 콘솔 (PS5)">풋볼 매니저 27 콘솔 (PS5)</option>
+          <option value="CDPR 사이버펑크 엣지러너 2 음료 패키지">CDPR 사이버펑크 엣지러너 2 음료 패키지</option>
+          <option value="게임발굴단 머그컵">게임발굴단 머그컵</option>
+          <option value="기적의 분식집 스팀키">기적의 분식집 스팀키</option>
+          <option value="썸썸편의점 스팀키">썸썸편의점 스팀키</option>
         </select>
-        <input type="text" id="prizeCustomInput" aria-label="경품명 자유 입력" value="풋볼 매니저 27 콘솔 (PS5)" placeholder="경품명 자유 입력">
+        <input type="text" id="prizeCustomInput" aria-label="경품명 자유 입력" value="기적의 분식집 스팀키" placeholder="경품명 자유 입력">
       </div>
 
       <div class="drawer-group">
         <div class="group-label-row">
-          <span>3. 당첨 기록 관리 (라운드 간 자동 중복 배제)</span>
-          <button type="button" class="sm-btn" id="copyWinnersBtn">당첨 명단 복사</button>
+          <span>3. 당첨 기록 관리 (화면엔 닉네임만, 복사 시 이메일 포함)</span>
+          <button type="button" class="sm-btn" id="copyWinnersBtn">당첨자+이메일 복사</button>
         </div>
         <div class="all-winners-box" id="allWinnersBox">아직 추첨된 당첨자 없음</div>
 
@@ -142,7 +155,7 @@
       <div class="hotkey-bar">
         <span><kbd>H</kbd> 서랍 토글</span>
         <span><kbd>Space</kbd> 1명 추첨</span>
-        <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 라운드</span>
+        <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 라운드</span>
         <span><kbd>M</kbd> 효과음</span>
       </div>
     </div>
@@ -150,7 +163,7 @@
 
   <div class="roulette-toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="../shared/event-config.js?v=9e588524"></script>
-  <script src="app.js?v=49bbec79"></script>
+  <script src="../shared/event-config.js?v=816b08cc"></script>
+  <script src="app.js?v=f49ac06f"></script>
 </body>
 </html>

@@ -1,25 +1,3 @@
-@font-face {
-  font-family: 'SeoulAlrim';
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Bold.woff2') format('woff2'), local('SeoulAlrimTTF-Bold');
-}
-@font-face {
-  font-family: 'SeoulAlrim';
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Heavy.woff2') format('woff2'), local('SeoulAlrimTTF-Heavy');
-}
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2') format('woff2'), local('Paperlogy 9Black');
-}
-
 :root {
   --obsidian: #08080a;
   --obsidian-2: #121216;
@@ -34,9 +12,6 @@
   --smoke: #b6b1a6;
   --line: rgba(255, 255, 255, 0.16);
   --line-gold: rgba(229, 184, 75, 0.48);
-  --font-display: 'SeoulAlrim', 'Paperlogy', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-num: 'Paperlogy', 'SeoulAlrim', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -408,6 +383,43 @@ body.drawer-closed #muteBtn {
   gap: 18px;
 }
 
+.winner-slots[data-cols="5"] {
+  gap: 12px;
+}
+
+.winner-slots[data-cols="5"] .slot-card {
+  padding: 14px 16px;
+  min-height: 108px;
+}
+
+.winner-slots[data-cols="5"] .slot-winner-name {
+  font-size: 22px;
+}
+
+.winner-slots[data-cols="5"] .slot-prize-sub {
+  font-size: 12.5px;
+}
+
+.winner-slots[data-cols="1"] {
+  max-width: 580px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.winner-slots[data-cols="1"] .slot-card {
+  padding: 20px 28px;
+  min-height: 124px;
+  text-align: center;
+}
+
+.winner-slots[data-cols="1"] .slot-winner-name {
+  font-size: 36px;
+}
+
+.winner-slots[data-cols="1"] .slot-prize-sub {
+  font-size: 16px;
+}
+
 .slot-card {
   position: relative;
   padding: 18px 22px;
@@ -495,6 +507,11 @@ body.drawer-closed #muteBtn {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.slot-prize-sub.is-planned {
+  color: rgba(182, 177, 166, 0.56);
+  font-weight: 500;
 }
 
 /* OPERATOR SETUP DRAWER */
@@ -701,20 +718,24 @@ kbd {
 .roulette-toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
-  transform: translate(-50%, 16px);
-  padding: 10px 20px;
+  top: 76px;
+  transform: translate(-50%, -12px);
+  padding: 9px 18px;
   border-radius: 6px;
   border: 1.5px solid var(--gold);
-  background: #121114;
+  background: rgba(18, 17, 20, 0.96);
   color: var(--gold-hi);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
   opacity: 0;
   pointer-events: none;
   z-index: 80;
   transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+body.is-embed .roulette-toast {
+  top: 10px;
 }
 
 .roulette-toast.show {

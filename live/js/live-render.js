@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 — 통합 본방송 49장 풀 슬라이드 렌더러 (오프닝 · 리캡 15장 · 6부문×4단계 · 3회 룰렛 · Q&A · 클로징)
+/* 발굴단 GOTY 2026 — 통합 본방송 슬라이드 렌더러 (오프닝 · 리캡 15장 · 6부문×4단계 · 4회 추첨 · Q&A · 클로징)
    Editorial Broadcast Architecture · Asymmetric Podiums · Unobstructed Media · Distinct GOTY Finale */
 (function (W) {
   'use strict';
@@ -66,7 +66,7 @@
       { t: '21:20', name: '럭키드로우 ROUND 1', dur: '5분', tone: 'draw' },
       { t: '21:25', name: '시상식 후반 3부문 & 2026 GOTY 대상', dur: '40분', tone: 'climax' },
       { t: '22:05', name: '럭키드로우 ROUND 2', dur: '5분', tone: 'draw' },
-      { t: '22:10', name: '시청자 Q&A · ROUND 3 · 클로징', dur: '20분', tone: 'base' },
+      { t: '22:10', name: '시청자 Q&A · ROUND 3 · 클로징 · 파이널 추첨', dur: '20분', tone: 'base' },
     ];
     return `
       <div class="ls-rundown-grid">
@@ -96,7 +96,7 @@
           <div class="ls-part-block">
             <span class="ls-part-block__num">3부</span>
             <h3>Q&amp;A &amp; 럭키드로우</h3>
-            <p>시청자 질문 토크와 3라운드 총 10명 경품 추첨</p>
+            <p>시청자 질문 토크와 4라운드 총 15명 경품 추첨</p>
           </div>
         </aside>
       </div>`;
@@ -144,18 +144,19 @@
         ${renderEditorialRundown()}
       </section>`);
 
-    /* S03: 럭키드로우 응모 안내 (가짜 QR 제거 · 타이포 중심 추첨 구조) */
+    /* S03: 럭키드로우 응모 안내 (4라운드 5·5·4·1 총 15명) */
     const gw = slots.giveaway;
     const hasFormUrl = Boolean(gw.formShortUrl && gw.formShortUrl.trim());
     const hasQrImg = Boolean(gw.qrImageSrc && gw.qrImageSrc.trim());
-    const r1 = (gw.rounds && gw.rounds[1]) || { time: '21:20', slots: 3 };
-    const r2 = (gw.rounds && gw.rounds[2]) || { time: '22:05', slots: 3 };
+    const r1 = (gw.rounds && gw.rounds[1]) || { time: '21:20', slots: 5 };
+    const r2 = (gw.rounds && gw.rounds[2]) || { time: '22:05', slots: 5 };
     const r3 = (gw.rounds && gw.rounds[3]) || { time: '22:18', slots: 4 };
-    const totalLuckySlots = (r1.slots || 3) + (r2.slots || 3) + (r3.slots || 4);
+    const r4 = (gw.rounds && gw.rounds[4]) || { time: '22:30', slots: 1 };
+    const totalLuckySlots = (r1.slots || 5) + (r2.slots || 5) + (r3.slots || 4) + (r4.slots || 1);
 
     html.push(`
       <section class="slide slide--gold" data-act="opening" data-time="20:06" data-slot="${hasFormUrl && hasQrImg ? 'ready' : 'tbd'}" data-surface="gold" data-cut="slash-gold" data-ribbon="LUCKY DRAW" aria-label="럭키드로우 응모 안내">
-        ${renderHeader(K, '럭키드로우 응모 안내', '실시간 방송 시청자 대상 3라운드 경품 추첨')}
+        ${renderHeader(K, '럭키드로우 응모 안내', '실시간 방송 시청자 대상 4라운드 경품 추첨')}
         <div class="ls-giveaway-layout">
           <div class="ls-giveaway-grid">
             <div class="ls-entry-panel k-pop" style="--d:120ms">
@@ -167,7 +168,7 @@
               <div class="ls-entry-copy">
                 <span class="ls-entry-copy__label">${hasFormUrl ? '응모 링크' : '참여 방법'}</span>
                 <strong class="ls-entry-copy__main">${hasFormUrl ? esc(gw.formShortUrl) : '유튜브 채팅 고정 댓글 · 설명란 링크'}</strong>
-                <p class="ls-entry-copy__sub">유튜브 닉네임 1회 제출 · 라운드 간 중복 당첨 자동 제외</p>
+                <p class="ls-entry-copy__sub">유튜브 닉네임과 이메일 입력 · 중복 당첨 제외</p>
               </div>
             </div>
 
@@ -179,18 +180,23 @@
               <div class="ls-rounds-list">
                 <div class="ls-round-row">
                   <span class="ls-round-row__code">ROUND 1</span>
-                  <span class="ls-round-row__time">${esc(r1.time)}</span>
+                  <span class="ls-round-row__time">${esc(r1.time)} · 스팀키 2종 · 총 5개</span>
                   <strong class="ls-round-row__count">${r1.slots}명</strong>
                 </div>
                 <div class="ls-round-row">
                   <span class="ls-round-row__code">ROUND 2</span>
-                  <span class="ls-round-row__time">${esc(r2.time)}</span>
+                  <span class="ls-round-row__time">${esc(r2.time)} · 콘솔 패키지 5종</span>
                   <strong class="ls-round-row__count">${r2.slots}명</strong>
                 </div>
-                <div class="ls-round-row ls-round-row--finale">
-                  <span class="ls-round-row__code">ROUND 3 · 피날레</span>
-                  <span class="ls-round-row__time">${esc(r3.time)} · GTA6 듀얼센스</span>
+                <div class="ls-round-row">
+                  <span class="ls-round-row__code">ROUND 3</span>
+                  <span class="ls-round-row__time">${esc(r3.time)} · 엣지러너2 · 머그컵</span>
                   <strong class="ls-round-row__count">${r3.slots}명</strong>
+                </div>
+                <div class="ls-round-row ls-round-row--finale">
+                  <span class="ls-round-row__code">FINAL · 피날레</span>
+                  <span class="ls-round-row__time">클로징 직후 · GTA6 듀얼센스</span>
+                  <strong class="ls-round-row__count">${r4.slots}명</strong>
                 </div>
               </div>
             </div>
@@ -392,7 +398,7 @@
           ${
             hasVideo
               ? `<div class="ls-video-full k-pop" style="--d:80ms">
-                   <video class="ls-video-el" controls preload="metadata" ${vSlot.posterSrc ? `poster="${esc(vSlot.posterSrc)}"` : ''} src="${esc(vSlot.videoSrc)}"></video>
+                   <video class="ls-video-el" playsinline controls preload="none" aria-label="${esc(catTitle)} 시상 영상" ${vSlot.posterSrc ? `poster="${esc(vSlot.posterSrc)}"` : ''} src="${esc(vSlot.videoSrc)}"></video>
                  </div>`
               : `<div class="ls-bumper-ghost" aria-hidden="true">${esc(cat.indexLabel)}</div>
                  <div class="ls-cat-bumper">
@@ -573,13 +579,15 @@
     function renderRouletteSlide(roundNum, actId) {
       const rInfo = (slots.giveaway && slots.giveaway.rounds && slots.giveaway.rounds[roundNum]) || {
         time: '21:20',
-        slots: roundNum === 3 ? 4 : 3,
+        slots: roundNum === 4 ? 1 : roundNum === 3 ? 4 : 5,
       };
-      const isFinale = roundNum === 3;
+      const isFinale = roundNum === 4;
+      const slideTitle = isFinale ? '럭키드로우 FINAL' : `럭키드로우 ROUND ${roundNum}`;
+      const statRight = isFinale ? 'GTA6 듀얼센스 · 1명' : `${rInfo.slots}명 추첨`;
 
       html.push(`
-        <section class="slide ${isFinale ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-embed-slide" data-act="${actId}" data-time="${esc(rInfo.time)}" data-embed-kind="roulette" data-roulette-round="${roundNum}" data-surface="obsidian" data-cut="slash-gold" data-ribbon="" aria-label="럭키드로우 ROUND ${roundNum}">
-          ${renderHeader(K, `럭키드로우 ROUND ${roundNum}`, '', `${rInfo.slots}명 추첨`)}
+        <section class="slide ${isFinale ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-embed-slide" data-act="${actId}" data-time="${esc(rInfo.time)}" data-embed-kind="roulette" data-roulette-round="${roundNum}" data-surface="obsidian" data-cut="slash-gold" data-ribbon="" aria-label="${esc(slideTitle)}">
+          ${renderHeader(K, slideTitle, '', statRight)}
           <div class="ls-embed-stage k-pop" style="--d:110ms" data-roulette-box="${roundNum}"></div>
         </section>`);
     }
@@ -596,7 +604,7 @@
     if (categories[5]) renderCategoryStage(categories[5], 'awards-2', '21:51', 'obsidian');
     renderRouletteSlide(2, 'awards-2');
 
-    /* ==================== ACT 5: Q&A (ASK THE CAST) · 럭키드로우 ROUND 3 · 클로징 ==================== */
+    /* ==================== ACT 5: Q&A (ASK THE CAST) · 럭키드로우 ROUND 3 · 클로징 · FINAL ==================== */
 
     /* S47: 시청자 Q&A (?clean=1&embed=1로 이중 헤더 제거) */
     const qa = slots.qaSession || { embedUrl: '' };
@@ -628,6 +636,9 @@
           </div>
         </div>
       </section>`);
+
+    /* S50 (최종 페이지): 클로징 '감사합니다!' 뒤 피날레 스페셜 럭키드로우 — GTA6 듀얼센스 1명 */
+    renderRouletteSlide(4, 'finale');
 
     deckEl.innerHTML = html.join('');
     if (RB && typeof RB.bindRecapWidgets === 'function') {
@@ -662,6 +673,7 @@
       if (!win || win.__liveBridgeBound) return;
       win.__liveBridgeBound = true;
       win.addEventListener('keydown', (e) => {
+        if (W.GotyEditor?.active) return;
         if (e.key === 'F11') {
           e.preventDefault();
           W.LiveOBS?.toggleFullscreen();

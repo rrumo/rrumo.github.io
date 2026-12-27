@@ -29,13 +29,30 @@
         return;
       }
 
+      if (p === "closed" && mode === "compact") {
+        if (el.tagName === "A") {
+          el.href = "luckydraw/";
+          el.removeAttribute("target");
+          el.removeAttribute("rel");
+        }
+        el.textContent = "럭키드로우";
+        el.removeAttribute("aria-disabled");
+        el.classList.remove("is-phase-disabled");
+        return;
+      }
+
       if (p === "live") {
         if (el.tagName === "A") {
-          el.href = EV.youtubeChannelUrl;
-          el.target = "_blank";
-          el.rel = "noopener";
+          el.href = mode === "compact" ? "luckydraw/" : EV.youtubeChannelUrl;
+          if (mode === "compact") {
+            el.removeAttribute("target");
+            el.removeAttribute("rel");
+          } else {
+            el.target = "_blank";
+            el.rel = "noopener";
+          }
         }
-        el.textContent = mode === "compact" ? "LIVE" : "라이브 보러가기 →";
+        el.textContent = mode === "compact" ? "럭키드로우" : "라이브 보러가기 →";
         el.removeAttribute("aria-disabled");
         el.classList.remove("is-phase-disabled");
         return;

@@ -1,4 +1,4 @@
-/* 발굴단 GOTY 2026 — 통합 본방송 49장 풀 슬라이드 전용 스타일
+/* 발굴단 GOTY 2026 — 통합 본방송 슬라이드 전용 스타일
    Architecture: Editorial Broadcast Hierarchy · Zero Bento Slop · Zero Colored Glow Shadows · >=1.5px Crisp Lines */
 
 /* ===== OPERATOR TOP CHROME (Act-Grouped Progress Bar · H / ?obs=1 완전 숨김) ===== */
@@ -586,7 +586,7 @@ body.obs-clean .slide {
 }
 
 .ls-rounds-hero {
-  padding-bottom: 24px;
+  padding-bottom: 18px;
   border-bottom: 2.5px solid var(--ink-black);
 }
 
@@ -597,9 +597,9 @@ body.obs-clean .slide {
 }
 
 .ls-rounds-hero__num {
-  margin-top: 8px;
+  margin-top: 6px;
   font-family: var(--font-num);
-  font-size: 118px;
+  font-size: 108px;
   font-weight: 900;
   line-height: 0.96;
   color: var(--ink-black);
@@ -607,23 +607,23 @@ body.obs-clean .slide {
 
 .ls-rounds-hero__num small {
   font-family: var(--font-display);
-  font-size: 44px;
+  font-size: 40px;
   margin-left: 12px;
 }
 
 .ls-rounds-list {
   flex: 1;
   display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
 }
 
 .ls-round-row {
-  padding: 16px 20px;
+  padding: 12px 20px;
   border-bottom: 1.5px solid var(--line-on-gold-strong);
   display: grid;
-  grid-template-columns: 280px 1fr auto;
+  grid-template-columns: 270px 1fr auto;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 
 .ls-round-row:last-child {
@@ -635,12 +635,12 @@ body.obs-clean .slide {
   color: var(--ink-white);
   border-radius: var(--r-frame);
   border-bottom: 0;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .ls-round-row__code {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 900;
   color: var(--ink-black);
 }
@@ -650,7 +650,7 @@ body.obs-clean .slide {
 }
 
 .ls-round-row__time {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   color: rgba(12, 11, 9, 0.78);
 }
@@ -661,7 +661,7 @@ body.obs-clean .slide {
 
 .ls-round-row__count {
   font-family: var(--font-num);
-  font-size: 42px;
+  font-size: 38px;
   font-weight: 900;
   color: var(--ink-black);
 }
@@ -1176,7 +1176,7 @@ body.obs-clean .slide {
   line-height: 1.32;
   text-align: center;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: keep-all;

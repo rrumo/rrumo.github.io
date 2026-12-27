@@ -6,6 +6,7 @@
   const SCHEDULE = {
     voteOpenAt: "2026-12-14T00:00:00+09:00",
     voteCloseAt: "2026-12-21T23:59:59+09:00",
+    luckyDrawCloseAt: "2026-12-30T23:59:59+09:00",
     liveStartAt: "2026-12-30T20:00:00+09:00",
     liveEndAt: "2026-12-30T22:30:00+09:00",
     liveDateUtc: [2026, 11, 30], // JS month 0-indexed (11 = Dec)
@@ -93,16 +94,30 @@
         id: 1,
         badge: "ROUND 1",
         shortTitle: "ROUND 1",
-        slots: 3,
-        defaultPrize: "풋볼 매니저 27 콘솔 (PS5)",
+        slots: 5,
+        defaultPrize: "기적의 분식집 스팀키",
+        slotPrizes: [
+          "기적의 분식집 스팀키",
+          "기적의 분식집 스팀키",
+          "기적의 분식집 스팀키",
+          "썸썸편의점 스팀키",
+          "썸썸편의점 스팀키"
+        ],
         hasGrandSlot: false
       },
       2: {
         id: 2,
         badge: "ROUND 2",
         shortTitle: "ROUND 2",
-        slots: 3,
+        slots: 5,
         defaultPrize: "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)",
+        slotPrizes: [
+          "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)",
+          "귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션",
+          "용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)",
+          "스튜피드 네버 다이즈 (PS5)",
+          "풋볼 매니저 27 콘솔 (PS5)"
+        ],
         hasGrandSlot: false
       },
       3: {
@@ -110,7 +125,22 @@
         badge: "ROUND 3",
         shortTitle: "ROUND 3",
         slots: 4,
+        defaultPrize: "CDPR 사이버펑크 엣지러너 2 음료 패키지",
+        slotPrizes: [
+          "CDPR 사이버펑크 엣지러너 2 음료 패키지",
+          "게임발굴단 머그컵",
+          "게임발굴단 머그컵",
+          "게임발굴단 머그컵"
+        ],
+        hasGrandSlot: false
+      },
+      4: {
+        id: 4,
+        badge: "FINAL",
+        shortTitle: "ROUND 4 · FINAL",
+        slots: 1,
         defaultPrize: "GTA6 듀얼센스",
+        slotPrizes: ["GTA6 듀얼센스"],
         hasGrandSlot: true
       }
     },
@@ -121,7 +151,23 @@
       "귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션",
       "용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)",
       "스튜피드 네버 다이즈 (PS5)",
-      "풋볼 매니저 27 콘솔 (PS5)"
+      "풋볼 매니저 27 콘솔 (PS5)",
+      "CDPR 사이버펑크 엣지러너 2 음료 패키지",
+      "게임발굴단 머그컵",
+      "기적의 분식집 스팀키",
+      "썸썸편의점 스팀키"
+    ],
+    prizeCatalog: [
+      { name: "GTA6 듀얼센스", qty: 1, round: 4, grand: true },
+      { name: "메타포 리판타지오 초회 특전판 (닌텐도 스위치 2)", qty: 1, round: 2 },
+      { name: "귀멸의 칼날 히노카미 혈풍담 2 닌텐도 스위치 2 에디션", qty: 1, round: 2 },
+      { name: "용과 같이 극 3 초회 특전판 (닌텐도 스위치 2)", qty: 1, round: 2 },
+      { name: "스튜피드 네버 다이즈 (PS5)", qty: 1, round: 2 },
+      { name: "풋볼 매니저 27 콘솔 (PS5)", qty: 1, round: 2 },
+      { name: "CDPR 사이버펑크 엣지러너 2 음료 패키지", qty: 1, round: 3 },
+      { name: "게임발굴단 머그컵", qty: 3, round: 3 },
+      { name: "기적의 분식집 스팀키", qty: 3, round: 1 },
+      { name: "썸썸편의점 스팀키", qty: 2, round: 1 }
     ]
   };
 
@@ -178,6 +224,7 @@
 
   W.BALGULDAN_EVENT = {
     siteUrl: "https://balguldan.me",
+    luckyDrawUrl: "https://balguldan.me/luckydraw/",
     youtubeChannelUrl: "https://www.youtube.com/@%EA%B2%8C%EC%9E%84%EB%B0%9C%EA%B5%B4%EB%8B%A8_official",
     apiUrl: "https://script.google.com/macros/s/AKfycbymLxTeNlPGUiIFZ4NfDrh61JndWB1isS9JoU1I97KjEIrI3ltj3SPuVkQ9Zrp9HUtg/exec",
     schedule: SCHEDULE,

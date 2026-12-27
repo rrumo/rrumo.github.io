@@ -109,16 +109,17 @@
     },
 
     /**
-     * 럭키드로우 응모 링크 · QR · 당첨 확정 규칙 (D-1 구글폼 생성 후 입력)
+     * 럭키드로우 응모 링크 · QR · 당첨 확정 규칙 (balguldan.me/luckydraw/ 직결)
      */
     giveaway: {
-      formShortUrl: '', // 예: 'https://forms.gle/AbCdEf123'
-      qrImageSrc: '',   // 예: 'assets/qr-luckydraw.png'
+      formShortUrl: 'balguldan.me/luckydraw',
+      qrImageSrc: 'assets/qr-luckydraw.png',
       survivalRule: '호명 직후 60초 이내 유튜브 실시간 채팅 인증 필수 (미응답 시 즉시 재추첨)',
       rounds: {
-        1: { time: '21:20', slots: 3, label: 'ROUND 1' },
-        2: { time: '22:05', slots: 3, label: 'ROUND 2' },
+        1: { time: '21:20', slots: 5, label: 'ROUND 1' },
+        2: { time: '22:05', slots: 5, label: 'ROUND 2' },
         3: { time: '22:18', slots: 4, label: 'ROUND 3' },
+        4: { time: '22:30', slots: 1, label: 'FINAL', isGrandFinale: true },
       },
     },
 
@@ -159,12 +160,12 @@
      * - videoSrc에 MP4 경로를 넣으면: 슬라이드 내 풀스크린 <video> 재생기 활성화
      */
     awardVideos: {
-      'clip-of-the-year': { videoSrc: '', posterSrc: '' },
-      'replay-of-the-year': { videoSrc: '', posterSrc: '' },
-      'member-of-the-year': { videoSrc: '', posterSrc: '' },
-      'wizlo-like': { videoSrc: '', posterSrc: '' },
-      'members-choice': { videoSrc: '', posterSrc: '' },
-      'goty-open': { videoSrc: '', posterSrc: '' },
+      'clip-of-the-year': { videoSrc: 'assets/awards/01-v7.mp4', posterSrc: 'assets/awards/01-v7.webp' },
+      'replay-of-the-year': { videoSrc: 'assets/awards/02-v7.mp4', posterSrc: 'assets/awards/02-v7.webp' },
+      'member-of-the-year': { videoSrc: 'assets/awards/03-v7.mp4', posterSrc: 'assets/awards/03-v7.webp' },
+      'wizlo-like': { videoSrc: 'assets/awards/04-v7.mp4', posterSrc: 'assets/awards/04-v7.webp' },
+      'members-choice': { videoSrc: 'assets/awards/05-v7.mp4', posterSrc: 'assets/awards/05-v7.webp' },
+      'goty-open': { videoSrc: 'assets/awards/06-v7.mp4', posterSrc: 'assets/awards/06-v7.webp' },
     },
 
     /**

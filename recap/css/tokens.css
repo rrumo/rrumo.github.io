@@ -1,84 +1,7 @@
 /* 발굴단 GOTY 2026 — Unified Broadcast Design System Tokens
-   Typography: SeoulAlrim (Noonnu WOFF2 -> local) × Paperlogy (WOFF2 -> local) × Pretendard Variable
+   Typography: ../../assets/fonts/award-fonts.css
    World: Obsidian Stage (#070709) × Matte Champagne Gold (#E5B84B) × Editorial Archival Cream (#F3EEE3)
    Zero Purple · Zero Neon · Zero Colored Glow Shadows · Zero 1px Subpixel Seams */
-
-@font-face {
-  font-family: 'SeoulAlrim';
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Medium.woff2') format('woff2'),
-    local('SeoulAlrimTTF-Medium'),
-    local('SeoulAlrim TTF Medium');
-}
-
-@font-face {
-  font-family: 'SeoulAlrim';
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Bold.woff2') format('woff2'),
-    local('SeoulAlrimTTF-Bold'),
-    local('SeoulAlrim TTF Bold');
-}
-
-@font-face {
-  font-family: 'SeoulAlrim';
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-ExtraBold.woff2') format('woff2'),
-    local('SeoulAlrimTTF-ExtraBold'),
-    local('SeoulAlrim TTF ExtraBold');
-}
-
-@font-face {
-  font-family: 'SeoulAlrim';
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Heavy.woff2') format('woff2'),
-    local('SeoulAlrimTTF-Heavy'),
-    local('SeoulAlrim TTF Heavy');
-}
-
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-7Bold.woff2') format('woff2'),
-    local('Paperlogy 7Bold'),
-    local('Paperlogy-7Bold');
-}
-
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-8ExtraBold.woff2') format('woff2'),
-    local('Paperlogy 8ExtraBold'),
-    local('Paperlogy-8ExtraBold');
-}
-
-@font-face {
-  font-family: 'Paperlogy';
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-  src:
-    url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2') format('woff2'),
-    local('Paperlogy 9Black'),
-    local('Paperlogy-9Black');
-}
 
 :root {
   /* Stage & Obsidian Surfaces */
@@ -132,9 +55,6 @@
   --shadow-soft: 0 12px 28px rgba(0, 0, 0, 0.36);
 
   /* Two-Family Brand Typography + Tabular Numerals */
-  --font-display: 'SeoulAlrim', 'Paperlogy', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-num: 'Paperlogy', 'SeoulAlrim', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
 
   /* Architectural Sharp Radii */
   --r-sharp: 2px;

@@ -246,8 +246,15 @@
 }
 
 .sq-sub-photo .sq-photo-cap {
-  padding: 10px 14px;
-  font-size: 20px;
+  padding: 6px 12px;
+  font-size: 18px;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.17;
+  word-break: keep-all;
+  min-height: 56px;
+  display: grid;
+  align-content: center;
 }
 
 /* Clean Vertical Hairline Timeline (Zero Stacked Box Clutter) */

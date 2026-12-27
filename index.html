@@ -1242,10 +1242,11 @@ html.has-reveal [data-reveal]:not(.is-in) {
           <li><a class="site-header__nav-link" href="#categories">Categories</a></li>
           <li><a class="site-header__nav-link" href="#rundown">Time Table</a></li>
           <li><a class="site-header__nav-link" href="#cast">Cast</a></li>
+          <li><a class="site-header__nav-link" href="luckydraw/">Lucky Draw</a></li>
         </ul>
       </nav>
       <div class="site-header__actions">
-        <a class="tga-btn site-header__vote-btn" href="vote/" data-vote-cta="compact">투표하기</a>
+        <a class="tga-btn site-header__vote-btn" href="luckydraw/" data-vote-cta="compact">럭키드로우</a>
         <button type="button" class="mobile-nav__toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="메뉴 열기">
           <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1.5h20M4 12.5h16" stroke="currentColor" stroke-width="2"/></svg>
         </button>
@@ -1254,6 +1255,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
   </div>
   <nav class="mobile-nav__panel" id="mobileNav" aria-label="모바일 메뉴">
     <ul>
+      <li><a href="luckydraw/">Lucky Draw · 럭키드로우 응모</a></li>
       <li><a href="vote/" data-vote-cta="nav-item">Vote · 투표하러 가기 →</a></li>
       <li><a href="#top">Home</a></li>
       <li><a href="#categories">Categories · 6개 부문</a></li>
@@ -1291,7 +1293,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
         <strong class="hero-voting__dates num">12.14 – 12.21</strong>
       </div>
       <div class="hero-actions">
-        <a class="tga-btn" id="voteCta" href="vote/" data-vote-cta="button">투표하러 가기 →</a>
+        <a class="tga-btn" id="luckyDrawCta" href="luckydraw/">럭키드로우 응모하기 →</a>
         <a class="tga-btn tga-btn--ghost" href="#categories">6개 시상 부문 보기</a>
       </div>
     </div>
@@ -1371,7 +1373,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
             </tr>
             <tr>
               <td class="tc num">22:10</td>
-              <td class="seg">ASK THE CAST · 럭키드로우 #3</td>
+              <td class="seg">ASK THE CAST · 럭키드로우 #3 · 파이널 추첨</td>
             </tr>
           </tbody>
         </table>
@@ -1451,6 +1453,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
         </div>
       </div>
       <ul class="site-footer__menu">
+        <li><a href="luckydraw/">Lucky Draw</a></li>
         <li><a href="vote/" data-vote-cta="nav-item">Vote</a></li>
         <li><a href="#categories">Categories</a></li>
         <li><a href="#rundown">Time Table</a></li>
@@ -1469,8 +1472,8 @@ html.has-reveal [data-reveal]:not(.is-in) {
   </div>
 </footer>
 
-<script src="shared/event-config.js?v=9e588524"></script>
-<script src="shared/phase-dom.js?v=5e53f7cd"></script>
+<script src="shared/event-config.js?v=816b08cc"></script>
+<script src="shared/phase-dom.js?v=b4725b41"></script>
 <script src="shared/trophy-3d.js?v=e09b3d89"></script>
 <script>
 // 1. D-day counter in KST via shared SSOT.
@@ -1492,7 +1495,11 @@ html.has-reveal [data-reveal]:not(.is-in) {
   const header = document.querySelector('.site-header');
   const bar = document.getElementById('scrollProgress');
   const navLinks = [...document.querySelectorAll('.site-header__nav-link')];
-  const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const sections = navLinks
+    .map((a) => a.getAttribute('href') || '')
+    .filter((href) => href.startsWith('#'))
+    .map((href) => document.querySelector(href))
+    .filter(Boolean);
   let queued = false;
   function update() {
     queued = false;

@@ -44,6 +44,22 @@
       };
     });
 
+  // Display-only corrections. Draw IDs, ordering and source answers never change.
+  const copyById = new Map();
+  const displayText = q => copyById.get('q.' + q.id) ?? q.content;
+  const copyLabel = text => copyById.get(text) ?? text;
+  if (IS_EMBED) window.deckCopy = {
+    fields: [
+      ...ALL_QUESTIONS.map(q => ({ id:'q.'+q.id, text:q.content, kind:'질문 · '+q.target, selector:'#stageQuestionBody' })),
+      ...TARGET_DEFS.filter(t=>t.id!=='all').flatMap(t=>[t.label,t.badge]).concat(['질문 뽑기','질문 뽑는 중...','질문 완료'])
+        .map(text=>({id:text,text,kind:'Q&A 표시',selector: text.startsWith('질문') ? '#drawBtn' : '#standbyCastGrid'}))
+    ],
+    set(id,value) {
+      if (copyById.get(id)===value) return;
+      copyById.set(id,value);
+      if (!isDrawing) { renderUI(); applyLiveDisplay(false); }
+    }
+  };
   let filterTarget = "all";
   let drawnIds = new Set(loadJSON(DRAWN_KEY, []));
   let liveState = Object.assign({ isLive: false, question: null, rev: 0 }, loadJSON(LIVE_KEY, {}));
@@ -187,10 +203,10 @@
     avWrap.classList.toggle("is-logo", tInfo.isLogo);
     avImg.src = tInfo.avatar;
     avImg.alt = tInfo.label;
-    $("stageTargetBadge").textContent = tInfo.badge;
+    $("stageTargetBadge").textContent = copyLabel(tInfo.badge);
     const bodyEl = $("stageQuestionBody");
-    bodyEl.className = "stage-q-body " + getLengthTier(q.content, false);
-    bodyEl.textContent = q.content;
+    bodyEl.className = "stage-q-body " + getLengthTier(displayText(q), false);
+    bodyEl.textContent = displayText(q);
   }
 
   function publishLiveState(nextLive) {
@@ -244,8 +260,8 @@
         avWrap.classList.toggle("is-logo", tInfo.isLogo);
         avImg.src = tInfo.avatar;
         avImg.alt = tInfo.label;
-        $("ltTargetBadge").textContent = tInfo.badge;
-        const ltCompactText = q.content.replace(/\n{2,}/g, "\n");
+        $("ltTargetBadge").textContent = copyLabel(tInfo.badge);
+        const ltCompactText = displayText(q).replace(/\n{2,}/g, "\n");
         const ltBody = $("ltQuestionBody");
         ltBody.className = "lt-question " + getLengthTier(ltCompactText, true);
         ltBody.textContent = ltCompactText;
@@ -289,9 +305,9 @@
           return `
             <button type="button" class="standby-cast-card ${isSel ? "is-selected" : ""}" data-standby-target="${t.id}">
               <div class="standby-cast-card__avatar ${t.isLogo ? "is-logo" : ""}">
-                <img src="${esc(t.avatar)}" alt="${esc(t.label)}" />
+                <img src="${esc(t.avatar)}" alt="${esc(copyLabel(t.label))}" />
               </div>
-              <span class="standby-cast-card__name">${esc(t.label)}</span>
+              <span class="standby-cast-card__name">${esc(copyLabel(t.label))}</span>
               <span class="standby-cast-card__count">${rem} / ${tot}건</span>
             </button>`;
         })
@@ -307,7 +323,7 @@
         const rem = getRemainingForTarget(t.id).length;
         const activeCls = t.id === filterTarget ? "active" : "";
         const emptyCls = rem === 0 ? "is-empty" : "";
-        return `<button type="button" class="stage-t-tab ${activeCls} ${emptyCls}" data-target="${t.id}" ${isDrawing ? "disabled" : ""}>${esc(t.label)} <b>${rem}</b></button>`;
+        return `<button type="button" class="stage-t-tab ${activeCls} ${emptyCls}" data-target="${t.id}" ${isDrawing ? "disabled" : ""}>${esc(copyLabel(t.label))} <b>${rem}</b></button>`;
       }).join("");
     }
 
@@ -316,9 +332,9 @@
       drawBtn.disabled = isDrawing || remaining.length === 0;
       const labelEl = drawBtn.querySelector("span");
       if (labelEl) {
-        if (isDrawing) labelEl.textContent = "질문 뽑는 중...";
-        else if (remaining.length === 0) labelEl.textContent = "질문 완료";
-        else labelEl.textContent = "질문 뽑기";
+        if (isDrawing) labelEl.textContent = copyLabel("질문 뽑는 중...");
+        else if (remaining.length === 0) labelEl.textContent = copyLabel("질문 완료");
+        else labelEl.textContent = copyLabel("질문 뽑기");
       }
     }
   }
