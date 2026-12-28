@@ -30,7 +30,7 @@
   <noscript>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=a02889eb">
+  <link rel="stylesheet" href="styles.css?v=49daf041">
 </head>
 <body>
   <a class="skip-link visually-hidden" href="#main">본문 바로가기</a>
@@ -49,24 +49,20 @@
   </header>
 
   <main class="wrap page-main" id="main" tabindex="-1">
+    <div class="entry-head">
+      <h1 class="entry-title" id="pageTitle">실시간 럭키드로우 응모</h1>
+    </div>
+
     <div class="draw-layout">
       <!-- LEFT: ENTRY FORM / TICKET CONFIRMATION -->
       <section class="entry-column" aria-labelledby="pageTitle">
-        <div class="entry-head">
-          <h1 class="entry-title" id="pageTitle">실시간 럭키드로우 응모</h1>
-          <p class="entry-lead">
-            12월 30일 20:00 생방송 중 총 15명을 추첨합니다.<br>
-            유튜브 채팅 닉네임과 경품 수령 이메일을 등록해 주세요.
-          </p>
-        </div>
-
         <div class="closed-notice" id="closedNotice" role="status" hidden>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
           </svg>
           <div>
             <strong>럭키드로우 응모가 마감되었습니다</strong>
-            <p>참여해 주셔서 감사합니다. 당첨자 경품 발송 안내는 등록하신 이메일로 개별 전달됩니다.</p>
+            <p>당첨자 경품 발송 안내는 등록한 이메일로 개별 전달됩니다.</p>
           </div>
         </div>
 
@@ -82,9 +78,8 @@
               autocomplete="nickname"
               required
               placeholder="채팅창에 표시되는 닉네임 또는 @핸들"
-              aria-describedby="nicknameHint nicknameError"
+              aria-describedby="nicknameError"
             >
-            <p class="field__hint" id="nicknameHint">당첨 호명 후 60초 이내 같은 닉네임으로 실시간 채팅을 남겨주셔야 확정됩니다.</p>
             <p class="field__error" id="nicknameError" role="alert" hidden></p>
           </div>
 
@@ -100,15 +95,14 @@
               inputmode="email"
               required
               placeholder="you@example.com"
-              aria-describedby="emailHint emailError"
+              aria-describedby="emailError"
             >
-            <p class="field__hint" id="emailHint">이메일은 방송 화면에 절대 노출되지 않으며, 당첨자 본인 확인과 경품 발송에만 사용됩니다.</p>
             <p class="field__error" id="emailError" role="alert" hidden></p>
           </div>
 
-          <label class="consent-row" for="consentCheck">
+          <label class="consent-row" id="consentRow" for="consentCheck">
             <input type="checkbox" id="consentCheck" required>
-            <span>럭키드로우 추첨 및 경품 발송을 위한 닉네임·이메일 수집에 동의합니다.<br>경품 발송 완료 후 즉시 파기됩니다.</span>
+            <span>추첨 및 경품 발송을 위한 닉네임·이메일 수집에 동의합니다. 방송 화면에는 비노출되며, 경품 발송 완료 후 즉시 파기됩니다.</span>
           </label>
           <p class="field__error" id="consentError" role="alert" hidden></p>
 
@@ -116,8 +110,8 @@
 
           <div class="form-actions">
             <button type="submit" class="submit-btn" id="submitBtn">
-              <span id="submitBtnLabel">럭키드로우 응모하기</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <span id="submitBtnLabel">럭키드로우 응모</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
               </svg>
             </button>
@@ -129,13 +123,13 @@
         <section class="ticket-card" id="ticketCard" aria-live="polite" hidden>
           <div class="ticket-card__head">
             <span class="ticket-check" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M20 6 9 17l-5-5"/>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path class="ticket-check__path" d="M20 6 9 17l-5-5"/>
               </svg>
             </span>
             <div>
               <h2 class="ticket-card__title" id="ticketHeading">응모가 완료되었습니다</h2>
-              <p class="ticket-card__sub" id="ticketTimestamp"></p>
+              <p class="ticket-card__sub num" id="ticketTimestamp"></p>
             </div>
           </div>
 
@@ -151,33 +145,69 @@
           </dl>
 
           <p class="ticket-rule">
-            생방송 추첨 화면에서 닉네임이 호명되면 60초 이내 유튜브 실시간 채팅창에 본인 인증 채팅을 남겨주세요.
+            호명 후 60초 이내 같은 닉네임으로 유튜브 실시간 채팅을 남겨주셔야 당첨이 확정됩니다.
           </p>
 
           <div class="ticket-actions">
-            <button type="button" class="outline-btn" id="editEntryBtn">정보 수정하기</button>
+            <button type="button" class="outline-btn" id="editEntryBtn">정보 수정</button>
             <a class="submit-btn" href="https://www.youtube.com/@%EA%B2%8C%EC%9E%84%EB%B0%9C%EA%B5%B4%EB%8B%A8_official" target="_blank" rel="noopener">유튜브 라이브 보기</a>
           </div>
         </section>
+
+        <div class="broadcast-strip">
+          <div class="broadcast-strip__meta">
+            <h2 class="broadcast-strip__title">본방송 시상식 식순 안내</h2>
+            <p class="broadcast-strip__desc">2026 리캡, 6개 부문 시상, 럭키드로우 1~3차와 피날레 추첨, 시청자 문답이 이어집니다.</p>
+          </div>
+          <a class="broadcast-strip__link" href="../#rundown">생방송 식순 보기</a>
+        </div>
       </section>
 
-      <!-- PARTICIPANT RULES -->
+      <!-- RIGHT: BROADCAST FACTS & PARTICIPANT RULES -->
       <aside class="info-column" aria-label="참여 안내">
+        <div class="info-block">
+          <h2 class="info-title">진행 개요</h2>
+          <ul class="facts-list">
+            <li>
+              <span class="fact-k">생방송 일시</span>
+              <strong class="fact-v num">12.30 (수) 20:00</strong>
+            </li>
+            <li>
+              <span class="fact-k">추첨 인원</span>
+              <strong class="fact-v num">총 15명 (1~3차 및 피날레)</strong>
+            </li>
+            <li>
+              <span class="fact-k">추첨 방식</span>
+              <strong class="fact-v">생방송 실시간 무작위 추첨</strong>
+            </li>
+          </ul>
+        </div>
+
         <div class="info-block info-block--rules">
           <h2 class="info-title">참여 안내</h2>
           <ul class="rule-list">
+            <li>당첨 호명 후 60초 내 같은 닉네임으로 실시간 채팅을 남겨야 확정되며, 미응답 시 즉시 재추첨합니다.</li>
             <li>중복 제출 시 동일 이메일 기준으로 최신 정보 1회만 반영됩니다.</li>
             <li>기당첨자는 다음 라운드 추첨 풀에서 자동으로 제외됩니다.</li>
-            <li>호명 후 60초 이내 채팅 미응답 시 노쇼 처리되어 즉시 재추첨합니다.</li>
           </ul>
         </div>
       </aside>
     </div>
   </main>
 
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p class="site-footer__copy">발굴단 GOTY 2026</p>
+      <div class="site-footer__links">
+        <a href="../">시상식 홈</a>
+        <a href="https://www.youtube.com/@%EA%B2%8C%EC%9E%84%EB%B0%9C%EA%B5%B4%EB%8B%A8_official" target="_blank" rel="noopener">유튜브 채널</a>
+      </div>
+    </div>
+  </footer>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../shared/event-config.js?v=816b08cc" defer></script>
-  <script src="app.js?v=b940b446" defer></script>
+  <script src="app.js?v=f1a4a18b" defer></script>
 </body>
 </html>

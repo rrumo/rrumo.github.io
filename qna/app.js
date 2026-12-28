@@ -277,6 +277,22 @@
     }
   }
 
+  function positionTargetPill() {
+    const tabsEl = $("targetTabs");
+    if (!tabsEl) return;
+    const pill = tabsEl.querySelector(".stage-tab-pill");
+    const activeBtn = tabsEl.querySelector(".stage-t-tab.active");
+    if (!pill || !activeBtn) return;
+    const left = activeBtn.offsetLeft;
+    const top = activeBtn.offsetTop;
+    const w = activeBtn.offsetWidth;
+    if (w <= 0) return;
+    pill.style.width = `${w}px`;
+    pill.style.transform = `translate(${left}px, ${top - 4}px)`;
+    pill.classList.add("is-ready");
+  }
+
+  let prevBadgeText = "";
   function renderUI() {
     if (IS_OVERLAY) return;
 
@@ -284,7 +300,16 @@
     const remaining = getRemainingForTarget(filterTarget);
 
     const badge = $("stageCountBadge");
-    if (badge) badge.textContent = `${remaining.length} / ${totalPool.length}`;
+    if (badge) {
+      const nextText = `${remaining.length} / ${totalPool.length}`;
+      badge.textContent = nextText;
+      if (prevBadgeText && prevBadgeText !== nextText) {
+        badge.classList.remove("is-pulsing");
+        void badge.offsetWidth;
+        badge.classList.add("is-pulsing");
+      }
+      prevBadgeText = nextText;
+    }
 
     const muteBtn = $("muteBtn");
     if (muteBtn) {
@@ -302,14 +327,16 @@
         .map((t) => {
           const rem = getRemainingForTarget(t.id).length;
           const tot = getPoolForTarget(t.id).length;
+          const pct = tot > 0 ? Math.round((rem / tot) * 100) : 0;
           const isSel = filterTarget === t.id;
           return `
-            <button type="button" class="standby-cast-card ${isSel ? "is-selected" : ""}" data-standby-target="${t.id}">
+            <button type="button" class="standby-cast-card ${isSel ? "is-selected" : ""} ${rem === 0 ? "is-depleted" : ""}" data-standby-target="${t.id}" aria-pressed="${isSel}">
               <div class="standby-cast-card__avatar ${t.isLogo ? "is-logo" : ""}">
                 <img src="${esc(t.avatar)}" alt="${esc(copyLabel(t.label))}" />
               </div>
               <span class="standby-cast-card__name">${esc(copyLabel(t.label))}</span>
               <span class="standby-cast-card__count">${rem} / ${tot}건</span>
+              <span class="standby-cast-card__meter" aria-hidden="true"><span style="width:${pct}%"></span></span>
             </button>`;
         })
         .join("");
@@ -320,12 +347,29 @@
 
     const tabsEl = $("targetTabs");
     if (tabsEl) {
-      tabsEl.innerHTML = TARGET_DEFS.map((t) => {
-        const rem = getRemainingForTarget(t.id).length;
-        const activeCls = t.id === filterTarget ? "active" : "";
-        const emptyCls = rem === 0 ? "is-empty" : "";
-        return `<button type="button" class="stage-t-tab ${activeCls} ${emptyCls}" data-target="${t.id}" ${isDrawing ? "disabled" : ""}>${esc(copyLabel(t.label))} <b>${rem}</b></button>`;
-      }).join("");
+      let pill = tabsEl.querySelector(".stage-tab-pill");
+      const existingBtns = tabsEl.querySelectorAll(".stage-t-tab");
+      if (!pill || existingBtns.length !== TARGET_DEFS.length) {
+        tabsEl.innerHTML =
+          `<span class="stage-tab-pill" aria-hidden="true"></span>` +
+          TARGET_DEFS.map((t) => {
+            const rem = getRemainingForTarget(t.id).length;
+            const isAct = t.id === filterTarget;
+            return `<button type="button" role="tab" aria-selected="${isAct}" class="stage-t-tab ${isAct ? "active" : ""} ${rem === 0 ? "is-empty" : ""}" data-target="${t.id}" ${isDrawing ? "disabled" : ""}>${esc(copyLabel(t.label))} <b>${rem}</b></button>`;
+          }).join("");
+      } else {
+        TARGET_DEFS.forEach((t, idx) => {
+          const btn = existingBtns[idx];
+          const rem = getRemainingForTarget(t.id).length;
+          const isAct = t.id === filterTarget;
+          btn.classList.toggle("active", isAct);
+          btn.classList.toggle("is-empty", rem === 0);
+          btn.setAttribute("aria-selected", String(isAct));
+          btn.disabled = isDrawing;
+          btn.innerHTML = `${esc(copyLabel(t.label))} <b>${rem}</b>`;
+        });
+      }
+      requestAnimationFrame(positionTargetPill);
     }
 
     const drawBtn = $("drawBtn");
@@ -414,7 +458,13 @@
   }
 
   function bindEvents() {
-    window.addEventListener("resize", updateOverlayScale);
+    window.addEventListener("resize", () => {
+      updateOverlayScale();
+      positionTargetPill();
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(positionTargetPill);
+    }
 
     window.addEventListener("storage", (e) => {
       if (e.key === LIVE_KEY && e.newValue) {
@@ -474,7 +524,10 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const active = document.activeElement;
+      const onOtherInteractive = active && active !== document.body && active !== $("drawBtn") && ["BUTTON", "A", "INPUT", "TEXTAREA", "SELECT"].includes(active.tagName);
       if (e.code === "Space" || e.key === "Enter") {
+        if (onOtherInteractive) return;
         e.preventDefault();
         handleDraw();
       } else if (e.key === "m" || e.key === "M") {

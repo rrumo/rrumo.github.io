@@ -81,11 +81,6 @@ body.mode-overlay {
   pointer-events: none;
 }
 
-body.mode-dock {
-  background: #0b0a09;
-  overflow: hidden;
-}
-
 button, input, textarea, select {
   font-family: inherit;
 }
@@ -113,18 +108,11 @@ button, input, textarea, select {
 }
 
 body.mode-overlay .stage-shell,
-body.mode-overlay .ctrl-panel,
-body.mode-overlay .modal-backdrop,
 body.mode-overlay .toast {
   display: none !important;
 }
 
 body.mode-stage .overlay-canvas {
-  display: none !important;
-}
-
-body.mode-dock .stage-shell,
-body.mode-dock .overlay-canvas {
   display: none !important;
 }
 

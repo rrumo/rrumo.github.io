@@ -35,7 +35,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
@@ -1157,6 +1157,12 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
 .is-voting-closed .vote-cta { opacity: 0.45; pointer-events: none; }
 
 /* ===== FULL CLOSED STATE SCREEN ===== */
+.is-voting-closed main {
+  padding-block: clamp(24px, 3vw, 38px) 48px;
+}
+.is-voting-closed .site-header__period {
+  display: none;
+}
 .is-voting-closed .stepper-bar,
 .is-voting-closed .view-panel,
 .is-voting-closed .bottom-bar,
@@ -1165,53 +1171,182 @@ main { padding-block: clamp(28px, 3.6vw, 44px) 112px; }
   display: none !important;
 }
 .vote-closed-screen {
-  min-height: calc(100dvh - var(--header-h, 76px) - 96px);
-  display: grid;
-  place-items: center;
-  padding: clamp(28px, 6vh, 64px) 0;
+  padding: clamp(8px, 1.5vh, 20px) 0;
 }
 .vote-closed-screen[hidden] { display: none; }
+.vote-closed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.34fr);
+  gap: clamp(20px, 2.6vw, 34px);
+  align-items: start;
+}
+.vote-closed-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.vote-closed-rundown {
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.closed-rundown-title {
+  font: 700 15px/1.2 var(--kr);
+  color: var(--gold-hi);
+}
+.closed-rundown-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 400 13.5px/1.5 var(--kr);
+  color: var(--ink-soft);
+}
 .vote-closed-card {
-  width: min(560px, 100%);
-  padding: clamp(32px, 5vw, 52px) clamp(24px, 4vw, 44px);
+  padding: clamp(26px, 3vw, 36px);
   background:
-    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(229, 184, 75, 0.16), transparent 72%),
+    radial-gradient(ellipse 75% 55% at 24% 0%, rgba(229, 184, 75, 0.16), transparent 72%),
     var(--surface);
   border: 1px solid var(--line-gold);
-  border-radius: var(--radius-card);
-  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.78);
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  gap: 14px;
+  border-radius: 12px;
+  box-shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
 }
-.vote-closed-card__logo { height: 48px; width: auto; margin-bottom: 4px; }
+.vote-closed-card__logo { height: 44px; width: auto; }
 .vote-closed-card__title {
-  font: 800 clamp(24px, 3.4vw, 32px)/1.25 var(--kr);
+  font: 800 clamp(25px, 2.8vw, 34px)/1.2 var(--kr);
   color: var(--white);
-  letter-spacing: -0.02em;
-}
-.vote-closed-card__period {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(229, 184, 75, 0.42);
-  background: rgba(229, 184, 75, 0.1);
-  color: var(--gold-hi);
-  font: 700 13.5px/1.2 var(--sans);
+  letter-spacing: -0.025em;
 }
 .vote-closed-card__desc {
   color: var(--ink-soft);
-  font: 500 15.5px/1.65 var(--kr);
-  max-width: 38ch;
-  margin-top: 4px;
+  font: 500 15px/1.6 var(--kr);
 }
-.vote-closed-card__desc strong { color: var(--white); font-weight: 700; }
+.vote-closed-card__desc strong { color: var(--gold-hi); font-weight: 700; }
+.vote-closed-facts {
+  width: 100%;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.vote-closed-facts dt {
+  font: 600 12.5px/1.2 var(--kr);
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+.vote-closed-facts dd {
+  margin: 0;
+  font: 700 15px/1.25 var(--kr);
+  color: var(--white);
+}
 .vote-closed-card__actions {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 10px;
+}
+.vote-closed-card__actions .tga-btn:first-child {
+  flex: 1 1 200px;
+}
+.vote-closed-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.closed-cat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
+}
+.closed-cat-heading {
+  font: 800 clamp(19px, 1.8vw, 23px)/1.25 var(--kr);
+  color: var(--white);
+}
+.closed-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.closed-cat-tile {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  transition: border-color .22s var(--ease), background-color .22s var(--ease);
+}
+.closed-cat-tile:hover {
+  border-color: var(--line-gold);
+  background: var(--panel);
+}
+.closed-cat-tile.is-goty {
+  border-color: var(--line-gold);
+  background:
+    radial-gradient(ellipse 75% 85% at 100% 0%, rgba(229, 184, 75, .14), transparent 70%),
+    var(--surface);
+}
+.closed-cat-tile__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.closed-cat-tile__title {
+  font: 700 17px/1.25 var(--kr);
+  color: var(--white);
+}
+.closed-cat-tile.is-goty .closed-cat-tile__title {
+  color: var(--gold-hi);
+}
+.closed-cat-tile__meta {
+  font: 700 12.5px/1 var(--kr);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.closed-cat-nominees {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 400 13px/1.45 var(--kr);
+  color: var(--ink-soft);
+}
+.closed-cat-nominees li {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.closed-cat-tile__desc {
+  font: 400 13.5px/1.5 var(--kr);
+  color: var(--ink-soft);
+}
+@media (max-width: 960px) {
+  .vote-closed-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .wrap { padding-inline: 16px; }
+  .closed-cat-grid { grid-template-columns: minmax(0, 1fr); }
+  .vote-closed-facts { grid-template-columns: minmax(0, 1fr); }
+  .vote-closed-card__actions { flex-direction: column; }
+  .vote-closed-card__actions .tga-btn,
+  .vote-closed-card__actions .tga-btn:first-child { width: 100%; flex: 0 0 auto; }
 }

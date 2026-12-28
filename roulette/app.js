@@ -264,7 +264,9 @@
   }
 
   /* ---------------- Gold Confetti Burst ---------------- */
+  const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function burstGoldConfetti(count = 72) {
+    if (prefersReducedMotion()) return;
     const canvas = $("confettiCanvas");
     if (!canvas) return;
     if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
@@ -308,30 +310,52 @@
     window.deckCopy = {
       fields: [
         ...prizes.map(text => ({id:text,text,kind:"경품 표시",selector:"#stagePrizeTitle"})),
-        ...["추첨 시작","추첨 완료","재추첨","당첨자","READY TO DRAW","FINAL · 1등","SLOT"].map(text =>
-          ({id:text,text,kind:"추첨 표시",selector:text==="READY TO DRAW"?"#reelMainText":"#spinOneBtn"}))
+        ...["추첨 시작","추첨 완료","재추첨","당첨자","추첨 대기","피날레 1등","번"].map(text =>
+          ({id:text,text,kind:"추첨 표시",selector:text==="추첨 대기"?"#reelMainText":"#spinOneBtn"}))
       ],
       set(id,value) {
         if (displayCopy.get(id)===value) return;
         displayCopy.set(id,value);
         if (!isSpinning) {
-          if(id==="READY TO DRAW" && !state.winners[state.currentRound]?.some(w=>w?.name)) $("reelMainText").textContent=value;
+          if(id==="추첨 대기" && !state.winners[state.currentRound]?.some(w=>w?.name)) $("reelMainText").textContent=value;
           renderUI();
         }
       }
     };
   }
+  function positionRoundPill() {
+    const pill = $("roundTabPill");
+    const activeBtn = document.querySelector(".round-tab.active");
+    if (!pill || !activeBtn) return;
+    const w = activeBtn.offsetWidth;
+    if (w <= 0) return;
+    pill.style.width = `${w}px`;
+    pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    pill.classList.add("is-ready");
+  }
+
+  let prevEligibleCount = null;
   function renderUI() {
     const roundDef = ROUNDS[state.currentRound];
     const roundList = state.winners[state.currentRound] || [];
     const stats = getPoolStats();
 
     document.querySelectorAll(".round-tab").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.round) === state.currentRound);
+      const isAct = Number(btn.dataset.round) === state.currentRound;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
       btn.disabled = isSpinning;
     });
+    requestAnimationFrame(positionRoundPill);
 
-    $("stageEligibleCount").textContent = stats.eligible.length;
+    const eligibleEl = $("stageEligibleCount");
+    eligibleEl.textContent = stats.eligible.length;
+    if (prevEligibleCount !== null && prevEligibleCount !== stats.eligible.length) {
+      eligibleEl.classList.remove("is-pulsing");
+      void eligibleEl.offsetWidth;
+      eligibleEl.classList.add("is-pulsing");
+    }
+    prevEligibleCount = stats.eligible.length;
     $("rawCountLabel").textContent = stats.rawList.length;
     $("uniqueCountLabel").textContent = stats.uniqueList.length;
     $("eligibleCountLabel").textContent = stats.eligible.length;
@@ -360,7 +384,7 @@
     for (let i = 0; i < roundDef.slots; i++) {
       const entry = roundList[i];
       const isGrand = roundDef.hasGrandSlot && i === roundDef.slots - 1;
-      const slotBadge = isGrand ? shown("FINAL · 1등") : `${shown("SLOT")} ${i + 1}`;
+      const slotBadge = isGrand ? shown("피날레 1등") : `${i + 1}${shown("번")}`;
       const plannedPrize = entry?.prize || getSlotDefaultPrize(state.currentRound, i);
       cards.push(entry?.name ? `
         <div class="slot-card filled ${isGrand ? "is-grand" : ""}" data-slot-index="${i}" data-winner-name="${escHtml(entry.name)}">
@@ -403,9 +427,9 @@
         const progress = step / totalSteps;
         if (step >= totalSteps) {
           const n1 = displayList[cursor % displayList.length], n2 = displayList[(cursor + 1) % displayList.length];
-          prevEl.textContent = n1 === winnerName ? "LUCKY WINNER" : n1;
+          prevEl.textContent = n1 === winnerName ? "당첨 확정" : n1;
           mainEl.textContent = winnerName;
-          nextEl.textContent = n2 === winnerName ? "CONGRATULATIONS" : n2;
+          nextEl.textContent = n2 === winnerName ? "축하합니다" : n2;
           cabinet.classList.remove("is-spinning"); cabinet.classList.add("is-winner");
           resolve();
           return;
@@ -476,7 +500,7 @@
     saveState();
     if (!canRedraw) {
       $("reelCabinet").classList.remove("is-winner");
-      $("reelMainText").textContent = "NO ELIGIBLE LEFT";
+      $("reelMainText").textContent = "추첨 대상 없음";
       setToast(`노쇼 제외(${prev.name}) 완료 — 남은 추첨 인원이 없습니다.`, true);
       renderUI();
       return;
@@ -569,13 +593,24 @@
     state.prizeText = nextPrizeFor(roundNum);
     state.roundPrizes[roundNum] = state.prizeText;
     $("reelCabinet").classList.remove("is-winner");
-    $("reelMainText").textContent = rList.findLast(w => w?.name)?.name || shown("READY TO DRAW");
-    saveState(); renderUI(); setToast(`${ROUNDS[roundNum].badge} 전환 완료`);
+    $("reelMainText").textContent = rList.findLast(w => w?.name)?.name || shown("추첨 대기");
+    saveState(); renderUI(); setToast(`${roundNum === 4 ? "피날레" : `${roundNum}차`} 전환 완료`);
   }
 
   function toggleDrawer(forceOpen) {
-    const closed = document.body.classList.contains("drawer-closed");
-    document.body.classList.toggle("drawer-closed", typeof forceOpen === "boolean" ? !forceOpen : !closed);
+    const wasClosed = document.body.classList.contains("drawer-closed");
+    const nextOpen = typeof forceOpen === "boolean" ? forceOpen : wasClosed;
+    document.body.classList.toggle("drawer-closed", !nextOpen);
+    const trigger = $("drawerToggleBtn");
+    if (trigger) trigger.setAttribute("aria-expanded", String(nextOpen));
+    if (nextOpen && wasClosed) {
+      setTimeout(() => {
+        const focusTarget = $("closeDrawerBtn") || $("entrantInput");
+        if (focusTarget) focusTarget.focus();
+      }, 60);
+    } else if (!nextOpen && !wasClosed) {
+      if (trigger) trigger.focus();
+    }
   }
 
   function boot() {
@@ -595,6 +630,11 @@
 
     $("drawerToggleBtn").addEventListener("click", () => toggleDrawer());
     $("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+    $("drawerBackdrop")?.addEventListener("click", () => toggleDrawer(false));
+    window.addEventListener("resize", positionRoundPill);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(positionRoundPill);
+    }
     $("applyAndHideBtn").addEventListener("click", () => {
       const { rawList, uniqueList } = parseEntrants($("entrantInput").value, state.autoDedupe);
       state.entrantsRaw = (state.autoDedupe ? uniqueList : rawList).join("\n");
@@ -651,18 +691,61 @@
       state.winners[state.currentRound] = [];
       state.prizeText = getSlotDefaultPrize(state.currentRound, 0);
       state.roundPrizes[state.currentRound] = state.prizeText;
-      $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = shown("READY TO DRAW");
-      saveState(); renderUI(); setToast(`${ROUNDS[state.currentRound].shortTitle} 당첨 슬롯 초기화 완료`);
+      $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = shown("추첨 대기");
+      saveState(); renderUI(); setToast(`${state.currentRound === 4 ? "피날레" : `${state.currentRound}차`} 당첨 슬롯 초기화 완료`);
     });
-    $("resetAllBtn").addEventListener("click", () => {
+    function executeResetAll() {
       if (isSpinning) return;
       state.winners = { 1: [], 2: [], 3: [], 4: [] }; state.excludedNoShows = [];
       for (const r of ROUND_IDS) state.roundPrizes[r] = getSlotDefaultPrize(r, 0);
       state.prizeText = getSlotDefaultPrize(state.currentRound, 0);
-      $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = shown("READY TO DRAW");
+      $("reelCabinet").classList.remove("is-winner"); $("reelMainText").textContent = shown("추첨 대기");
       saveState(); renderUI(); setToast("전체 라운드 당첨 기록 및 노쇼 제외 목록 초기화 완료");
+    }
+
+    const resetAllBtn = $("resetAllBtn");
+    let holdTimer = null;
+    let kbConfirmTimer = null;
+    let kbConfirmArmed = false;
+    const resetAllLabel = resetAllBtn?.querySelector(".hold-btn__label");
+    const cancelHold = () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      resetAllBtn?.classList.remove("is-holding");
+    };
+    resetAllBtn?.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || isSpinning) return;
+      cancelHold();
+      resetAllBtn.classList.add("is-holding");
+      holdTimer = setTimeout(() => {
+        cancelHold();
+        executeResetAll();
+      }, 1200);
     });
+    resetAllBtn?.addEventListener("pointerup", cancelHold);
+    resetAllBtn?.addEventListener("pointerleave", cancelHold);
+    resetAllBtn?.addEventListener("pointercancel", cancelHold);
+    resetAllBtn?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.code !== "Space") return;
+      e.preventDefault();
+      if (kbConfirmArmed) {
+        clearTimeout(kbConfirmTimer);
+        kbConfirmArmed = false;
+        if (resetAllLabel) resetAllLabel.textContent = "전체 초기화 (길게 누름)";
+        executeResetAll();
+      } else {
+        kbConfirmArmed = true;
+        if (resetAllLabel) resetAllLabel.textContent = "다시 눌러 전체 초기화 확정";
+        kbConfirmTimer = setTimeout(() => {
+          kbConfirmArmed = false;
+          if (resetAllLabel) resetAllLabel.textContent = "전체 초기화 (길게 누름)";
+        }, 3000);
+      }
+    });
+
+    let copyResetTimer = null;
     $("copyWinnersBtn").addEventListener("click", async () => {
+      const btn = $("copyWinnersBtn");
+      const labelEl = btn?.querySelector(".copy-btn__label");
       const lines = [];
       for (const r of ROUND_IDS) {
         const tag = r === 4 ? "FINAL" : `R${r}`;
@@ -672,16 +755,32 @@
           lines.push(`[${tag}] ${w.name} (${email}) — ${w.prize}`);
         }
       }
-      try { await navigator.clipboard.writeText(lines.join("\n") || "당첨자 없음"); setToast("당첨자+이메일 명단 클립보드 복사 완료"); }
-      catch { setToast("클립보드 복사 권한 확인 필요"); }
+      try {
+        await navigator.clipboard.writeText(lines.join("\n") || "당첨자 없음");
+        if (btn) btn.classList.add("is-copied");
+        if (labelEl) labelEl.textContent = "복사됨";
+        clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          if (btn) btn.classList.remove("is-copied");
+          if (labelEl) labelEl.textContent = "당첨자+이메일 복사";
+        }, 1800);
+        setToast("당첨자+이메일 명단 클립보드 복사 완료");
+      } catch {
+        setToast("클립보드 복사 권한 확인 필요", true);
+      }
     });
 
     document.addEventListener("keydown", (e) => {
-      const tag = document.activeElement?.tagName;
-      if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") { if (e.key === "Escape") document.activeElement.blur(); return; }
+      const active = document.activeElement;
+      const tag = active?.tagName;
+      if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") { if (e.key === "Escape") active.blur(); return; }
       const k = e.key.toLowerCase();
       if (k === "h") { e.preventDefault(); toggleDrawer(); }
-      else if (e.code === "Space") { e.preventDefault(); handleSpinOne(); }
+      else if (e.code === "Space") {
+        if (active && active !== document.body && active !== $("spinOneBtn") && (tag === "BUTTON" || tag === "A")) return;
+        e.preventDefault();
+        handleSpinOne();
+      }
       else if (k === "m") { e.preventDefault(); state.muted = !state.muted; saveState(); renderUI(); }
       else if (k === "1" || k === "2" || k === "3" || k === "4") { e.preventDefault(); switchRound(Number(k)); }
       else if (e.key === "Escape") toggleDrawer(false);

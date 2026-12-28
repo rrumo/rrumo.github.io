@@ -35,7 +35,7 @@
           el.removeAttribute("target");
           el.removeAttribute("rel");
         }
-        el.textContent = "럭키드로우";
+        el.textContent = "럭키드로우 응모";
         el.removeAttribute("aria-disabled");
         el.classList.remove("is-phase-disabled");
         return;
@@ -52,7 +52,7 @@
             el.rel = "noopener";
           }
         }
-        el.textContent = mode === "compact" ? "럭키드로우" : "라이브 보러가기 →";
+        el.textContent = mode === "compact" ? "럭키드로우 응모" : "유튜브 라이브 보기";
         el.removeAttribute("aria-disabled");
         el.classList.remove("is-phase-disabled");
         return;
@@ -66,9 +66,9 @@
             : (mode === "compact" ? "투표 마감" : "투표가 마감되었습니다");
 
       if (mode === "nav-item") {
-        el.textContent = p === "ended" ? "Vote · 투표 종료" : "Vote · 투표 마감";
-        if (el.tagName === "A") el.href = "#categories";
-        el.setAttribute("aria-disabled", "true");
+        el.textContent = p === "ended" ? "투표 종료" : "투표 마감";
+        if (el.tagName === "A") el.href = "vote/";
+        el.removeAttribute("aria-disabled");
         el.classList.add("is-phase-disabled");
       } else {
         el.textContent = closedLabel;

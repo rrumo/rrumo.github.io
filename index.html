@@ -73,7 +73,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
@@ -190,7 +190,7 @@ h1, h2, h3, h4, p { margin: 0; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
 .site-header__brand {
   display: inline-flex;
@@ -198,6 +198,7 @@ h1, h2, h3, h4, p { margin: 0; }
   gap: 14px;
   text-decoration: none;
   flex-shrink: 0;
+  min-width: 0;
 }
 .site-header__logo {
   height: 36px;
@@ -210,48 +211,49 @@ h1, h2, h3, h4, p { margin: 0; }
   text-transform: uppercase;
   padding-left: 14px;
   border-left: 1px solid rgba(255, 255, 255, .2);
+  white-space: nowrap;
 }
 .site-header__nav { display: block; }
 .site-header__nav-list {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 28px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
+.site-header__nav-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  border-radius: 1px;
+  background: var(--gold);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform .36s var(--spring-smooth), width .36s var(--spring-smooth), opacity .2s ease;
+}
+.site-header__nav-indicator.is-ready { opacity: 1; }
 .site-header__nav-link {
   position: relative;
   display: inline-flex;
   align-items: center;
   padding: 10px 0 8px;
-  font: 500 14px/1.2 var(--sans);
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  font: 600 14.5px/1.2 var(--kr);
+  letter-spacing: .01em;
   text-decoration: none;
-  color: rgba(255, 255, 255, .86);
+  color: rgba(255, 255, 255, .74);
   white-space: nowrap;
   transition: color .2s ease;
-}
-.site-header__nav-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.5px;
-  background: var(--gold);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform .42s var(--spring-smooth);
 }
 .site-header__nav-link:hover,
 .site-header__nav-link[aria-current="true"] {
   color: var(--white);
 }
-.site-header__nav-link:hover::after,
-.site-header__nav-link[aria-current="true"]::after {
-  transform: scaleX(1);
+@media (prefers-reduced-motion: reduce) {
+  .site-header__nav-indicator { transition: none; }
 }
 .mobile-nav__toggle {
   display: none;
@@ -268,9 +270,11 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .mobile-nav__panel {
   display: none;
-  background: #0c0c0e;
+  background: rgba(12, 12, 14, .95);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line-gold);
-  padding: 16px 24px 24px;
+  padding: 12px 24px 20px;
 }
 .mobile-nav__panel.is-open { display: block; }
 .mobile-nav__panel ul {
@@ -278,17 +282,17 @@ h1, h2, h3, h4, p { margin: 0; }
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 2px;
 }
 .mobile-nav__panel a {
   display: block;
-  padding: 14px 4px;
-  font: 600 15px/1.2 var(--sans);
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  padding: 13px 4px;
+  font: 600 15px/1.25 var(--kr);
   text-decoration: none;
+  color: var(--white);
   border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
+.mobile-nav__panel li:last-child a { border-bottom: 0; }
 
 /* Crisp White Announcement Countdown Ticker (TGA bar grammar in Black-White-Gold) */
 .site-ticker {
@@ -297,20 +301,22 @@ h1, h2, h3, h4, p { margin: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 10px 20px;
+  gap: 14px;
+  padding: 8px 20px;
   background: var(--white);
   color: var(--ink-dark);
-  font: 600 clamp(13.5px, 1.35vw, 16.5px)/1.25 var(--kr);
-  letter-spacing: .03em;
+  font: 600 clamp(13.5px, 1.3vw, 15.5px)/1.25 var(--kr);
+  letter-spacing: .02em;
   text-align: center;
 }
 .site-ticker strong {
   font-weight: 700;
 }
-.site-ticker__sep {
-  color: var(--gold-end);
-  font-weight: 700;
+.site-ticker__divider {
+  width: 1px;
+  height: 14px;
+  background: rgba(14, 13, 10, .24);
+  flex-shrink: 0;
 }
 .site-ticker__progress {
   position: absolute;
@@ -324,7 +330,7 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 
 @media (max-width: 960px) {
-  :root { --header-h: 68px; --ticker-h: 44px; }
+  :root { --header-h: 68px; --ticker-h: 42px; }
   .site-header__nav { display: none; }
   .mobile-nav__toggle { display: inline-flex; }
 }
@@ -334,7 +340,7 @@ h1, h2, h3, h4, p { margin: 0; }
   position: relative;
   overflow: hidden;
   padding-block: 0;
-  min-height: clamp(520px, calc(100svh - var(--header-h) - var(--ticker-h) - 16px), 680px);
+  min-height: clamp(360px, 43vh, 424px);
   display: flex;
   align-items: center;
   background:
@@ -347,16 +353,16 @@ h1, h2, h3, h4, p { margin: 0; }
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: clamp(28px, 4vw, 64px);
-  padding-block: clamp(20px, 3vw, 40px);
+  gap: clamp(24px, 3.6vw, 56px);
+  padding-block: clamp(10px, 1.4vw, 18px);
 }
 
 /* Preserved Three.js 3D Trophy Stage (auto-rotating + direct velocity handoff on drag) */
 .stage {
   position: relative;
-  height: clamp(410px, 56vh, 580px);
+  height: clamp(320px, 39vh, 392px);
   cursor: grab;
   touch-action: pan-y;
 }
@@ -408,21 +414,21 @@ h1, h2, h3, h4, p { margin: 0; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 22px;
+  gap: 18px;
   max-width: 640px;
 }
 .hero-brand {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 .hero-brand img {
-  height: 54px;
+  height: 48px;
   width: auto;
   object-fit: contain;
 }
 .hero-brand__stack {
-  font: 700 clamp(15px, 1.5vw, 19px)/1.08 var(--sans);
+  font: 700 clamp(14px, 1.4vw, 18px)/1.1 var(--sans);
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--white);
@@ -434,47 +440,48 @@ h1, h2, h3, h4, p { margin: 0; }
   margin-top: 4px;
 }
 .hero-date {
-  font: 700 clamp(40px, 4.8vw, 68px)/1.04 var(--serif);
+  font: 700 clamp(38px, 4.6vw, 64px)/1.04 var(--serif);
   letter-spacing: -.015em;
   text-transform: uppercase;
   color: var(--white);
 }
 .hero-venue {
-  font: 700 clamp(18px, 2vw, 24px)/1.25 var(--sans);
-  letter-spacing: .09em;
+  display: block;
+  font: 700 clamp(17px, 1.9vw, 22px)/1.25 var(--sans);
+  letter-spacing: .06em;
   color: var(--gold-hi);
 }
 .hero-voting {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
-  padding: 14px 22px;
+  gap: 14px;
+  padding: 12px 18px;
   border-radius: var(--radius-btn);
   background: rgba(255, 255, 255, .035);
   border: 1px solid var(--line-gold);
 }
 .hero-voting__label {
   font: 700 13.5px/1 var(--kr);
-  letter-spacing: .06em;
+  letter-spacing: .04em;
   color: var(--gold);
 }
 .hero-voting__divider {
   width: 1px;
-  height: 16px;
+  height: 15px;
   background: rgba(229, 184, 75, .36);
 }
 .hero-voting__dates {
-  font: 700 clamp(16px, 1.5vw, 19px)/1 var(--sans);
-  letter-spacing: .06em;
+  font: 700 clamp(15px, 1.4vw, 18px)/1 var(--sans);
+  letter-spacing: .05em;
   color: var(--white);
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 6px;
+  gap: 12px;
+  margin-top: 4px;
 }
-.hero-actions .tga-btn { min-width: 240px; }
+.hero-actions .tga-btn { min-width: 220px; }
 .tga-btn--ghost {
   background: transparent;
   color: var(--white);
@@ -489,179 +496,35 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .site-header__vote-btn {
   min-height: 40px;
-  padding: 10px 20px;
+  padding: 10px 18px;
   font-size: 13.5px;
-  letter-spacing: .04em;
-}
-.site-ticker__cta {
-  display: inline-block;
-  text-align: center;
-  line-height: 1.3;
-  font-weight: 700;
-  color: var(--ink-dark);
-  text-decoration: none;
-  border-bottom: 1.5px solid var(--gold-end);
-  padding-bottom: 1px;
-  transition: opacity .2s ease;
-}
-.site-ticker__cta-dates { white-space: nowrap; }
-.site-ticker__cta:hover { opacity: .72; }
-.cat-detail__cta {
-  justify-self: start;
-  min-height: 44px;
-  padding: 12px 22px;
-  font-size: 14px;
-  margin-top: 4px;
-}
-
-/* Floating Vote CTA (visible after scrolling past hero during voting period) */
-.vote-fab {
-  position: fixed;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  z-index: 95;
-  min-height: 48px;
-  padding: 13px 24px;
-  border-radius: 999px;
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, .75), 0 0 0 1px rgba(246, 220, 141, .45);
-  opacity: 0;
-  transform: translateY(16px) scale(.96);
-  pointer-events: none;
-  transition:
-    opacity .32s var(--ease),
-    transform .46s var(--spring-smooth),
-    filter .22s var(--ease),
-    box-shadow .32s var(--ease);
-}
-.vote-fab.is-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
-}
-.vote-fab.is-visible:hover {
-  transform: translateY(-2px) scale(1.01);
-}
-
-/* Voting Open Entrance Modal (active during voting period) */
-.vote-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 260;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(8, 8, 9, .78);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .28s var(--ease);
-}
-.vote-modal[hidden] {
-  display: none;
-}
-.vote-modal.is-open {
-  opacity: 1;
-  pointer-events: auto;
-}
-.vote-modal__sheet {
-  position: relative;
-  width: 100%;
-  max-width: 440px;
-  padding: 36px 32px 28px;
-  border-radius: var(--radius-card);
-  background:
-    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(229, 184, 75, .18), transparent 72%),
-    var(--surface);
-  border: 1px solid var(--line-gold);
-  box-shadow: 0 32px 72px rgba(0, 0, 0, .82);
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 14px;
-  transform: translateY(14px) scale(.97);
-  transition: transform .42s var(--spring-smooth);
-}
-.vote-modal.is-open .vote-modal__sheet {
-  transform: translateY(0) scale(1);
-}
-.vote-modal__close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: var(--radius-btn);
-  background: rgba(255, 255, 255, .04);
-  color: var(--ink-soft);
-  font: 600 20px/1 var(--sans);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
-}
-.vote-modal__close:hover {
-  color: var(--white);
-  border-color: var(--line-gold);
-  background: rgba(229, 184, 75, .12);
-}
-.vote-modal__logo {
-  height: 44px;
-  width: auto;
-}
-.vote-modal__kicker {
-  font: 700 12px/1 var(--sans);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-.vote-modal__title {
-  font: 700 clamp(24px, 3vw, 30px)/1.2 var(--kr);
-  color: var(--white);
-}
-.vote-modal__period {
-  font: 700 16px/1.2 var(--sans);
-  letter-spacing: .08em;
+  letter-spacing: .02em;
+  background: rgba(229, 184, 75, .1);
   color: var(--gold-hi);
+  box-shadow: inset 0 0 0 1.5px rgba(229, 184, 75, .62);
 }
-.vote-modal__cta {
-  width: 100%;
-  margin-top: 8px;
+.site-header__vote-btn:hover {
+  filter: none;
+  background: rgba(229, 184, 75, .18);
+  box-shadow: inset 0 0 0 1.5px var(--gold-hi);
 }
-.vote-modal__footer {
-  width: 100%;
-  margin-top: 4px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.vote-modal__text-btn {
-  border: 0;
-  background: transparent;
-  padding: 6px 4px;
-  color: var(--ink-muted);
-  font: 500 13px/1.2 var(--kr);
-  cursor: pointer;
-  transition: color .2s ease;
-}
-.vote-modal__text-btn:hover { color: var(--white); }
 @media (max-width: 560px) {
-  .site-header__vote-btn { min-height: 36px; padding: 8px 14px; font-size: 12.5px; }
-  .vote-modal__sheet { padding: 32px 22px 24px; }
-  .vote-fab { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); padding: 12px 20px; font-size: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vote-fab, .vote-modal, .vote-modal__sheet { transition: opacity .2s ease; transform: none; }
+  .wrap { padding-inline: 16px; }
+  .site-header__inner { gap: 10px; }
+  .site-header__brand { gap: 9px; }
+  .site-header__logo { height: 28px; }
+  .site-header__wordmark { font-size: 12.5px; letter-spacing: .06em; padding-left: 9px; }
+  .site-header__actions { gap: 8px; }
+  .site-header__vote-btn { min-height: 36px; padding: 8px 11px; font-size: 12px; white-space: nowrap; }
+  .mobile-nav__toggle { width: 38px; height: 38px; flex-shrink: 0; }
 }
 
 @media (max-width: 960px) {
-  .home-hero__inner { grid-template-columns: 1fr; padding-block: 12px 36px; gap: 16px; }
-  .stage { height: 280px; }
-  .hero-lockup { gap: 14px; }
+  .home-hero { min-height: 0; }
+  .home-hero__inner { grid-template-columns: 1fr; padding-block: 10px 28px; gap: 12px; }
+  .stage { height: 260px; }
+  .hero-lockup { gap: 12px; }
+  .hero-actions { width: 100%; }
   .hero-actions .tga-btn { min-width: 0; width: 100%; }
 }
 
@@ -670,46 +533,39 @@ section {
   scroll-margin-top: calc(var(--header-h) + var(--ticker-h) + 12px);
 }
 main section {
-  padding-block: clamp(56px, 6.5vw, 88px);
+  padding-block: clamp(32px, 3.6vw, 48px);
 }
 .sec-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px 32px;
-  margin-bottom: clamp(32px, 4vw, 48px);
+  gap: 14px 24px;
+  margin-bottom: clamp(18px, 2.2vw, 26px);
 }
-.sec-head { display: grid; gap: 10px; }
-.sec-kicker {
-  font: 700 12.5px/1.2 var(--sans);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
+.sec-head { display: grid; gap: 6px; }
 .home-l-title {
-  font: 700 clamp(34px, 4.8vw, 64px)/1 var(--sans);
-  letter-spacing: -.01em;
-  text-transform: uppercase;
+  font: 800 clamp(28px, 3.6vw, 44px)/1.12 var(--kr);
+  letter-spacing: -.02em;
   color: var(--white);
 }
 .sec-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
 /* TGA 48x48 Square Gold-Bordered Rail Nav Arrows */
-.rail-arrows { display: inline-flex; align-items: center; gap: 12px; }
+.rail-arrows { display: inline-flex; align-items: center; gap: 10px; }
 .rail-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 2px solid var(--gold);
+  border: 1.5px solid var(--gold);
   border-radius: var(--radius-card);
   background: rgba(24, 24, 27, .92);
   color: var(--gold);
@@ -731,28 +587,16 @@ main section {
   cursor: not-allowed;
 }
 
-.rundown-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--line-gold);
-  background: rgba(229, 184, 75, .08);
-  font: 700 14px/1 var(--sans);
-  letter-spacing: .06em;
-  color: var(--gold-hi);
-}
-
-/* ===== SECTION 1: CATEGORIES RAIL (TGA NEWS/NOMINEES RAIL GRAMMAR) ===== */
+/* ===== SECTION 1: CATEGORIES RAIL ===== */
 .sec-categories {
+  overflow-x: clip;
   background:
     radial-gradient(ellipse 46% 36% at 88% 8%, rgba(229, 184, 75, .09), transparent 72%),
     var(--bg);
 }
 .cat-rail {
   display: flex;
-  gap: 20px;
+  gap: 18px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   padding: 6px 2px 14px;
@@ -760,208 +604,74 @@ main section {
   scrollbar-color: rgba(229, 184, 75, .45) rgba(255, 255, 255, .06);
 }
 .tga-card {
-  flex: 0 0 clamp(270px, 28vw, 392px);
+  flex: 0 0 clamp(268px, 27vw, 376px);
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
   text-align: left;
   text-decoration: none;
-  padding: 0;
-  background: transparent;
+  padding: 20px 22px 22px;
+  background: var(--panel);
   color: var(--white);
-  border: 3px solid transparent;
+  border: 1.5px solid rgba(255, 255, 255, .1);
   border-radius: var(--radius-card);
   overflow: hidden;
   cursor: pointer;
-  transition: border-color .35s var(--ease), transform .5s var(--spring-snappy), box-shadow .42s var(--spring-smooth);
+  transition: border-color .3s var(--ease), background-color .3s var(--ease), transform .46s var(--spring-snappy), box-shadow .4s var(--spring-smooth);
+}
+article.tga-card { cursor: default; }
+.tga-card.is-goty {
+  border-color: var(--line-gold);
+  background:
+    radial-gradient(ellipse 80% 75% at 100% 0%, rgba(229, 184, 75, .14), transparent 72%),
+    var(--panel);
 }
 .tga-card:hover {
   border-color: rgba(229, 184, 75, .75);
+  background: var(--panel-hover);
   transform: translateY(-4px);
   box-shadow: 0 20px 36px -18px rgba(0, 0, 0, .82);
 }
-.tga-card:active {
+a.tga-card:active {
   transform: scale(.975);
   transition: transform 90ms ease-out;
 }
-.tga-card[aria-pressed="true"] {
-  border-color: var(--gold);
-  box-shadow: 0 18px 34px -16px rgba(229, 184, 75, .28);
-}
-.tga-card__media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--surface);
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
+.tga-card__head {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 20px 22px;
+  gap: 12px;
 }
-.tga-card__media::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--card-art);
-  pointer-events: none;
-}
-.tga-card__media > * { position: relative; z-index: 1; }
 .tga-card__num {
-  font: 700 36px/1 var(--serif);
+  font: 700 22px/1 var(--serif);
   color: var(--gold-hi);
 }
-.tga-card__en {
-  font: 700 13.5px/1.25 var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, .88);
+.tga-card__meta {
+  font: 700 12.5px/1 var(--kr);
+  color: var(--gold);
+  white-space: nowrap;
 }
 .tga-card__body {
-  flex: 1 1 auto;
-  padding: 24px 22px 26px;
-  background: var(--panel);
   display: grid;
-  gap: 8px;
+  gap: 7px;
   align-content: start;
-  transition: background-color .45s ease-in-out;
-}
-.tga-card:hover .tga-card__body,
-.tga-card[aria-pressed="true"] .tga-card__body {
-  background: var(--panel-hover);
 }
 .tga-card__title {
-  font: 700 21px/1.25 var(--kr);
-  letter-spacing: -.01em;
+  font: 700 20px/1.28 var(--kr);
+  letter-spacing: -.015em;
   color: var(--white);
+}
+.tga-card.is-goty .tga-card__title {
+  color: var(--gold-hi);
 }
 .tga-card__desc {
   font: 400 14px/1.5 var(--kr);
   color: var(--ink-soft);
 }
 
-/* Selected Category Detail Panel */
-.cat-detail {
-  margin-top: 24px;
-  padding: clamp(28px, 3.4vw, 44px);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  border: 1px solid var(--line-gold);
-  display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr);
-  gap: 28px 44px;
-  align-items: center;
-}
-.cat-detail__head { display: grid; gap: 14px; }
-.cat-detail__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font: 700 12.5px/1 var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-.cat-detail__title {
-  font: 700 clamp(28px, 3.2vw, 40px)/1.12 var(--kr);
-  color: var(--white);
-}
-.cat-detail__title.is-goty {
-  font-family: var(--serif);
-  letter-spacing: -.01em;
-  text-transform: uppercase;
-  color: var(--gold-hi);
-}
-.cat-detail__copy {
-  color: var(--ink-soft);
-  font-size: 16px;
-  line-height: 1.6;
-}
-.nom-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-/* 5-item symmetrical 3-over-2 grid */
-.nom-grid.is-five {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-.nom-grid.is-five .nom-tile {
-  grid-column: span 2;
-}
-.nom-grid.is-five .nom-tile:nth-child(4) {
-  grid-column: 2 / span 2;
-}
-.nom-grid.is-five .nom-tile:nth-child(5) {
-  grid-column: 4 / span 2;
-}
-.nom-tile {
-  padding: 20px 14px;
-  border-radius: var(--radius-btn);
-  background: var(--panel);
-  border: 1px solid rgba(255, 255, 255, .1);
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 8px;
-  text-align: center;
-  min-height: 94px;
-}
-.nom-tile__idx {
-  font: 700 12px/1 var(--sans);
-  letter-spacing: .12em;
-  color: var(--gold);
-}
-.nom-tile__name {
-  font: 700 16px/1.3 var(--kr);
-  color: var(--white);
-}
-.nom-tile--member {
-  padding: 18px 12px 16px;
-  gap: 10px;
-  background:
-    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(246, 220, 141, .2), rgba(255, 255, 255, .05) 52%, transparent 76%),
-    var(--panel);
-}
-.nom-tile__avatar {
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .55));
-}
-.goty-box {
-  min-height: 136px;
-  padding: 32px 28px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--line-gold);
-  background:
-    radial-gradient(ellipse 65% 90% at 50% 0%, rgba(229, 184, 75, .18), transparent 72%),
-    var(--panel);
-  display: grid;
-  place-items: center;
-  text-align: center;
-}
-.goty-box__big {
-  font: 700 clamp(22px, 2.4vw, 30px)/1.3 var(--kr);
-  color: var(--white);
-}
-
-@media (max-width: 960px) {
-  .cat-detail { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .nom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nom-grid.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nom-grid.is-five .nom-tile,
-  .nom-grid.is-five .nom-tile:nth-child(4),
-  .nom-grid.is-five .nom-tile:nth-child(5) { grid-column: auto; }
-  .nom-grid.is-five .nom-tile:nth-child(5) { grid-column: 1 / -1; }
-}
-
-/* ===== SECTION 2: TIME TABLE ===== */
+/* ===== SECTION 2: RUNDOWN ===== */
 .sec-rundown { background: var(--surface); }
 .cue-wrap {
   overflow-x: auto;
@@ -980,16 +690,14 @@ main section {
 }
 .cue th {
   text-align: left;
-  padding: 18px 28px;
+  padding: 15px 24px;
   border-bottom: 1px solid var(--line-subtle);
-  font: 700 12px/1 var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  font: 700 13px/1 var(--kr);
   color: var(--ink-muted);
   background: rgba(255, 255, 255, .02);
 }
 .cue td {
-  padding: 22px 28px;
+  padding: 18px 24px;
   border-bottom: 1px solid rgba(255, 255, 255, .07);
   vertical-align: middle;
 }
@@ -997,21 +705,21 @@ main section {
 .cue tbody tr { transition: background-color .2s ease; }
 .cue tbody tr:hover { background: rgba(255, 255, 255, .03); }
 .cue .tc {
-  width: 148px;
-  font: 700 21px/1 var(--sans);
+  width: 120px;
+  font: 700 20px/1 var(--sans);
   color: var(--gold);
 }
 .cue .seg {
-  font: 700 18.5px/1.35 var(--kr);
+  font: 700 18px/1.35 var(--kr);
   color: var(--white);
 }
 .cue .seg small {
   display: block;
-  margin-top: 5px;
-  font: 400 14px/1.5 var(--kr);
+  margin-top: 4px;
+  font: 400 14px/1.48 var(--kr);
   color: var(--ink-soft);
 }
-.cue tr.is-peak { background: linear-gradient(90deg, rgba(229, 184, 75, .16), rgba(229, 184, 75, .03) 70%); }
+.cue tr.is-peak { background: linear-gradient(90deg, rgba(229, 184, 75, .15), rgba(229, 184, 75, .03) 70%); }
 .cue tr.is-peak .tc,
 .cue tr.is-peak .seg { color: var(--gold-hi); }
 
@@ -1024,12 +732,11 @@ main section {
 .cast-lineup {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 36px;
+  gap: 18px;
 }
 .cast-member {
   margin: 0;
-  padding: 28px 16px 24px;
+  padding: 24px 16px 20px;
   border-radius: var(--radius-card);
   background:
     radial-gradient(ellipse 68% 58% at 50% 42%, rgba(246, 220, 141, .2), rgba(255, 255, 255, .05) 52%, transparent 76%),
@@ -1038,93 +745,98 @@ main section {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   text-align: center;
   transition: border-color .3s var(--ease), transform .48s var(--spring-snappy), box-shadow .42s var(--spring-smooth);
 }
+.cast-member--host {
+  border-color: var(--line-gold);
+}
 .cast-member:hover {
   border-color: var(--line-gold);
-  transform: translateY(-5px);
+  transform: translateY(-4px);
   box-shadow: 0 20px 34px -18px rgba(229, 184, 75, .24);
 }
-.cast-member:active {
-  transform: scale(.975);
-  transition: transform 90ms ease-out;
-}
 .cast-member__frame {
-  width: 128px;
-  height: 128px;
+  width: 120px;
+  height: 120px;
   display: grid;
   place-items: center;
 }
 .cast-member img {
-  width: 128px;
-  height: 128px;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .55));
 }
 .cast-member figcaption {
+  display: grid;
+  gap: 4px;
+}
+.cast-member__name {
   font: 700 18px/1.2 var(--kr);
   color: var(--white);
+}
+.cast-member__role {
+  font: 600 13px/1.2 var(--kr);
+  color: var(--ink-muted);
+}
+.cast-member--host .cast-member__role {
+  color: var(--gold);
 }
 @media (prefers-reduced-motion: reduce) {
   .cast-member:hover { transform: none; }
 }
-.credits {
-  margin-top: 32px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.credit-card {
-  padding: 26px 22px;
+.special-voice {
+  margin-top: 18px;
+  padding: 18px 24px;
   border-radius: var(--radius-card);
   background: var(--surface);
   border: 1px solid var(--line-subtle);
-  text-align: center;
-  display: grid;
-  gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
-.credit-card--host { border-color: var(--line-gold); }
-.credit-card__role {
-  font: 700 12px/1 var(--sans);
-  letter-spacing: .16em;
-  text-transform: uppercase;
+.special-voice__label {
+  font: 700 14px/1.2 var(--kr);
   color: var(--gold);
 }
-.credit-card__names { font: 700 clamp(19px, 2vw, 24px)/1.3 var(--kr); color: var(--white); }
+.special-voice__val {
+  font: 700 20px/1.2 var(--sans);
+  letter-spacing: .16em;
+  color: var(--white);
+}
 
 @media (max-width: 960px) {
   .cast-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 780px) {
-  .credits { grid-template-columns: 1fr; }
 }
 
 /* ===== FOOTER (TGA ARCHITECTURAL FOOTER) ===== */
 .site-footer {
   background: #080809;
-  padding-block: clamp(48px, 6vw, 72px);
+  padding-block: clamp(32px, 4vw, 48px);
 }
 .site-footer__inner {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 32px 48px;
+  gap: 24px 40px;
 }
-.site-footer__left { display: grid; gap: 24px; }
+.site-footer__left { display: grid; gap: 18px; }
 .site-footer__brand {
   display: flex;
   align-items: center;
   gap: 16px;
 }
-.site-footer__brand img { height: 50px; width: auto; }
+.site-footer__brand img { height: 46px; width: auto; }
 .site-footer__brand-text {
   font: 700 17px/1.25 var(--kr);
-  letter-spacing: .02em;
+  letter-spacing: .01em;
 }
 .site-footer__brand-text span {
   display: flex;
@@ -1132,9 +844,9 @@ main section {
   align-items: center;
   gap: 8px;
   color: var(--gold);
-  font: 700 12.5px/1.2 var(--sans);
-  letter-spacing: .08em;
-  margin-top: 5px;
+  font: 700 13px/1.2 var(--sans);
+  letter-spacing: .05em;
+  margin-top: 4px;
 }
 .site-footer__live {
   font-weight: 600;
@@ -1143,7 +855,7 @@ main section {
 .site-footer__menu {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 28px;
+  gap: 14px 24px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1151,12 +863,10 @@ main section {
 .site-footer__menu a {
   position: relative;
   display: inline-block;
-  padding-bottom: 6px;
-  font: 700 13.5px/1.2 var(--sans);
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  padding-bottom: 5px;
+  font: 600 14px/1.2 var(--kr);
   text-decoration: none;
-  color: rgba(255, 255, 255, .8);
+  color: rgba(255, 255, 255, .78);
   transition: color .2s ease;
 }
 .site-footer__menu a::after {
@@ -1173,14 +883,12 @@ main section {
 .site-footer__menu a:hover::after { left: 0; width: 100%; }
 .site-footer__social {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   justify-items: end;
 }
 .site-footer__follow {
-  font: 700 13px/1 var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--white);
+  font: 700 13px/1 var(--kr);
+  color: var(--ink-soft);
 }
 .social-grid { display: flex; gap: 10px; }
 .social-tile {
@@ -1220,11 +928,11 @@ html.has-reveal [data-reveal]:not(.is-in) {
   .tga-card:hover, .tga-card:active, .rail-btn:hover, .rail-btn:active { transform: none; }
 }
 .is-phase-disabled {
-  opacity: .56;
-  cursor: default;
+  color: var(--ink-soft);
+  opacity: .84;
 }
 </style>
-<link rel="stylesheet" href="assets/motion/motion.css?v=b5b3f82f">
+<link rel="stylesheet" href="assets/motion/motion.css?v=4b47ef78">
 </head>
 <body>
 <a class="skip-link visually-hidden" href="#main">본문 바로가기</a>
@@ -1237,16 +945,16 @@ html.has-reveal [data-reveal]:not(.is-in) {
         <span class="site-header__wordmark">2026 GOTY</span>
       </a>
       <nav class="site-header__nav" aria-label="주요 메뉴">
-        <ul class="site-header__nav-list">
-          <li><a class="site-header__nav-link" href="#top" aria-current="true">Home</a></li>
-          <li><a class="site-header__nav-link" href="#categories">Categories</a></li>
-          <li><a class="site-header__nav-link" href="#rundown">Time Table</a></li>
-          <li><a class="site-header__nav-link" href="#cast">Cast</a></li>
-          <li><a class="site-header__nav-link" href="luckydraw/">Lucky Draw</a></li>
+        <ul class="site-header__nav-list" id="desktopNavList">
+          <li><a class="site-header__nav-link" href="#top" aria-current="true">홈</a></li>
+          <li><a class="site-header__nav-link" href="#categories">시상 부문</a></li>
+          <li><a class="site-header__nav-link" href="#rundown">식순</a></li>
+          <li><a class="site-header__nav-link" href="#cast">출연진</a></li>
+          <li aria-hidden="true"><span class="site-header__nav-indicator" id="navIndicator"></span></li>
         </ul>
       </nav>
       <div class="site-header__actions">
-        <a class="tga-btn site-header__vote-btn" href="luckydraw/" data-vote-cta="compact">럭키드로우</a>
+        <a class="tga-btn site-header__vote-btn" href="luckydraw/" data-vote-cta="compact">럭키드로우 응모</a>
         <button type="button" class="mobile-nav__toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="메뉴 열기">
           <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1.5h20M4 12.5h16" stroke="currentColor" stroke-width="2"/></svg>
         </button>
@@ -1255,18 +963,18 @@ html.has-reveal [data-reveal]:not(.is-in) {
   </div>
   <nav class="mobile-nav__panel" id="mobileNav" aria-label="모바일 메뉴">
     <ul>
-      <li><a href="luckydraw/">Lucky Draw · 럭키드로우 응모</a></li>
-      <li><a href="vote/" data-vote-cta="nav-item">Vote · 투표하러 가기 →</a></li>
-      <li><a href="#top">Home</a></li>
-      <li><a href="#categories">Categories · 6개 부문</a></li>
-      <li><a href="#rundown">Time Table · 타임테이블</a></li>
-      <li><a href="#cast">Cast · 출연진</a></li>
+      <li><a href="luckydraw/">럭키드로우 응모</a></li>
+      <li><a href="#top">홈</a></li>
+      <li><a href="#categories">시상 부문</a></li>
+      <li><a href="#rundown">생방송 식순</a></li>
+      <li><a href="#cast">출연진</a></li>
+      <li><a href="vote/" data-vote-cta="nav-item">투표 마감</a></li>
     </ul>
   </nav>
   <div class="site-ticker" role="status" aria-live="polite">
-    <span id="ddayWrap">라이브까지 <strong class="num" id="dday">23</strong>일</span>
-    <span class="site-ticker__sep" aria-hidden="true">·</span>
-    <span class="num">12.30 (수) 20:00</span>
+    <span id="ddayWrap">생방송까지 <strong class="num" id="dday">23</strong>일</span>
+    <span class="site-ticker__divider" aria-hidden="true"></span>
+    <span>유튜브 공식 채널 라이브</span>
     <span class="site-ticker__progress" id="scrollProgress" aria-hidden="true"></span>
   </div>
 </header>
@@ -1279,21 +987,24 @@ html.has-reveal [data-reveal]:not(.is-in) {
 
     <div class="hero-lockup">
       <div class="hero-brand">
-        <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="92" height="54" fetchpriority="high">
+        <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="82" height="48" fetchpriority="high">
         <div class="hero-brand__stack">
           GAME BALGULDAN
           <span>YEAR-END AWARDS</span>
         </div>
       </div>
       <h1 class="hero-date">BALGULDAN GOTY</h1>
-      <p class="hero-venue num">2026. 12. 30 20:00</p>
+      <time class="hero-venue num" datetime="2026-12-30T20:00+09:00">2026.12.30 (수) 20:00</time>
       <div class="hero-voting">
         <span class="hero-voting__label">투표 마감</span>
         <span class="hero-voting__divider" aria-hidden="true"></span>
         <strong class="hero-voting__dates num">12.14 – 12.21</strong>
       </div>
       <div class="hero-actions">
-        <a class="tga-btn" id="luckyDrawCta" href="luckydraw/">럭키드로우 응모하기 →</a>
+        <a class="tga-btn" id="luckyDrawCta" href="luckydraw/">
+          <span>럭키드로우 응모하기</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
         <a class="tga-btn tga-btn--ghost" href="#categories">6개 시상 부문 보기</a>
       </div>
     </div>
@@ -1308,11 +1019,9 @@ html.has-reveal [data-reveal]:not(.is-in) {
     <div class="wrap">
       <div class="sec-bar">
         <div class="sec-head">
-          <span class="sec-kicker">01 · AWARD CATEGORIES</span>
-          <h2 class="home-l-title">CATEGORIES</h2>
+          <h2 class="home-l-title">시상 부문</h2>
         </div>
         <div class="sec-actions">
-          <span class="rundown-meta num">투표 마감 · 12.14 – 12.21</span>
           <div class="rail-arrows" aria-label="부문 목록 스크롤">
             <button type="button" class="rail-btn" id="railPrev" aria-label="이전 부문으로 이동">‹</button>
             <button type="button" class="rail-btn" id="railNext" aria-label="다음 부문으로 이동">›</button>
@@ -1331,10 +1040,8 @@ html.has-reveal [data-reveal]:not(.is-in) {
     <div class="wrap">
       <div class="sec-bar">
         <div class="sec-head">
-          <span class="sec-kicker">02 · LIVE RUNDOWN</span>
-          <h2 class="home-l-title">RUNDOWN</h2>
+          <h2 class="home-l-title">생방송 식순</h2>
         </div>
-        <span class="rundown-meta num">2026. 12. 30 · 20:00 생방송 시작</span>
       </div>
 
       <div class="cue-wrap">
@@ -1342,14 +1049,14 @@ html.has-reveal [data-reveal]:not(.is-in) {
           <caption class="visually-hidden">2026년 12월 30일 발굴단 GOTY 2026 생방송 식순</caption>
           <thead>
             <tr>
-              <th scope="col">Order</th>
-              <th scope="col">Segment</th>
+              <th scope="col">순서</th>
+              <th scope="col">진행 내용</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td class="tc num">1</td>
-              <td class="seg">오프닝 · 럭키드로우 안내</td>
+              <td class="seg">오프닝 및 럭키드로우 안내</td>
             </tr>
             <tr>
               <td class="tc num">2</td>
@@ -1357,7 +1064,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
             </tr>
             <tr>
               <td class="tc num">3</td>
-              <td class="seg">시상식 전반 3부문<small>올해의 영상 · 올해의 리플레이 · 올해의 멤버</small></td>
+              <td class="seg">시상식 전반 3부문<small>올해의 영상, 올해의 리플레이, 올해의 멤버</small></td>
             </tr>
             <tr>
               <td class="tc num">4</td>
@@ -1365,7 +1072,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
             </tr>
             <tr class="is-peak">
               <td class="tc num">5</td>
-              <td class="seg">시상식 후반 3부문 &amp; 2026 GOTY<small>올해의 위즐로라이크 · 멤버스 초이스 · GOTY</small></td>
+              <td class="seg">시상식 후반 3부문 &amp; 2026 GOTY<small>올해의 위즐로라이크, 멤버스 초이스, GOTY</small></td>
             </tr>
             <tr>
               <td class="tc num">6</td>
@@ -1373,7 +1080,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
             </tr>
             <tr>
               <td class="tc num">7</td>
-              <td class="seg">시청자 문답 · 럭키드로우 3차 · 피날레</td>
+              <td class="seg">시청자 문답, 럭키드로우 3차 및 피날레 추첨</td>
             </tr>
           </tbody>
         </table>
@@ -1388,53 +1095,52 @@ html.has-reveal [data-reveal]:not(.is-in) {
     <div class="wrap">
       <div class="sec-bar">
         <div class="sec-head">
-          <span class="sec-kicker">03 · THE CAST</span>
-          <h2 class="home-l-title">CAST</h2>
+          <h2 class="home-l-title">출연진</h2>
         </div>
       </div>
 
       <div class="cast-lineup">
         <figure class="cast-member" data-reveal style="--rd:0ms">
           <div class="cast-member__frame">
-            <img src="assets/members/sonyahee.png" alt="손야희" width="128" height="128" loading="lazy" decoding="async">
+            <img src="assets/members/sonyahee.png" alt="손야희" width="120" height="120" loading="lazy" decoding="async">
           </div>
-          <figcaption>손야희</figcaption>
+          <figcaption>
+            <span class="cast-member__name">손야희</span>
+            <span class="cast-member__role">패널</span>
+          </figcaption>
         </figure>
-        <figure class="cast-member" data-reveal style="--rd:45ms">
+        <figure class="cast-member cast-member--host" data-reveal style="--rd:45ms">
           <div class="cast-member__frame">
-            <img src="assets/members/rrumo.png" alt="루모" width="128" height="128" loading="lazy" decoding="async">
+            <img src="assets/members/rrumo.png" alt="루모" width="120" height="120" loading="lazy" decoding="async">
           </div>
-          <figcaption>루모</figcaption>
+          <figcaption>
+            <span class="cast-member__name">루모</span>
+            <span class="cast-member__role">진행</span>
+          </figcaption>
         </figure>
         <figure class="cast-member" data-reveal style="--rd:90ms">
           <div class="cast-member__frame">
-            <img src="assets/members/nohpd.png" alt="노피디" width="128" height="128" loading="lazy" decoding="async">
+            <img src="assets/members/nohpd.png" alt="노피디" width="120" height="120" loading="lazy" decoding="async">
           </div>
-          <figcaption>노피디</figcaption>
+          <figcaption>
+            <span class="cast-member__name">노피디</span>
+            <span class="cast-member__role">패널</span>
+          </figcaption>
         </figure>
         <figure class="cast-member" data-reveal style="--rd:135ms">
           <div class="cast-member__frame">
-            <img src="assets/members/weezlo.png" alt="위즐로" width="128" height="128" loading="lazy" decoding="async">
+            <img src="assets/members/weezlo.png" alt="위즐로" width="120" height="120" loading="lazy" decoding="async">
           </div>
-          <figcaption>위즐로</figcaption>
+          <figcaption>
+            <span class="cast-member__name">위즐로</span>
+            <span class="cast-member__role">패널</span>
+          </figcaption>
         </figure>
       </div>
 
-      <div class="tga-rule" aria-hidden="true"></div>
-
-      <div class="credits">
-        <div class="credit-card credit-card--host">
-          <span class="credit-card__role">Host</span>
-          <p class="credit-card__names">루모</p>
-        </div>
-        <div class="credit-card">
-          <span class="credit-card__role">Attendees</span>
-          <p class="credit-card__names">노피디 · 위즐로 · 손야희</p>
-        </div>
-        <div class="credit-card">
-          <span class="credit-card__role">Special Voice</span>
-          <p class="credit-card__names">???</p>
-        </div>
+      <div class="special-voice" data-reveal style="--rd:160ms">
+        <span class="special-voice__label">스페셜 시상자 보이스</span>
+        <span class="special-voice__val">???</span>
       </div>
     </div>
   </section>
@@ -1446,23 +1152,23 @@ html.has-reveal [data-reveal]:not(.is-in) {
   <div class="wrap site-footer__inner">
     <div class="site-footer__left">
       <div class="site-footer__brand">
-        <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="85" height="50" loading="lazy" decoding="async">
+        <img src="assets/balguldan-logo.webp" alt="게임발굴단" width="78" height="46" loading="lazy" decoding="async">
         <div class="site-footer__brand-text">
           발굴단 GOTY 2026
-          <span class="num">12. 30 수 20:00 <b class="site-footer__live">LIVE ON YOUTUBE</b></span>
+          <span>게임발굴단 연말 시상식</span>
         </div>
       </div>
       <ul class="site-footer__menu">
-        <li><a href="luckydraw/">Lucky Draw</a></li>
-        <li><a href="vote/" data-vote-cta="nav-item">Vote</a></li>
-        <li><a href="#categories">Categories</a></li>
-        <li><a href="#rundown">Time Table</a></li>
-        <li><a href="#cast">Cast</a></li>
+        <li><a href="luckydraw/">럭키드로우 응모</a></li>
+        <li><a href="#categories">시상 부문</a></li>
+        <li><a href="#rundown">생방송 식순</a></li>
+        <li><a href="#cast">출연진</a></li>
+        <li><a href="vote/" data-vote-cta="nav-item">투표 마감</a></li>
       </ul>
     </div>
 
     <div class="site-footer__social">
-      <h2 class="site-footer__follow">FOLLOW</h2>
+      <h2 class="site-footer__follow">유튜브 채널</h2>
       <div class="social-grid">
         <a class="social-tile" href="https://www.youtube.com/@%EA%B2%8C%EC%9E%84%EB%B0%9C%EA%B5%B4%EB%8B%A8_official" target="_blank" rel="noopener" aria-label="게임발굴단 유튜브 채널">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
@@ -1473,7 +1179,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
 </footer>
 
 <script src="shared/event-config.js?v=816b08cc"></script>
-<script src="shared/phase-dom.js?v=b4725b41"></script>
+<script src="shared/phase-dom.js?v=4a5430b7"></script>
 <script src="shared/trophy-3d.js?v=e09b3d89"></script>
 <script>
 // 1. D-day counter in KST via shared SSOT.
@@ -1490,16 +1196,42 @@ html.has-reveal [data-reveal]:not(.is-in) {
   el.textContent = String(d);
 })();
 
-// 2. Scroll progress hairline + dynamic header depth + active nav highlight.
+// 2. Scroll progress hairline + dynamic header depth + sliding active nav indicator.
 (function () {
   const header = document.querySelector('.site-header');
   const bar = document.getElementById('scrollProgress');
+  const navList = document.getElementById('desktopNavList');
+  const indicator = document.getElementById('navIndicator');
   const navLinks = [...document.querySelectorAll('.site-header__nav-link')];
   const sections = navLinks
     .map((a) => a.getAttribute('href') || '')
     .filter((href) => href.startsWith('#'))
     .map((href) => document.querySelector(href))
     .filter(Boolean);
+
+  function positionIndicator(targetEl) {
+    if (!indicator || !navList || !targetEl) return;
+    const listRect = navList.getBoundingClientRect();
+    const linkRect = targetEl.getBoundingClientRect();
+    if (linkRect.width <= 0) return;
+    indicator.style.width = linkRect.width.toFixed(1) + 'px';
+    indicator.style.transform = `translateX(${(linkRect.left - listRect.left).toFixed(1)}px)`;
+    indicator.classList.add('is-ready');
+  }
+
+  let hoveredLink = null;
+  navLinks.forEach((a) => {
+    a.addEventListener('pointerenter', () => { hoveredLink = a; positionIndicator(a); });
+    a.addEventListener('focus', () => positionIndicator(a));
+  });
+  if (navList) {
+    navList.addEventListener('pointerleave', () => {
+      hoveredLink = null;
+      const active = navLinks.find((a) => a.getAttribute('aria-current') === 'true') || navLinks[0];
+      positionIndicator(active);
+    });
+  }
+
   let queued = false;
   function update() {
     queued = false;
@@ -1507,14 +1239,27 @@ html.has-reveal [data-reveal]:not(.is-in) {
     if (bar) bar.style.setProperty('--sp', String(Math.max(0, Math.min(1, scrollY / max))));
     if (header) header.classList.toggle('is-scrolled', scrollY > 18);
     let activeId = '#top';
-    const offset = 180;
-    for (const sec of sections) {
-      if (sec.getBoundingClientRect().top <= offset) activeId = '#' + sec.id;
+    const offset = 220;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 24 && sections.length) {
+      activeId = '#' + sections[sections.length - 1].id;
+    } else {
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= offset) activeId = '#' + sec.id;
+      }
     }
-    navLinks.forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === activeId ? 'true' : 'false'));
+    let activeEl = navLinks[0];
+    navLinks.forEach((a) => {
+      const isCur = a.getAttribute('href') === activeId;
+      a.setAttribute('aria-current', isCur ? 'true' : 'false');
+      if (isCur) activeEl = a;
+    });
+    if (!hoveredLink) positionIndicator(activeEl);
   }
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', update, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(update);
+  }
   update();
 })();
 
@@ -1527,13 +1272,17 @@ html.has-reveal [data-reveal]:not(.is-in) {
     panel.classList.toggle('is-open', open);
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    if (open) {
+      const firstLink = panel.querySelector('a');
+      if (firstLink) firstLink.focus();
+    }
   };
   btn.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
   panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) { setOpen(false); btn.focus(); } });
 })();
 
-// 4. 6 Confirmed Categories Rail from SSOT (deep-linked to vote/#cat-<id>).
+// 4. 6 Confirmed Categories Rail from SSOT (deep-linked to vote/#cat-<id> when open).
 (function () {
   const EV = window.BALGULDAN_EVENT;
   const rail = document.getElementById('catRail');
@@ -1542,19 +1291,29 @@ html.has-reveal [data-reveal]:not(.is-in) {
   if (!EV || !rail) return;
 
   const isOpen = EV.isVotingOpen();
-  rail.innerHTML = EV.categories.map((c) => {
+  const metaByCatId = {
+    'clip-of-the-year': '후보 6편',
+    'replay-of-the-year': '후보 5작',
+    'member-of-the-year': '후보 5인',
+    'wizlo-like': '후보 6작',
+    'members-choice': '후보 5작',
+    'goty-open': '시청자 주관식'
+  };
+  rail.innerHTML = EV.categories.map((c, idx) => {
+    const meta = metaByCatId[c.id] || '';
     const inner = `
-      <div class="tga-card__media" style="--card-art:${c.art}">
-        <span class="tga-card__num num">${c.indexLabel}</span>
-        <span class="tga-card__en">${c.en}</span>
+      <div class="tga-card__head">
+        <span class="tga-card__num num">${idx + 1}</span>
+        ${meta ? `<span class="tga-card__meta num">${meta}</span>` : ''}
       </div>
       <div class="tga-card__body">
-        <span class="tga-card__title">${c.homeTitle || c.title}</span>
-        <span class="tga-card__desc">${c.description}</span>
+        <h3 class="tga-card__title">${c.homeTitle || c.title}</h3>
+        <p class="tga-card__desc">${c.description}</p>
       </div>`;
+    const cls = `tga-card${c.isGoty ? ' is-goty' : ''}`;
     return isOpen
-      ? `<a class="tga-card" href="vote/#cat-${c.id}">${inner}</a>`
-      : `<article class="tga-card">${inner}</article>`;
+      ? `<a class="${cls}" href="vote/#cat-${c.id}">${inner}</a>`
+      : `<article class="${cls}">${inner}</article>`;
   }).join('');
 
   function updateRailArrows() {
@@ -1568,60 +1327,7 @@ html.has-reveal [data-reveal]:not(.is-in) {
   updateRailArrows();
 })();
 
-// 5. Voting Period Entrance Modal + Floating Vote CTA driven by shared phase machine.
-(function () {
-  const EV = window.BALGULDAN_EVENT;
-  const isVotingOpen = EV ? EV.isVotingOpen() : false;
-  const modal = document.getElementById('voteModal');
-  const fab = document.getElementById('voteFab');
-  const tickerLink = document.getElementById('tickerVoteLink');
-  const tickerSep = document.getElementById('tickerVoteSep');
-
-  if (!isVotingOpen) {
-    if (fab) fab.remove();
-    if (modal) modal.remove();
-    if (tickerLink) tickerLink.remove();
-    if (tickerSep) tickerSep.remove();
-    return;
-  }
-
-  const hero = document.getElementById('top');
-  if (fab && hero && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      fab.classList.toggle('is-visible', !entry.isIntersecting);
-    }, { threshold: 0.15 }).observe(hero);
-  }
-
-  if (!modal) return;
-  const HIDE_KEY = 'goty2026_vote_modal_hide_kst';
-  const kstDate = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  let hiddenToday = false;
-  try { hiddenToday = localStorage.getItem(HIDE_KEY) === kstDate; } catch (_) {}
-
-  const closeModal = (hideForToday) => {
-    if (hideForToday) {
-      try { localStorage.setItem(HIDE_KEY, kstDate); } catch (_) {}
-    }
-    modal.classList.remove('is-open');
-    setTimeout(() => { modal.hidden = true; }, 280);
-  };
-
-  if (!hiddenToday) {
-    modal.hidden = false;
-    void modal.offsetWidth;
-    modal.classList.add('is-open');
-  }
-
-  document.getElementById('voteModalClose')?.addEventListener('click', () => closeModal(false));
-  document.getElementById('voteModalBrowse')?.addEventListener('click', () => closeModal(false));
-  document.getElementById('voteModalHideToday')?.addEventListener('click', () => closeModal(true));
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(false); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(false);
-  });
-})();
-
-// 6. Preserved 3D Centerpiece via shared BalguldanTrophy module.
+// 5. Preserved 3D Centerpiece via shared BalguldanTrophy module.
 (function () {
   const stage = document.getElementById('stage');
   const Trophy = window.BalguldanTrophy;
@@ -1642,6 +1348,6 @@ html.has-reveal [data-reveal]:not(.is-in) {
   }
 })();
 </script>
-<script src="assets/motion/motion.js?v=0c2e08e4" defer></script>
+<script src="assets/motion/motion.js?v=679833d2" defer></script>
 </body>
 </html>

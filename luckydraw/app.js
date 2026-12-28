@@ -86,7 +86,15 @@
     }
   }
 
-  function showTicket(entry) {
+  function triggerShake(el) {
+    if (!el) return;
+    el.classList.remove("is-shaking");
+    void el.offsetWidth;
+    el.classList.add("is-shaking");
+    el.addEventListener("animationend", () => el.classList.remove("is-shaking"), { once: true });
+  }
+
+  function showTicket(entry, fresh = false) {
     const form = $("luckyForm");
     const ticket = $("ticketCard");
     if (!form || !ticket || !entry) return;
@@ -95,6 +103,7 @@
     $("ticketNickname").textContent = entry.nickname;
     $("ticketEmail").textContent = entry.email;
     form.hidden = true;
+    ticket.classList.toggle("is-fresh", Boolean(fresh));
     ticket.hidden = false;
   }
 
@@ -106,10 +115,10 @@
       $("nicknameInput").value = entry.nickname || "";
       $("emailInput").value = entry.email || "";
       $("consentCheck").checked = true;
-      $("submitBtnLabel").textContent = "응모 정보 수정하기";
+      $("submitBtnLabel").textContent = "응모 정보 저장";
       $("cancelEditBtn").hidden = false;
     } else {
-      $("submitBtnLabel").textContent = "럭키드로우 응모하기";
+      $("submitBtnLabel").textContent = "럭키드로우 응모";
       $("cancelEditBtn").hidden = true;
     }
     ticket.hidden = true;
@@ -245,6 +254,7 @@
 
       if (!valid) {
         const firstErr = form.querySelector('[aria-invalid="true"]') || consentEl;
+        triggerShake(firstErr === consentEl ? $("consentRow") : firstErr);
         firstErr.focus();
         return;
       }
@@ -269,7 +279,7 @@
           submittedAt: res.submittedAt || ""
         };
         saveEntryLocal(record);
-        showTicket(record);
+        showTicket(record, true);
         showToast(record.mode === "updated" ? "응모 정보가 업데이트되었습니다." : "럭키드로우 응모가 완료되었습니다.");
       } catch (err) {
         if (err && err.code === "LUCKYDRAW_CLOSED") {

@@ -822,6 +822,7 @@
     $("#goHomeAfterSubmit").href = DATA.homeUrl;
 
     $("#brandHome").addEventListener("click", (e) => {
+      if (isVotingClosed()) return;
       e.preventDefault();
       goToStep(0, true);
     });
@@ -902,28 +903,73 @@
     { passive: true }
   );
 
+  function renderClosedCategories() {
+    const grid = $("#voteClosedCatGrid");
+    if (!grid || !DATA || !Array.isArray(DATA.categories)) return;
+    grid.innerHTML = DATA.categories
+      .map((cat) => {
+        let meta = "";
+        let names = [];
+        if (cat.type === "open") {
+          meta = "시청자 주관식";
+        } else if (cat.type === "member") {
+          names = (cat.nomineeIds || []).map((id) => getMember(id)?.name).filter(Boolean);
+          meta = `후보 ${names.length}인`;
+        } else {
+          names = (cat.nominees || []).map((n) => n.title).filter(Boolean);
+          meta = cat.id === "clip-of-the-year" ? `후보 ${names.length}편` : `후보 ${names.length}작`;
+        }
+        const body = names.length
+          ? `<ul class="closed-cat-nominees">${names.map((n) => `<li title="${esc(n)}">${esc(n)}</li>`).join("")}</ul>`
+          : `<p class="closed-cat-tile__desc">${esc(cat.description || "")}</p>`;
+        return `
+          <article class="closed-cat-tile${cat.isGoty ? " is-goty" : ""}">
+            <div class="closed-cat-tile__top">
+              <h3 class="closed-cat-tile__title">${esc(cat.homeTitle || cat.title)}</h3>
+              <span class="closed-cat-tile__meta num">${esc(meta)}</span>
+            </div>
+            ${body}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
   function applyVotingPhaseUI() {
     const closed = isVotingClosed();
     document.body.classList.toggle("is-voting-closed", closed);
+    const brandHome = $("#brandHome");
+    if (brandHome && closed) {
+      brandHome.href = DATA.homeUrl || "../";
+      brandHome.setAttribute("aria-label", "2026 게임발굴단 GOTY 홈으로");
+    }
     const closedScreen = $("#voteClosedScreen");
     if (closedScreen) {
       closedScreen.hidden = !closed;
       if (closed) {
+        renderClosedCategories();
         const p = getPhase();
         const titleEl = $("#voteClosedTitle");
         const descEl = $("#voteClosedDesc");
+        const primaryBtn = $("#voteClosedPrimaryBtn");
         if (titleEl) {
           titleEl.textContent =
             p === "pre-vote"
               ? "시청자 투표 오픈 예정입니다"
               : p === "live"
-                ? "투표가 마감되었습니다 · LIVE 진행 중"
+                ? "투표 마감 · 생방송 진행 중"
                 : p === "ended"
                   ? "2026 게임발굴단 GOTY가 종료되었습니다"
                   : "시청자 투표가 마감되었습니다";
         }
         if (descEl && p === "live") {
-          descEl.innerHTML = "현재 유튜브 라이브 생방송이 진행 중입니다.<br>아래 버튼을 눌러 라이브에서 수상 결과를 확인해 주세요.";
+          descEl.innerHTML = "현재 유튜브 라이브 생방송이 진행 중입니다.<br>실시간 럭키드로우에 응모하고 생방송에서 수상 결과를 확인하세요.";
+        } else if (descEl && p === "ended") {
+          descEl.innerHTML = "2026 게임발굴단 GOTY 시상식이 모두 마무리되었습니다.<br>유튜브 채널에서 다시보기를 확인하실 수 있습니다.";
+        }
+        if (primaryBtn && p === "ended") {
+          primaryBtn.href = DATA.homeUrl || "../";
+          primaryBtn.textContent = "홈으로 돌아가기";
         }
       }
     }

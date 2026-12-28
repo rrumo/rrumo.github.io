@@ -82,7 +82,7 @@
     io ? io.observe(el) : live.add(el);
   }
 
-  const SCRUB = { title: [1, 0.5], kicker: [1, 0.42], row: [1.1, 0.32], cast: [1.04, 0.62], credit: [1, 0.36], rail: [1.1, 0.62], rule: [0.98, 0.5], card: [1.04, 0.24] };
+  const SCRUB = { title: [1.06, 0.22], kicker: [1, 0.42], row: [1.1, 0.32], cast: [1.04, 0.62], credit: [1, 0.36], rail: [1.1, 0.62], rule: [0.98, 0.5], card: [1.04, 0.24] };
   const setVar = (el, k, v) => {
     const r = Math.round(v * 1000) / 1000;
     if (el.__mx[k] === r) return;
@@ -119,7 +119,6 @@
       const m = el.__mx;
       if (!m || m.type === 'section') return;
       const r = el.getBoundingClientRect();
-      if (m.type === 'spine') { setVar(el, 'p', clamp((vh * 0.9 - r.top) / Math.max(1, r.height + vh * 0.25))); return; }
       if (m.type === 'px') {
         const off = (r.top - (parseFloat(el.style.getPropertyValue('--py')) || 0) + r.height / 2 - vh / 2) * -m.speed;
         el.style.setProperty('--py', off.toFixed(1) + 'px');
@@ -253,26 +252,13 @@
   }, { threshold: 0.18 }) : null;
 
   /* ---------- scan (initial + after dynamic renders) ---------- */
-  function splitTitle(el) {
-    if (el.querySelector('.mx-ch')) return;
-    const txt = el.textContent.trim();
-    el.setAttribute('aria-label', txt);
-    const n = Math.max(1, txt.length - 1);
-    el.innerHTML = '<span class="mx-mask" aria-hidden="true">' +
-      [...txt].map((c, i) => `<span class="mx-ch" style="--k:${((i / n) * 0.5).toFixed(3)}">${c === ' ' ? '&nbsp;' : c.replace(/[<&]/g, '')}</span>`).join('') + '</span>';
-  }
-
   function scan() {
     if (!RM) {
       if (IS_HOME) {
         $$('.home-hero, main > section').forEach((el) => reg(el, 'section'));
-        $$('.home-l-title').forEach((el) => { splitTitle(el); reg(el, 'title'); });
+        $$('.home-l-title').forEach((el) => reg(el, 'title'));
         $$('main .sec-kicker').forEach((el) => reg(el, 'kicker'));
         $$('.cue tbody tr').forEach((el) => reg(el, 'row'));
-        $$('.cue-wrap').forEach((el) => {
-          if (!el.querySelector('.mx-spine')) { const s = d.createElement('span'); s.className = 'mx-spine'; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); }
-          reg(el, 'spine');
-        });
         const cast = $$('.cast-member');
         cast.forEach((el, i) => { el.style.setProperty('--fan', (i - (cast.length - 1) / 2).toFixed(2)); reg(el, 'cast'); });
         $$('.credit-card').forEach((el) => reg(el, 'credit'));
