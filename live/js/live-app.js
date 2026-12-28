@@ -46,6 +46,7 @@
     sfxEnabled = !sfxEnabled;
     if (sfxToggleBtn) {
       sfxToggleBtn.textContent = sfxEnabled ? '효과음 ON' : '효과음 OFF';
+      sfxToggleBtn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
     }
     if (!sfxEnabled) stopAllSfx();
     else if (slides[currentIdx]) triggerSlideSfx(slides[currentIdx]);
@@ -62,11 +63,29 @@
   let actRanges = [];
   let actRailFills = [];
   let actTabs = [];
+  let actPillEl = null;
   let actFirstIdx = {};
   let currentIdx = -1;
   let overviewOpen = false;
   let overviewFilter = 'all';
   let idleWarmTimer = 0;
+
+  function syncActPill({ instant = false } = {}) {
+    if (!actTabsEl || !actPillEl) return;
+    const activeTab = actTabs.find((t) => t.classList.contains('is-active'));
+    if (!activeTab || !activeTab.offsetWidth) return;
+    if (instant) {
+      actPillEl.style.transition = 'none';
+      actPillEl.style.width = `${activeTab.offsetWidth}px`;
+      actPillEl.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0)`;
+      void actPillEl.offsetWidth;
+      actPillEl.style.transition = '';
+    } else {
+      actPillEl.style.width = `${activeTab.offsetWidth}px`;
+      actPillEl.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0)`;
+    }
+    actTabsEl.classList.add('has-pill');
+  }
 
   /* 1. 1920x1080 Viewport Auto-Scale + Fullscreen (F11 / F) */
   let stageScale = 1;
@@ -249,10 +268,14 @@
       .join('');
     actRailFills = [...railEl.querySelectorAll('.act-prog-seg__fill')];
 
-    actTabsEl.innerHTML = R.ACTS.map(
-      (a) => `<button type="button" class="act-tab" data-act-jump="${a.id}">${a.label}</button>`
-    ).join('');
+    actTabsEl.innerHTML =
+      '<span class="act-tabs__pill" aria-hidden="true"></span>' +
+      R.ACTS.map(
+        (a) => `<button type="button" class="act-tab" data-act-jump="${a.id}">${a.label}</button>`
+      ).join('');
+    actPillEl = actTabsEl.querySelector('.act-tabs__pill');
     actTabs = [...actTabsEl.querySelectorAll('.act-tab')];
+    actTabsEl.classList.remove('has-pill');
 
     bindTrophyParallax();
     renderOverviewCards();
@@ -294,9 +317,11 @@
     });
 
     const curAct = slide.dataset.act || 'opening';
+    const isInitialPill = !actTabsEl.classList.contains('has-pill');
     for (let i = 0; i < actTabs.length; i++) {
       actTabs[i].classList.toggle('is-active', actTabs[i].dataset.actJump === curAct);
     }
+    syncActPill({ instant: isInitialPill });
 
     if (nowLabelEl) {
       nowLabelEl.textContent = slide.getAttribute('aria-label') || '';
@@ -409,9 +434,10 @@
   function renderOverviewFilters() {
     if (!overviewFilters) return;
     const tbdCount = slides.filter((s) => s.dataset.slot === 'tbd').length;
+    if (overviewFilter === 'tbd' && tbdCount === 0) overviewFilter = 'all';
     const items = [
-      { id: 'all', label: `전체 (${slides.length})` },
-      { id: 'tbd', label: `추후 슬롯 (${tbdCount})` },
+      { id: 'all', label: `전체 ${slides.length}` },
+      ...(tbdCount > 0 ? [{ id: 'tbd', label: `대기 ${tbdCount}` }] : []),
       ...R.ACTS.map((a) => ({ id: a.id, label: a.label })),
     ];
     overviewFilters.innerHTML = items
@@ -448,12 +474,26 @@
     overviewGrid.innerHTML = cards;
   }
 
+  let lastFocusBeforeOverview = null;
   function toggleOverview(force) {
     overviewOpen = typeof force === 'boolean' ? force : !overviewOpen;
     if (!overviewDrawer) return;
-    if (overviewOpen) renderOverviewCards();
+    if (overviewOpen) {
+      lastFocusBeforeOverview = document.activeElement;
+      renderOverviewCards();
+    }
     overviewDrawer.classList.toggle('is-open', overviewOpen);
     overviewDrawer.setAttribute('aria-hidden', overviewOpen ? 'false' : 'true');
+    if (overviewOpen) {
+      requestAnimationFrame(() => {
+        if (!overviewOpen) return;
+        const curCard = overviewGrid?.querySelector('.ov-card.is-current') || document.getElementById('closeOverviewBtn');
+        curCard?.focus({ preventScroll: true });
+      });
+    } else if (lastFocusBeforeOverview && typeof lastFocusBeforeOverview.focus === 'function') {
+      lastFocusBeforeOverview.focus({ preventScroll: true });
+      lastFocusBeforeOverview = null;
+    }
   }
 
   function toggleDemo(force) {
@@ -463,7 +503,8 @@
   }
 
   function toggleObsClean() {
-    document.body.classList.toggle('obs-clean');
+    const clean = document.body.classList.toggle('obs-clean');
+    document.getElementById('obsToggleBtn')?.setAttribute('aria-pressed', clean ? 'true' : 'false');
     if (slides[currentIdx] && slides[currentIdx].dataset.embedKind === 'roulette') {
       requestAnimationFrame(() => R.syncSharedOverlayBounds?.(slides[currentIdx]));
     }

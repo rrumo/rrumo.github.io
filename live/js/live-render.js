@@ -4,11 +4,11 @@
   'use strict';
 
   const ACTS = [
-    { id: 'opening', label: '01 오프닝', time: '20:00' },
-    { id: 'recap', label: '02 2026 리캡', time: '20:10' },
-    { id: 'awards-1', label: '03 시상 전반', time: '20:45' },
-    { id: 'awards-2', label: '04 시상 후반 · GOTY', time: '21:25' },
-    { id: 'finale', label: '05 Q&A · 클로징', time: '22:10' },
+    { id: 'opening', label: '오프닝', time: '20:00' },
+    { id: 'recap', label: '리캡', time: '20:10' },
+    { id: 'awards-1', label: '시상 1부', time: '20:45' },
+    { id: 'awards-2', label: '시상 2부', time: '21:25' },
+    { id: 'finale', label: '피날레', time: '22:10' },
   ];
 
   const DEFAULT_UNDECIDED_PRIZES = new Set();
@@ -700,7 +700,6 @@
     const iframe = document.createElement('iframe');
     iframe.className = 'ls-embed-iframe';
     iframe.allow = 'fullscreen';
-    iframe.allowFullscreen = true;
     iframe.src = '../roulette/?clean=1&embed=1';
     iframe.title = '럭키드로우 추첨기';
     iframe.addEventListener('load', () => {
@@ -768,7 +767,6 @@
       const iframe = document.createElement('iframe');
       iframe.className = 'ls-embed-iframe';
       iframe.allow = 'fullscreen';
-      iframe.allowFullscreen = true;
       iframe.src = url;
       iframe.title = '시청자 Q&A';
       iframe.addEventListener('load', () => {

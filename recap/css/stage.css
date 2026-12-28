@@ -343,29 +343,62 @@ body.obs-clean .story-rail {
   color: var(--ink-warm-muted);
 }
 
-/* Clean Inline Analogy Line (Zero AI Pill Slop) */
+/* Clean Inline Analogy Line (Zero Left Accent Bar · Zero AI Pill Slop) */
 .analogy-note {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-family: var(--font-sans);
   font-size: 21px;
   font-weight: 700;
   line-height: 1.38;
   letter-spacing: -0.015em;
   color: var(--gold-bright);
-  padding-left: 14px;
-  border-left: 3px solid var(--gold-solid);
+}
+
+.analogy-note::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 2px;
+  flex: none;
+  background: var(--gold-solid);
 }
 
 .analogy-note--on-gold {
   color: var(--ink-black);
-  border-left-color: var(--ink-black);
+}
+
+.analogy-note--on-gold::before {
+  background: var(--ink-black);
 }
 
 .analogy-note--on-cream {
   color: var(--ink-charcoal);
-  border-left-color: var(--gold-ink-on-light);
+}
+
+.analogy-note--on-cream::before {
+  background: var(--gold-ink-on-light);
+}
+
+/* Collapse empty user-blanked text nodes on stage so zero phantom gaps or bars render */
+body:not(.editing-deck) :is(
+  .analogy-note,
+  .slide-sub,
+  .slide-head__big,
+  .slide-head__meta,
+  .ls-winner-cat,
+  .ls-entry-copy__sub,
+  .ls-rounds-hero__label,
+  .s14-card__desc,
+  .s03-giant-sub,
+  .s03-row__note
+):empty {
+  display: none;
+}
+
+body:not(.editing-deck) .slide-head__stat:not(:has(:not(:empty))) {
+  display: none;
 }
 
 /* ===== APPLE KEYNOTE-GRADE CHOREOGRAPHED ENTRANCES (ZERO SCALE · ZERO SUBPIXEL SNAP) ===== */
