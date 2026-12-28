@@ -160,12 +160,12 @@
      * - videoSrc에 MP4 경로를 넣으면: 슬라이드 내 풀스크린 <video> 재생기 활성화
      */
     awardVideos: {
-      'clip-of-the-year': { videoSrc: 'assets/awards/01-v7.mp4', posterSrc: 'assets/awards/01-v7.webp' },
-      'replay-of-the-year': { videoSrc: 'assets/awards/02-v7.mp4', posterSrc: 'assets/awards/02-v7.webp' },
-      'member-of-the-year': { videoSrc: 'assets/awards/03-v7.mp4', posterSrc: 'assets/awards/03-v7.webp' },
-      'wizlo-like': { videoSrc: 'assets/awards/04-v7.mp4', posterSrc: 'assets/awards/04-v7.webp' },
-      'members-choice': { videoSrc: 'assets/awards/05-v7.mp4', posterSrc: 'assets/awards/05-v7.webp' },
-      'goty-open': { videoSrc: 'assets/awards/06-v7.mp4', posterSrc: 'assets/awards/06-v7.webp' },
+      'clip-of-the-year': { videoSrc: 'assets/awards/01-v7.mp4', posterSrc: '' },
+      'replay-of-the-year': { videoSrc: 'assets/awards/02-v7.mp4', posterSrc: '' },
+      'member-of-the-year': { videoSrc: 'assets/awards/03-v7.mp4', posterSrc: '' },
+      'wizlo-like': { videoSrc: 'assets/awards/04-v7.mp4', posterSrc: '' },
+      'members-choice': { videoSrc: 'assets/awards/05-v7.mp4', posterSrc: '' },
+      'goty-open': { videoSrc: 'assets/awards/06-v7.mp4', posterSrc: '' },
     },
 
     /**

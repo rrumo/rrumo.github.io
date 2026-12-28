@@ -997,6 +997,7 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
   background: #000000;
 }
 
+.ls-bumper-slide:has(.ls-video-full),
 .ls-ending-video-slide {
   background: #000000;
 }
