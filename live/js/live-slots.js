@@ -119,7 +119,7 @@
         1: { time: '21:20', slots: 5, label: 'ROUND 1' },
         2: { time: '22:05', slots: 5, label: 'ROUND 2' },
         3: { time: '22:18', slots: 4, label: 'ROUND 3' },
-        4: { time: '22:30', slots: 1, label: 'FINAL', isGrandFinale: true },
+        4: { time: '22:25', slots: 1, label: 'FINAL', isGrandFinale: true },
       },
     },
 
@@ -166,6 +166,14 @@
       'wizlo-like': { videoSrc: 'assets/awards/04-v7.mp4', posterSrc: 'assets/awards/04-v7.webp' },
       'members-choice': { videoSrc: 'assets/awards/05-v7.mp4', posterSrc: 'assets/awards/05-v7.webp' },
       'goty-open': { videoSrc: 'assets/awards/06-v7.mp4', posterSrc: 'assets/awards/06-v7.webp' },
+    },
+
+    /**
+     * S50 엔딩 크레딧 영상 슬롯 (DOS 1080p60)
+     */
+    endingVideo: {
+      videoSrc: 'assets/ending/ending-credits-2026-dos.mp4',
+      posterSrc: '',
     },
 
     /**

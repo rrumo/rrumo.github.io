@@ -603,7 +603,7 @@
     if (categories[5]) renderCategoryStage(categories[5], 'awards-2', '21:51', 'obsidian');
     renderRouletteSlide(2, 'awards-2');
 
-    /* ==================== ACT 5: Q&A (ASK THE CAST) · 럭키드로우 ROUND 3 · 클로징 · FINAL ==================== */
+    /* ==================== ACT 5: Q&A (ASK THE CAST) · 럭키드로우 ROUND 3 · FINAL · 엔딩 크레딧 ==================== */
 
     /* S47: 시청자 Q&A (?clean=1&embed=1로 이중 헤더 제거) */
     const qa = slots.qaSession || { embedUrl: '' };
@@ -618,26 +618,22 @@
     /* S48: 럭키드로우 ROUND 3 */
     renderRouletteSlide(3, 'finale');
 
-    /* S49: 클로징 — S01과 호응하는 격조 있는 엔딩 록업 */
-    html.push(`
-      <section class="slide slide--obsidian-bronze ls-closing-slide" data-act="finale" data-time="22:28" data-surface="obsidian" data-cut="iris-frame" data-ribbon="" aria-label="클로징">
-        <div class="ls-closing-stage">
-          <div class="ls-closing-brand k-pop" style="--d:70ms">
-            <img class="ls-closing-logo" src="../recap/assets/brand/logo.webp" alt="게임발굴단" decoding="async" />
-          </div>
-          <h2 class="ls-closing-title">${K.kineticWords('감사합니다!', 120, 40)}</h2>
-          <div class="ls-closing-rule k-rule-draw" style="--d:210ms"></div>
-          <p class="ls-closing-sub k-pop" style="--d:265ms">2026 게임발굴단 GOTY · 함께해 주신 모든 시청자분들께 감사드립니다</p>
-          <div class="ls-closing-credits k-pop" style="--d:330ms">
-            <span>2027년에도 게임발굴단과 함께</span>
-            <i aria-hidden="true"></i>
-            <span>노피디 · 루모 · 손야희 · 위즐로 · 이솝 · 모노 · 출장맨</span>
-          </div>
-        </div>
-      </section>`);
-
-    /* S50 (최종 페이지): 클로징 '감사합니다!' 뒤 피날레 스페셜 럭키드로우 — GTA6 듀얼센스 1명 */
+    /* S49: 피날레 스페셜 럭키드로우 — GTA6 듀얼센스 1명 */
     renderRouletteSlide(4, 'finale');
+
+    /* S50 (최종 페이지): 2026 게임발굴단 엔딩 크레딧 영상 (DOS 1080p60) */
+    const endSlot = slots.endingVideo || {};
+    const hasEndingVideo = Boolean(endSlot.videoSrc && endSlot.videoSrc.trim());
+    html.push(`
+      <section class="slide slide--obsidian ls-bumper-slide ls-ending-video-slide" data-act="finale" data-time="22:30" data-slot="${hasEndingVideo ? 'ready' : 'tbd'}" data-surface="obsidian" data-cut="iris-frame" data-ribbon="" aria-label="엔딩 크레딧">
+        ${
+          hasEndingVideo
+            ? `<div class="ls-video-full k-pop" style="--d:80ms">
+                 <video class="ls-video-el" playsinline preload="none" aria-label="2026 게임발굴단 엔딩 크레딧" ${endSlot.posterSrc ? `poster="${esc(endSlot.posterSrc)}"` : ''} src="${esc(endSlot.videoSrc)}"></video>
+               </div>`
+            : ''
+        }
+      </section>`);
 
     deckEl.innerHTML = html.join('');
     if (RB && typeof RB.bindRecapWidgets === 'function') {
