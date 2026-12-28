@@ -21,7 +21,7 @@
      */
     rawSheetExport: {
       totalVoters: 302,
-      totalQuestions: 95,
+      totalQuestions: 108,
       gotyUniqueGames: 41,
       results: {
         clip: [
@@ -321,7 +321,7 @@
     }
 
     if (Array.isArray(raw.questions) && raw.questions.length && !slots.qaSession.questions.length) {
-      slots.qaSession.questions = raw.questions.filter((q) => q && q.content && q.target !== '이솝' && q.target !== '위즐로');
+      slots.qaSession.questions = raw.questions.filter((q) => q && q.content && q.target !== '이솝');
     }
 
     return slots;

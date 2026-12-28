@@ -176,7 +176,7 @@ body.is-embed .brand-lockup {
 /* Standby state: Live Curated Cast Deck (Zero Dead Void) */
 .stage-standby {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1360px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -218,12 +218,12 @@ body.is-embed .brand-lockup {
 .standby-cast-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .standby-cast-card {
-  padding: 28px 22px;
+  padding: 26px 18px;
   border-radius: 8px;
   border: 1.5px solid var(--gold-line);
   background: var(--obsidian-2);

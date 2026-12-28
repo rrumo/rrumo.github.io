@@ -19,7 +19,8 @@
     { id: "team", label: "공통", match: "발굴단 전체", badge: "발굴단 전체에게", avatar: "../assets/balguldan-logo.webp", isLogo: true },
     { id: "nohpd", label: "노피디", match: "노피디", badge: "노피디에게", avatar: "../assets/members/nohpd.png", isLogo: false },
     { id: "rrumo", label: "루모", match: "루모", badge: "루모에게", avatar: "../assets/members/rrumo.png", isLogo: false },
-    { id: "sonyahee", label: "손야희", match: "손야희", badge: "손야희에게", avatar: "../assets/members/sonyahee.png", isLogo: false }
+    { id: "sonyahee", label: "손야희", match: "손야희", badge: "손야희에게", avatar: "../assets/members/sonyahee.png", isLogo: false },
+    { id: "weezlo", label: "위즐로", match: "위즐로", badge: "위즐로에게", avatar: "../assets/members/weezlo.png", isLogo: false }
   ];
 
   if (EV && Array.isArray(EV.members)) {
@@ -498,7 +499,7 @@
       if (IS_EMBED) document.body.classList.add("is-embed");
     }
 
-    // Drop any stale drawn IDs that no longer exist in the current 20-question set
+    // Drop any stale drawn IDs that no longer exist in the current curated question set
     const validIds = new Set(ALL_QUESTIONS.map((q) => q.id));
     drawnIds = new Set(Array.from(drawnIds).filter((id) => validIds.has(id)));
     saveJSON(DRAWN_KEY, Array.from(drawnIds));
