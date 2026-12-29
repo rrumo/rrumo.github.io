@@ -161,11 +161,11 @@
      */
     awardVideos: {
       'clip-of-the-year': { videoSrc: 'assets/awards/01-v7.mp4', posterSrc: '' },
-      'replay-of-the-year': { videoSrc: 'assets/awards/02-v7.mp4', posterSrc: '' },
+      'replay-of-the-year': { videoSrc: 'assets/awards/02-v8.mp4', posterSrc: 'assets/awards/02-v8.webp' },
       'member-of-the-year': { videoSrc: 'assets/awards/03-v7.mp4', posterSrc: '' },
-      'wizlo-like': { videoSrc: 'assets/awards/04-v7.mp4', posterSrc: '' },
-      'members-choice': { videoSrc: 'assets/awards/05-v7.mp4', posterSrc: '' },
-      'goty-open': { videoSrc: 'assets/awards/06-v7.mp4', posterSrc: '' },
+      'wizlo-like': { videoSrc: 'assets/awards/04-v8.mp4', posterSrc: 'assets/awards/04-v8.webp' },
+      'members-choice': { videoSrc: 'assets/awards/05-v8.mp4', posterSrc: 'assets/awards/05-v8.webp' },
+      'goty-open': { videoSrc: 'assets/awards/06-v8.mp4', posterSrc: 'assets/awards/06-v8.webp' },
     },
 
     /**

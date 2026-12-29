@@ -90,7 +90,9 @@
     if (st) st.classList.toggle('is-cutting', flag);
   }
 
+  let cutGeneration = 0;
   function cancelActiveTransition(slides) {
+    ++cutGeneration;
     if (pendingSwapTimer) {
       clearTimeout(pendingSwapTimer);
       pendingSwapTimer = 0;
@@ -109,7 +111,77 @@
     });
   }
 
-  function runCutTransition({ slides, fromIdx, toIdx, dir, mode, onMidpoint, onEnterContent, onComplete }) {
+  // Only /live/ supplies a tier. Keep the standalone recap's choreography below.
+  function runLiveCut({ tier, shutterEl, onClimaxBeat, onEnterContent, onComplete, mode, dir }, from, to) {
+    const token = ++cutGeneration;
+    const animate = (el, frames, duration, easing = 'linear') => {
+      const anim = el.animate(frames, { duration, easing, fill: 'both' });
+      activeAnims.push(anim);
+      return anim.finished;
+    };
+    const finish = () => {
+      if (token !== cutGeneration) return;
+      from.classList.remove('is-exiting');
+      activeAnims.forEach((a) => a.cancel());
+      activeAnims = [];
+      setCuttingState(false);
+      onComplete();
+    };
+    // Cancellation rejects finished. Never commit a stale reveal after a jump.
+    const after = (promise, fn) => promise.then(() => {
+      if (token === cutGeneration) fn();
+    }, () => {});
+    if (tier === 3) {
+      from.classList.remove('is-exiting');
+      const hold = shutterEl
+        ? animate(shutterEl, { backgroundColor: ['#030304', '#030304'] }, 280)
+        : animate(to, { opacity: [0, 0] }, 280);
+      after(hold, () => {
+        activeAnims.pop().cancel();
+        const reveal = animate(to, [
+          { clipPath: 'inset(8% 8% 8% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)' },
+        ], 900, 'cubic-bezier(0.16, 1, 0.3, 1)');
+        onClimaxBeat?.();
+        onEnterContent?.();
+        after(reveal, finish);
+      });
+      return;
+    }
+    if (tier === 2) {
+      const ease = 'cubic-bezier(0.65, 0, 0.35, 1)';
+      animate(from, { opacity: [1, 0] }, 420, 'ease-in-out').catch(() => {});
+      // At 16:9 a -14deg skew offsets each edge by 7.01% of stage width.
+      const band = shutterEl?.querySelector('.cut-band');
+      if (band) animate(band, [
+        { transform: 'translateX(0) skewX(-14deg)' },
+        { transform: 'translateX(480.67%) skewX(-14deg)' },
+      ], 900, ease).catch(() => {});
+      const wipe = animate(to, [
+        { clipPath: 'polygon(0 0, -15% 0, -29.1% 100%, 0 100%)' },
+        { clipPath: 'polygon(0 0, 129.1% 0, 115% 100%, 0 100%)' },
+      ], 900, ease);
+      onEnterContent?.();
+      after(wipe, finish);
+      return;
+    }
+    const vertical = mode === 'curtain-up' || mode === 'shutter-vertical';
+    const shift = (px) => vertical ? `translateY(${px * dir}px)` : `translateX(${px * dir}px)`;
+    animate(from, [
+      { opacity: 1, transform: shift(0) }, { opacity: 0, transform: shift(-8) },
+    ], 300, 'ease-in-out').catch(() => {});
+    const fade = animate(to, [
+      { opacity: 0, transform: shift(8) }, { opacity: 0, transform: shift(8), offset: 0.35 },
+      { opacity: 1, transform: shift(0) },
+    ], 520, 'ease-in-out');
+    pendingSwapTimer = window.setTimeout(() => {
+      pendingSwapTimer = 0;
+      if (token === cutGeneration) onEnterContent?.();
+    }, 200);
+    after(fade, finish);
+  }
+
+  function runCutTransition(options) {
+    const { slides, fromIdx, toIdx, dir, mode, onMidpoint, onEnterContent, onComplete, tier } = options;
     cancelActiveTransition(slides);
 
     const fromSlide = fromIdx >= 0 ? slides[fromIdx] : null;
@@ -125,6 +197,7 @@
     setCuttingState(true);
     fromSlide.classList.add('is-exiting');
     onMidpoint();
+    if (tier) return runLiveCut(options, fromSlide, toSlide);
 
     const isVertical = mode === 'curtain-up' || mode === 'shutter-vertical';
     const isIris = mode === 'iris-frame';

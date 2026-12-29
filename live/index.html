@@ -11,14 +11,14 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preload" as="image" href="../recap/assets/brand/logo.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="../recap/assets/trophy/tt_00.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700;800;900&display=swap" />
   <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
   <link rel="stylesheet" href="../recap/css/tokens.css?v=232642fa" />
   <link rel="stylesheet" href="../recap/css/stage.css?v=8a40d283" />
   <link rel="stylesheet" href="../recap/css/slides-part1.css?v=9683dfb6" />
   <link rel="stylesheet" href="../recap/css/slides-part2.css?v=8c82442e" />
-  <link rel="stylesheet" href="css/live-show.css?v=0306db4e" />
+  <link rel="stylesheet" href="css/live-show.css?v=e2393f0a" />
   <link rel="stylesheet" href="css/live-player.css?v=3e2ed4cd" />
   <link rel="stylesheet" href="css/live-editor.css?v=6c2042ca" />
 </head>
@@ -31,6 +31,7 @@
       </div>
 
       <canvas id="stageCanvas" width="960" height="540" aria-hidden="true"></canvas>
+      <div id="stageGrain" aria-hidden="true"></div>
 
       <header id="operatorChrome" class="operator-chrome" aria-label="방송 챕터 및 진행 컨트롤">
         <nav id="storyRail" class="act-progress-rail" aria-label="파트별 진행 바"></nav>
@@ -54,7 +55,7 @@
 
       <div id="slidesDeck" class="slides-deck"></div>
       <div id="sharedRouletteOverlay" class="ls-shared-embed-overlay" aria-hidden="true"></div>
-      <div id="cutShutter" class="cut-shutter" aria-hidden="true"></div>
+      <div id="cutShutter" class="cut-shutter" aria-hidden="true"><div class="cut-band"></div></div>
 
       <aside id="overviewDrawer" class="overview-drawer" aria-label="전체 슬라이드 개요 및 슬롯 현황" aria-hidden="true">
         <div class="overview-drawer__head">
@@ -72,14 +73,16 @@
   <script src="../shared/event-config.js?v=816b08cc"></script>
   <script src="../vote/data.js?v=bc5f40bc"></script>
   <script src="../recap/js/data.js?v=c27d58c7"></script>
-  <script src="../recap/js/transitions.js?v=3667f8dd"></script>
+  <script src="../recap/js/transitions.js?v=88cfcf0f"></script>
   <script src="../recap/js/slides-render.js?v=a60a7c69"></script>
-  <script src="js/live-slots.js?v=cd72f0c7"></script>
+  <script src="js/live-slots.js?v=2cee3f77"></script>
   <script src="js/live-recap-bridge.js?v=b5879b88"></script>
-  <script src="js/live-render.js?v=3703f830"></script>
+  <script src="js/live-render.js?v=db3c19b7"></script>
   <script src="js/live-player.js?v=ea6772cc"></script>
   <script src="js/live-text.js?v=640ec424"></script>
   <script src="js/live-editor.js?v=583c85a8"></script>
-  <script src="js/live-app.js?v=5f024de8"></script>
+  <script src="js/live-lighting.js?v=9591aa59"></script>
+  <script src="js/live-sfx.js?v=7e7ea83e"></script>
+  <script src="js/live-app.js?v=e0df4a8e"></script>
 </body>
 </html>

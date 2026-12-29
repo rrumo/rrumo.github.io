@@ -6,7 +6,6 @@
   const R = W.LiveShowRenderer;
   const stage = document.getElementById('stage');
   const operatorChrome = document.getElementById('operatorChrome');
-  const stageCanvas = document.getElementById('stageCanvas');
   const deckEl = document.getElementById('slidesDeck');
   const railEl = document.getElementById('storyRail');
   const actTabsEl = document.getElementById('actTabs');
@@ -20,36 +19,14 @@
   const fullscreenBtn = document.getElementById('fullscreenBtn');
   const sfxToggleBtn = document.getElementById('sfxToggleBtn');
 
-  /* ===== Broadcast Reveal SFX Engine (Winner Fanfare) ===== */
-  let sfxEnabled = true;
-  const fanfareAudio = new Audio('assets/sfx/winner_reveal_fanfare.mp3');
-  fanfareAudio.preload = 'auto';
-  fanfareAudio.volume = 0.92;
-
-  function stopAllSfx() {
-    try {
-      fanfareAudio.pause();
-      fanfareAudio.currentTime = 0;
-    } catch (_) {}
-  }
-
-  function triggerSlideSfx(slide) {
-    stopAllSfx();
-    if (!sfxEnabled || !slide) return;
-    const cue = slide.dataset.sfx;
-    if (cue === 'fanfare') {
-      fanfareAudio.play().catch(() => {});
-    }
-  }
-
+  const sfx = W.LiveSfx;
+  const shutterEl = document.getElementById('cutShutter');
   function toggleSfx() {
-    sfxEnabled = !sfxEnabled;
-    if (sfxToggleBtn) {
-      sfxToggleBtn.textContent = sfxEnabled ? '효과음 ON' : '효과음 OFF';
-      sfxToggleBtn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
-    }
-    if (!sfxEnabled) stopAllSfx();
-    else if (slides[currentIdx]) triggerSlideSfx(slides[currentIdx]);
+    sfx.setMuted(!sfx.muted);
+    sfxToggleBtn.textContent = sfx.muted ? '효과음 OFF' : '효과음 ON';
+    sfxToggleBtn.setAttribute('aria-pressed', String(!sfx.muted));
+    // Unmuting a held roll is useful; a missed transient must never fire late.
+    if (!sfx.muted && slides[currentIdx]?.dataset.sfx === 'roll') sfx.play('roll');
   }
 
   const params = new URLSearchParams(W.location.search);
@@ -233,6 +210,8 @@
 
   /* 5. Build / Rebuild Deck & Act-Grouped Progress Rail */
   function mountDeck(targetIdx = 0) {
+    cancelPendingEnter();
+    sfx.stopAll();
     if (K) K.cancelActiveTransition(slides);
     if (typeof R.resetEmbedPool === 'function') R.resetEmbedPool();
     R.buildFullShow(deckEl, { useDemo: demoMode });
@@ -299,9 +278,7 @@
     if (operatorChrome && operatorChrome.dataset.surface !== nextSurface) {
       operatorChrome.dataset.surface = nextSurface;
     }
-    if (stageCanvas) {
-      stageCanvas.classList.toggle('is-light-surface', nextSurface === 'gold' || nextSurface === 'cream');
-    }
+    W.LiveLighting.setStageMood(slide.dataset.role || 'normal', slide);
     if (ribbonWrap) {
       if (ribbonWrap.dataset.surface !== nextSurface) ribbonWrap.dataset.surface = nextSurface;
       ribbonWrap.classList.toggle('is-hidden', slide.dataset.ribbon === '');
@@ -340,26 +317,38 @@
     if (nextIdx === currentIdx && !instant) return;
 
     cancelPendingEnter();
-    if (K) K.cancelActiveTransition(slides);
+    const interrupted = K?.isTransitioning();
+    if (interrupted) {
+      K.cancelActiveTransition(slides);
+      deckEl.querySelector('.cut-skip-out')?.classList.remove('cut-skip-out');
+    }
 
     const prevIdx = currentIdx;
     const prevSlide = prevIdx >= 0 ? slides[prevIdx] : null;
     const nextSlide = slides[nextIdx];
     const dir = nextIdx >= prevIdx ? 1 : -1;
 
+    const mode = nextSlide.dataset.cut || 'split-shear';
+    const climax = nextIdx === prevIdx + 1 && prevSlide?.dataset.role === 'tension' && nextSlide.dataset.role === 'winner';
+    const tier = climax ? 3 : mode === 'slash-gold' && nextSlide.dataset.act !== 'recap' ? 2 : 1;
+    const token = sfx.stopAll(climax && !instant && !RM);
+    // A jump in the blackout must not expose the unannounced winner as an outgoing slide.
+    if (interrupted && !prevSlide?.classList.contains('is-entered')) prevSlide?.classList.add('cut-skip-out');
     currentIdx = nextIdx;
     warmAround(nextIdx);
     if (prevSlide && prevSlide !== nextSlide) pauseSlideVideos(prevSlide);
 
     updateChromeFast(nextIdx);
-    if (!W.GotyEditor.active) triggerSlideSfx(nextSlide);
+    if (!instant && nextSlide.dataset.sfx === 'roll') sfx.play('roll', token);
     W.GotyEditor.visit(nextIdx);
 
     if (instant || RM || !prevSlide || prevSlide === nextSlide || !K || typeof K.runCutTransition !== 'function') {
       if (prevSlide && prevSlide !== nextSlide) {
-        prevSlide.classList.remove('is-active', 'is-entered');
+        prevSlide.classList.remove('is-active', 'is-entered', 'cut-skip-out');
       }
+      nextSlide.classList.remove('cut-skip-out');
       nextSlide.classList.add('no-cut-anim', 'is-active');
+      if (!instant && climax) sfx.play('fanfare', token);
       nextSlide.style.opacity = '';
       nextSlide.style.transform = '';
       requestAnimationFrame(() => nextSlide.classList.remove('no-cut-anim'));
@@ -368,8 +357,12 @@
       return;
     }
 
-    const mode = nextSlide.dataset.cut || 'split-shear';
+    if (tier === 2) sfx.play('sweep', token);
+    if (tier === 3) sfx.play('choke', token);
     K.runCutTransition({
+      tier,
+      shutterEl,
+      onClimaxBeat: () => sfx.play('fanfare', token),
       slides,
       fromIdx: prevIdx,
       toIdx: nextIdx,
@@ -389,12 +382,13 @@
         if (typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
       },
       onEnterContent: () => {
-        enterSlideContent(nextSlide, { skipReset: true });
+        if (tier === 3) nextSlide.classList.add('is-entered');
+        else enterSlideContent(nextSlide, { skipReset: true });
       },
       onComplete: () => {
         slides.forEach((s, i) => {
           if (i !== currentIdx) {
-            s.classList.remove('is-active', 'is-entered', 'is-exiting', 'is-transitioning');
+            s.classList.remove('is-active', 'is-entered', 'is-exiting', 'is-transitioning', 'cut-skip-out');
             s.style.opacity = '';
             s.style.transform = '';
           }
@@ -411,7 +405,7 @@
   }
   function replay() {
     const s = slides[currentIdx];
-    if (!s) return;
+    if (!s || K?.isTransitioning()) return;
     enterSlideContent(s);
   }
 
@@ -660,33 +654,14 @@
     }
   }
 
-  /* 9. Static 1-Shot Ambient Gold Dust (Zero Per-Frame Canvas Repaints During Slide Transitions) */
-  const canvas = document.getElementById('stageCanvas');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    const CW = 960;
-    const CH = 540;
-    ctx.clearRect(0, 0, CW, CH);
-    for (let i = 0; i < 28; i++) {
-      const x = (i * 97 + 31) % CW;
-      const y = (i * 149 + 23) % CH;
-      const r = 0.9 + (i % 3) * 0.45;
-      const a = 0.14 + (i % 4) * 0.05;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(243, 213, 152, ${a.toFixed(3)})`;
-      ctx.fill();
-    }
-  }
-
-  /* 10. Initial Slide Boot (?slide=1..50 or #sN) */
+  /* 9. Initial Slide Boot (?slide=1..50 or #sN) */
   let startSlide = 0;
   const qSlide = Number(params.get('slide'));
   if (qSlide >= 1) startSlide = qSlide - 1;
   else if (/^#s(\d+)$/i.test(W.location.hash)) {
     startSlide = Math.max(0, Number(W.location.hash.slice(2)) - 1);
   }
-  W.GotyEditor.setup({fitStage, stopAllSfx, closeOverview: () => toggleOverview(false),
+  W.GotyEditor.setup({fitStage, stopAllSfx: () => sfx.stopAll(), closeOverview: () => toggleOverview(false),
     move: (idx) => { if (currentIdx !== idx) goTo(idx, {instant:true}); },
     getIndex: () => currentIdx});
   mountDeck(startSlide);

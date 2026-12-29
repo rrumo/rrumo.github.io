@@ -13,6 +13,29 @@
 
   const DEFAULT_UNDECIDED_PRIZES = new Set();
 
+  // v8 medley running order. Fixed ballots have stable vote/data.js IDs;
+  // the open ballot instead uses game names. Never derive stage order from votes.
+  const MEDLEY_ORDER = {
+    'replay-of-the-year': ['r2', 'r4', 'r1', 'r3', 'r5'],
+    'wizlo-like': ['w4', 'w3', 'w5', 'w6', 'w2', 'w1'],
+    'members-choice': ['m2', 'm3', 'm5', 'm4', 'm1'],
+    'goty-open': ['젤다의 전설: 시간의 오카리나', '바이오하자드 레퀴엠', 'GTA 6', '붉은사막', '하늘의 궤적 the 2nd', '파이널 판타지 레조넌스'],
+  };
+
+  function tensionLineup(category, nominees, members, openBallot) {
+    if (category.type === 'member') {
+      return members.map((m) => ({ label: m.name, image: '../' + m.avatar }));
+    }
+    const items = category.isGoty
+      ? openBallot.map(({ label, image }) => ({ label: label === '하늘의 궤적 2nd' ? '하늘의 궤적 the 2nd' : label, image }))
+      : nominees.map((n) => ({ ...n, label: n.title }));
+    const order = MEDLEY_ORDER[category.id];
+    if (!order) return items;
+    const position = new Map(order.map((key, i) => [key, i]));
+    const index = (item) => position.get(item.id || item.label) ?? order.length;
+    return items.sort((a, b) => index(a) - index(b) || a.label.localeCompare(b.label, 'ko'));
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -233,7 +256,7 @@
       .join('');
 
     html.push(`
-      <section class="slide slide--obsidian" data-act="awards-1" data-time="20:45" data-surface="obsidian" data-cut="slash-gold" data-ribbon="2026 BALGULDAN GOTY" aria-label="2026 게임발굴단 GOTY 부문">
+      <section class="slide slide--obsidian" data-act="awards-1" data-time="20:45" data-surface="obsidian" data-cut="slash-gold" data-ribbon="" aria-label="2026 게임발굴단 GOTY 부문">
         ${renderHeader(K, '2026 게임발굴단 GOTY 부문', '시청자 투표로 가리는 6개 시상 부문')}
         <div class="ls-cat-editorial">
           <div class="ls-cat-list">${catListRows}</div>
@@ -287,7 +310,7 @@
       .join('');
 
     html.push(`
-      <section class="slide slide--obsidian-bronze" data-act="awards-1" data-time="20:46" data-slot="${hasVoterCount ? 'ready' : 'tbd'}" data-surface="obsidian" data-cut="shutter-vertical" data-ribbon="VOTER TURNOUT" aria-label="사전 투표 참여율">
+      <section class="slide slide--obsidian-bronze" data-act="awards-1" data-time="20:46" data-slot="${hasVoterCount ? 'ready' : 'tbd'}" data-surface="obsidian" data-cut="shutter-vertical" data-ribbon="" aria-label="사전 투표 참여율">
         ${renderHeader(K, '사전 투표 참여율', vo.votePeriod || '')}
         <div class="ls-turnout-grid">
           <div class="ls-turnout-kpis k-pop" style="--d:120ms">
@@ -322,6 +345,12 @@
       const isConfirmed = Boolean(rSlot.confirmed && Array.isArray(rSlot.rankings) && rSlot.rankings.length);
       const nominees = Array.isArray(cat.nominees) ? cat.nominees : [];
 
+      function pick(item) {
+        if (cat.id !== 'members-choice' || !item.pickerId) return '';
+        const member = members.find((m) => m.id === item.pickerId);
+        return member ? `<span class="ls-pick"><b>${esc(member.name)}</b>’s PICK</span>` : '';
+      }
+
       function matchAsset(lbl) {
         if (!lbl) return { image: '', videoId: '' };
         if (cat.type === 'member') {
@@ -329,7 +358,7 @@
           return m ? { image: '../' + m.avatar, videoId: '' } : { image: '', videoId: '' };
         }
         const n = nominees.find((it) => it.title === lbl || lbl.includes(it.title) || it.title.includes(lbl));
-        if (n) return { image: n.image || '', videoId: n.videoId || '' };
+        if (n) return { image: n.image || '', videoId: n.videoId || '', pickerId: n.pickerId };
         if (Array.isArray(slots.gotyNominees)) {
           const g = slots.gotyNominees.find((it) => it.title === lbl || lbl.includes(it.title) || it.title.includes(lbl));
           if (g) return { image: g.image || '', videoId: '' };
@@ -358,6 +387,7 @@
             votes,
             pct,
             image: item.image || fallback.image || '',
+            pickerId: item.pickerId || fallback.pickerId,
             videoId: item.videoId || fallback.videoId || '',
           };
         });
@@ -377,6 +407,7 @@
           votes: null,
           pct: null,
           image: n.image || '',
+          pickerId: n.pickerId,
           videoId: n.videoId || '',
         }));
       } else {
@@ -415,7 +446,8 @@
         </section>`);
 
       /* ② 두구두구 긴장 고조 (상단 세리머니 포커스 + 하단 후보 도크 2존 분리 · 원형 링 관통 제거) */
-      const tensionCards = rankedItems
+      const lineup = tensionLineup(cat, nominees, members, rankedItems);
+      const tensionCards = lineup
         .map((c, idx) => {
           const isMember = cat.type === 'member';
           const ytFb = c.videoId
@@ -427,19 +459,20 @@
                 ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.label)}" loading="eager" decoding="async"${ytFb} />` : ''}
               </div>
               <span class="ls-tension-card__name">${keepShortTokens(c.label)}</span>
+              ${pick(c)}
             </div>`;
         })
         .join('');
 
       html.push(`
-        <section class="slide ${isGoty ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-tension-slide ${isGoty ? 'is-goty' : ''}" data-act="${actId}" data-time="${baseTime}" data-surface="obsidian" data-cut="iris-frame" data-ribbon="" aria-label="${esc(catTitle)} 발표 직전">
+        <section class="slide ${isGoty ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-tension-slide ${isGoty ? 'is-goty' : ''}" data-act="${actId}" data-time="${baseTime}" data-role="tension" data-sfx="roll" data-surface="obsidian" data-cut="iris-frame" data-ribbon="" aria-label="${esc(catTitle)} 발표 직전">
           <div class="ls-tension-stage">
             <div class="ls-tension-hero">
               <div class="ls-tension-kicker k-pop" style="--d:50ms">부문 ${esc(cat.indexLabel)} · ${esc(catTitle)}</div>
               <h2 class="ls-tension-cue">${K.kineticWords(isGoty ? '2026 올해의 게임은—' : '2026 수상작은—', 110, 46)}</h2>
             </div>
             <div class="ls-tension-dock">
-              <div class="ls-tension-strip ${rankedItems.length === 5 ? 'is-five' : 'is-six'} ${cat.type === 'member' ? 'is-member' : ''}">${tensionCards}</div>
+              <div class="ls-tension-strip ${lineup.length === 5 ? 'is-five' : 'is-six'} ${cat.type === 'member' ? 'is-member' : ''}">${tensionCards}</div>
             </div>
           </div>
         </section>`);
@@ -451,7 +484,7 @@
         : '';
 
       html.push(`
-        <section class="slide slide--obsidian-bronze ls-winner-slide ${isGoty ? 'is-goty-finale' : ''}" data-act="${actId}" data-time="${baseTime}" data-sfx="fanfare" data-surface="obsidian" data-cut="slash-gold" data-ribbon="" aria-label="${esc(catTitle)} 수상작 발표">
+        <section class="slide slide--obsidian-bronze ls-winner-slide ${isGoty ? 'is-goty-finale' : ''}" data-act="${actId}" data-time="${baseTime}" data-role="winner" data-sfx="fanfare" data-surface="obsidian" data-cut="slash-gold" data-ribbon="" aria-label="${esc(catTitle)} 수상작 발표">
           ${winner.image && cat.type !== 'member' ? `<div class="ls-winner-backdrop" aria-hidden="true"><img src="${esc(winner.image)}" alt="" decoding="async"${winYtFb} /></div>` : ''}
           <div class="ls-winner-stage">
             ${
@@ -466,12 +499,13 @@
                      <i aria-hidden="true"></i>
                    </div>`
             }
-            <div class="ls-winner-media ${cat.type === 'member' ? 'is-member' : ''} k-slam" style="--d:95ms">
+            <div class="ls-winner-media ${cat.type === 'member' ? 'is-member' : ''}">
               ${winner.image ? `<img src="${esc(winner.image)}" alt="${esc(winner.label)}" decoding="async"${winYtFb} />` : `<div class="ls-rank-card__empty">${iconSvg('trophy')}</div>`}
               <div class="ls-winner-sheen" aria-hidden="true"></div>
             </div>
             <h2 class="ls-winner-name">${K.kineticWords(winner.label, 195, 38)}</h2>
             <p class="ls-winner-cat k-pop" style="--d:295ms">${isGoty ? '2026 게임발굴단 올해의 게임 대상' : esc(catTitle)}</p>
+            ${pick(winner)}
           </div>
         </section>`);
 
@@ -523,6 +557,7 @@
                 <div class="ls-runner-row__mid">
                   <h4 class="ls-runner-row__title">${keepShortTokens(c.label)}</h4>
                   <div class="ls-rank-bar"><i style="width:${widthPct.toFixed(1)}%;--d:${240 + idx * 55}ms"></i></div>
+                  ${pick(c)}
                 </div>
                 <div class="ls-runner-row__stat">
                   <strong>${isConfirmed ? `${c.pct.toFixed(1)}%` : '--.-%'}</strong>
@@ -547,6 +582,7 @@
                   </div>
                 </div>
                 <h3 class="ls-podium-winner__title">${keepShortTokens(winItem.label)}</h3>
+                ${pick(winItem)}
                 <div class="ls-rank-bar ls-rank-bar--hero"><i style="width:${isConfirmed ? '100' : '0'}%;--d:220ms"></i></div>
               </div>
             </article>

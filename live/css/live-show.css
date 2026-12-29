@@ -255,6 +255,45 @@ body.obs-clean .slide {
   padding-top: 64px;
 }
 
+/* The light rig sits above the slide's own background but below every content layer. */
+#stageCanvas,
+#stageGrain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 1;
+  transition: none;
+}
+
+#stageGrain {
+  mix-blend-mode: overlay;
+  opacity: 0.035;
+}
+
+.stage:is([data-surface="cream"], [data-surface="gold"], .has-active-video) :is(#stageCanvas, #stageGrain),
+html.reduced-motion :is(#stageCanvas, #stageGrain),
+.slide.cut-skip-out {
+  visibility: hidden;
+}
+
+.bg-kinetic-ribbon.is-hidden { visibility: hidden; }
+
+.cut-band {
+  position: absolute;
+  inset: 0 auto 0 -37.1%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(243, 213, 152, 0.04) 26%,
+    rgba(243, 213, 152, 0.12) 50%, rgba(243, 213, 152, 0.04) 74%, transparent);
+  transform: skewX(-14deg);
+}
+
+/* The shared roulette iframe lives outside the clipping slide to preserve its state. */
+.stage.is-cutting .ls-shared-embed-overlay { visibility: hidden; }
+.slide:not(.is-entered) :is(.k-pop, .k-word, .k-card-fan) { transform: translateY(8px); }
+.slide:not(.is-entered) .k-slide-r { transform: translateX(8px); }
+.slide:not(.is-entered) .k-slam { transform: translateY(-8px); }
+
 .slide.no-cut-anim {
   transition: none !important;
 }
@@ -829,10 +868,6 @@ html.reduced-motion .overview-drawer {
   gap: 24px;
 }
 
-.ls-cat-row:first-child {
-  border-top: 2px solid var(--line-dark-strong);
-}
-
 .ls-cat-row:last-child {
   border-bottom: 0;
 }
@@ -1185,11 +1220,11 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 .ls-tension-slide {
   justify-content: space-between;
   align-items: stretch;
-  background: radial-gradient(ellipse 66% 52% at 50% 28%, rgba(229, 184, 75, 0.16), var(--obsidian) 70%);
+  background: radial-gradient(ellipse 66% 52% at 50% 28%, rgba(243, 213, 152, 0.065), var(--obsidian) 70%);
 }
 
 .ls-tension-slide.is-goty {
-  background: radial-gradient(ellipse 72% 56% at 50% 28%, rgba(229, 184, 75, 0.24), var(--obsidian-bronze) 70%);
+  background: radial-gradient(ellipse 72% 56% at 50% 28%, rgba(243, 213, 152, 0.09), var(--obsidian-bronze) 70%);
 }
 
 .ls-tension-stage {
@@ -1213,18 +1248,20 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 }
 
 .ls-tension-kicker {
-  font-size: 28px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--gold-bright);
 }
 
 .ls-tension-cue {
   font-family: var(--font-display);
-  font-size: 94px;
-  font-weight: 900;
+  font-size: 96px;
+  font-weight: 300;
   line-height: 1.1;
   letter-spacing: -0.028em;
-  color: var(--ink-white);
+  color: var(--ink-ivory);
   text-shadow: 0 8px 30px rgba(0, 0, 0, 0.56);
 }
 
@@ -1236,7 +1273,6 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 .ls-tension-dock {
   width: 100%;
   padding-top: 28px;
-  border-top: 1.5px solid var(--line-dark-strong);
 }
 
 .ls-tension-strip {
@@ -1263,9 +1299,10 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 .ls-tension-card__media {
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: var(--r-frame);
+  border-radius: 4px;
   overflow: hidden;
-  border: 1.5px solid var(--line-dark-strong);
+  opacity: 0.55;
+  filter: grayscale(30%);
   background: #0d0c0a;
   box-shadow: var(--shadow-soft);
 }
@@ -1276,7 +1313,6 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
   display: grid;
   place-items: center;
   background: #000000;
-  border-color: var(--line-gold);
 }
 
 .ls-tension-card__media img {
@@ -1327,13 +1363,12 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.14;
-  filter: blur(28px) saturate(0.8);
-  transform: scale(1.14);
+  opacity: 0.05;
+  filter: blur(52px) saturate(0.75) brightness(0.6);
 }
 
 .ls-winner-slide.is-goty-finale .ls-winner-backdrop img {
-  opacity: 0.22;
+  opacity: 0.06;
 }
 
 .ls-winner-stage {
@@ -1358,14 +1393,15 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 .ls-winner-kicker i {
   display: block;
   width: 96px;
-  height: 2px;
-  background: var(--gold-solid);
+  height: 1px;
+  background: rgba(243, 213, 152, 0.34);
 }
 
 .ls-winner-kicker span {
   font-family: var(--font-display);
   font-size: 25px;
-  font-weight: 900;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   color: var(--gold-bright);
 }
 
@@ -1373,10 +1409,6 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
   display: inline-flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 28px;
-  border-radius: var(--r-frame);
-  background: rgba(12, 10, 6, 0.86);
-  border: 2px solid var(--gold-solid);
 }
 
 .ls-goty-crest img {
@@ -1386,9 +1418,9 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 }
 
 .ls-goty-crest span {
-  font-family: var(--font-num);
+  font-family: var(--font-display);
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 500;
   color: var(--gold-bright);
   letter-spacing: 0.06em;
 }
@@ -1397,24 +1429,21 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
   position: relative;
   width: 920px;
   height: 518px;
-  border-radius: var(--r-panel);
+  border-radius: 4px;
   overflow: hidden;
-  border: 2.5px solid var(--gold-solid);
+  border: 1px solid rgba(243, 213, 152, 0.34);
   background: #0c0c10;
-  box-shadow: var(--shadow-hero);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
 }
 
 .ls-winner-slide.is-goty-finale .ls-winner-media {
   width: 980px;
   height: 551px;
-  border-width: 3px;
-  border-color: var(--gold-bright);
 }
 
 .ls-winner-media.is-member {
   width: 380px;
   height: 380px;
-  border-radius: 16px;
   display: grid;
   place-items: center;
   background: #000000;
@@ -1437,24 +1466,36 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 
 .ls-winner-sheen {
   position: absolute;
-  inset: -40%;
-  background: linear-gradient(112deg, transparent 43%, rgba(255, 244, 210, 0.2) 50%, transparent 57%);
+  inset: 0;
+  background: linear-gradient(112deg, transparent 36%, rgba(243, 213, 152, 0.12) 50%, transparent 64%);
   pointer-events: none;
-  transform: translate3d(-110%, 0, 0);
-  animation: sheenSweep 5.2s cubic-bezier(0.4, 0, 0.2, 1) 0.4s infinite;
+  transform: translateX(-100%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ls-winner-sheen {
-    animation: none;
+@keyframes winnerSheen {
+  to { transform: translateX(100%); }
+}
+
+@keyframes winnerSettle {
+  from { transform: scale(1); }
+  to { transform: scale(1.025); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .slide.is-active.is-entered .ls-winner-sheen {
+    animation: winnerSheen 1.4s cubic-bezier(0.4, 0, 0.2, 1) 1.2s 1;
+    animation-play-state: running !important; /* delay starts at reveal, not after the mask */
+  }
+  html:not(.reduced-motion) .slide.is-active.is-entered .ls-winner-media img {
+    animation: winnerSettle 7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
 .ls-winner-name {
   margin-top: 6px;
   font-family: var(--font-display);
-  font-size: 74px;
-  font-weight: 900;
+  font-size: 84px;
+  font-weight: 600;
   line-height: 1.14;
   letter-spacing: -0.024em;
   color: var(--ink-white);
@@ -1463,7 +1504,7 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
 }
 
 .ls-winner-slide.is-goty-finale .ls-winner-name {
-  font-size: 90px;
+  font-size: 96px;
   color: var(--gold-bright);
 }
 
@@ -1472,6 +1513,20 @@ body.obs-clean .ls-bumper-slide:has(.ls-video-full) .ls-video-full {
   font-weight: 700;
   color: var(--gold-dim);
 }
+
+/* Append credits in the DOM so saved editor keys for the existing titles remain stable. */
+.ls-pick {
+  font: 300 20px/1.25 var(--font-display);
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+}
+
+.ls-pick b { font-weight: 600; }
+.ls-winner-stage .ls-pick { font-size: 26px; margin-bottom: -12px; }
+.ls-tension-card__name, .ls-winner-name, .ls-podium-winner__title { order: 1; }
+.ls-winner-cat, .ls-podium-winner__body .ls-rank-bar--hero { order: 2; }
+.ls-runner-row__mid .ls-pick { order: -1; font-size: 17px; }
+.slide--cream .ls-runner-row__mid .ls-pick { color: #765317; }
 
 /* ===== AWARD STAGE 4A: ASYMMETRIC VOTE-SHARE PODIUM (Zero Thumbnail Badge Overlays!) ===== */
 .ls-podium-split {
