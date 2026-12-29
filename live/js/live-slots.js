@@ -160,9 +160,9 @@
      * - videoSrc에 MP4 경로를 넣으면: 슬라이드 내 풀스크린 <video> 재생기 활성화
      */
     awardVideos: {
-      'clip-of-the-year': { videoSrc: 'assets/awards/01-v7.mp4', posterSrc: '' },
+      'clip-of-the-year': { videoSrc: 'assets/awards/01-v8.mp4', posterSrc: 'assets/awards/01-v8.webp' },
       'replay-of-the-year': { videoSrc: 'assets/awards/02-v8.mp4', posterSrc: 'assets/awards/02-v8.webp' },
-      'member-of-the-year': { videoSrc: 'assets/awards/03-v7.mp4', posterSrc: '' },
+      'member-of-the-year': { videoSrc: 'assets/awards/03-v8.mp4', posterSrc: 'assets/awards/03-v8.webp' },
       'wizlo-like': { videoSrc: 'assets/awards/04-v8.mp4', posterSrc: 'assets/awards/04-v8.webp' },
       'members-choice': { videoSrc: 'assets/awards/05-v8.mp4', posterSrc: 'assets/awards/05-v8.webp' },
       'goty-open': { videoSrc: 'assets/awards/06-v8.mp4', posterSrc: 'assets/awards/06-v8.webp' },
