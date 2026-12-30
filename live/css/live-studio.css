@@ -1,6 +1,5 @@
-/* 발굴단 GOTY 2026 — 전체화면 슬라이드 + 우측 16:9 캠 & 채팅창 직결 통합 레이아웃
-   상단 헤더·하단 식순·테두리 박스 없음. /live/ 웹페이지 자체 기본 적용 (?full=1 일 때만 해제)
-   1920x1080 풀배경 + 좌측 슬라이드(8, 126, 1472x828) + 우측 캠(1492, 20, 416x234) + 채팅창(1492, 270, 416x790) */
+/* 발굴단 GOTY 2026 — scale(1) 원본 크기 리플로우 + 우측 대형 16:9 캠(608x342) & 4줄 채팅창(608x258)
+   축소(scale) 0% · 헤더 0 · 식순 0 · 테두리 박스 0 · 50장 전부 1224x992 가용 영역에 직접 리플로우 */
 
 .studio-shell {
   display: none;
@@ -14,108 +13,309 @@ body.studio-dock .studio-shell {
   pointer-events: none;
 }
 
-/* 1. 1920x1080 Fullscreen Slide-Synced Background */
-body.studio-dock .stage[data-slide-theme="obsidian"] {
-  background:
-    radial-gradient(ellipse 64% 52% at 62% 14%, rgba(243, 213, 152, 0.105), transparent 66%),
-    radial-gradient(ellipse 52% 46% at 14% 88%, rgba(229, 184, 75, 0.055), transparent 64%),
-    linear-gradient(180deg, #09090d 0%, var(--obsidian) 46%, #050507 100%);
-}
-
-body.studio-dock .stage[data-slide-theme="obsidian-bronze"] {
-  background:
-    radial-gradient(ellipse 68% 54% at 24% 14%, rgba(243, 213, 152, 0.135), transparent 64%),
-    radial-gradient(ellipse 56% 48% at 72% 86%, rgba(201, 152, 44, 0.08), transparent 64%),
-    linear-gradient(180deg, #120e09 0%, var(--obsidian-bronze) 48%, #070503 100%);
-}
-
-body.studio-dock .stage[data-slide-theme="gold"] {
-  background:
-    radial-gradient(ellipse 76% 56% at 72% 12%, rgba(255, 246, 212, 0.34), transparent 60%),
-    radial-gradient(ellipse 54% 48% at 10% 92%, rgba(168, 118, 18, 0.16), transparent 64%),
-    linear-gradient(165deg, #ecc259 0%, var(--gold-field) 52%, #d8a738 100%);
-}
-
-body.studio-dock .stage[data-slide-theme="cream"] {
-  background:
-    radial-gradient(ellipse 68% 50% at 18% 12%, rgba(229, 184, 75, 0.115), transparent 60%),
-    radial-gradient(ellipse 56% 46% at 74% 90%, rgba(212, 188, 146, 0.2), transparent 62%),
-    linear-gradient(180deg, #f8f4eb 0%, var(--cream-field) 55%, #ede6d8 100%);
-}
-
-/* Seamless integration: slides share the 1920x1080 fullscreen background with zero box/border */
-body.studio-dock .slide--obsidian,
-body.studio-dock .slide--obsidian-bronze,
-body.studio-dock .slide--gold,
-body.studio-dock .slide--cream {
-  background: transparent;
-}
-
-/* 2. Left Maximized 16:9 Slide Area: 1472x828 (exact 16:9) at (8, 126), zero border/frame */
+/* 1. Full 1920x1080 Slide (NO SCALE! Original 1:1 sharpness & size!) */
 body.studio-dock .slides-deck {
   position: absolute;
-  left: 8px;
-  top: 126px;
-  right: auto;
-  bottom: auto;
+  inset: 0;
   width: 1920px;
   height: 1080px;
-  transform-origin: top left;
-  transform: scale(0.766667);
-  overflow: hidden;
+  transform: none;
 }
 
-body.studio-dock .cut-shutter {
-  left: 0;
-  top: 0;
-  width: 1484px;
+body.studio-dock .slide {
+  width: 1920px;
   height: 1080px;
-  right: auto;
-  bottom: auto;
+  padding: 46px 652px 42px 44px;
 }
 
-body.studio-dock .edge-hotzone--prev {
-  left: 0;
-  top: 68px;
-  bottom: 0;
+body.studio-dock .slide-head {
+  gap: 18px;
+}
+
+body.studio-dock .slide-title {
+  font-size: clamp(44px, 3.8vw, 62px);
 }
 
 body.studio-dock .edge-hotzone--next {
-  left: 1424px;
+  left: 1220px;
   right: auto;
-  top: 68px;
-  bottom: 0;
 }
 
-/* 3. Right Overlay Slots ONLY: 16:9 CAM (1492, 20, 416x234) + CHAT (1492, 270, 416x790) */
+/* 2. Video Slides (7 slides: S22,26,30,34,38,42,50) — exact 16:9 1248x702 on left, never covered by cam */
+body.studio-dock .ls-bumper-slide {
+  padding: 0;
+}
+
+body.studio-dock .ls-bumper-slide .ls-video-full {
+  position: absolute;
+  left: 22px;
+  top: 189px;
+  width: 1248px;
+  height: 702px;
+  inset: auto;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1.5px rgba(243, 213, 152, 0.3);
+}
+
+body.studio-dock .ls-bumper-slide .ls-cat-bumper {
+  padding: 46px 652px 42px 44px;
+}
+
+body.studio-dock .ls-bumper-slide .ls-bumper-ghost {
+  left: 0;
+  width: 1268px;
+}
+
+/* 3. Direct Reflow of All Fixed-Width Grids into Left 1224px Stage (Original Typography Kept) */
+/* S01 Opening */
+body.studio-dock .s01-grid {
+  grid-template-columns: 430px minmax(0, 1fr);
+  gap: 32px;
+}
+body.studio-dock .s01-trophy-backdrop { width: 410px; height: 410px; }
+body.studio-dock .s01-trophy-pedestal { width: 290px; }
+body.studio-dock .s01-trophy-img { width: 400px; }
+body.studio-dock .s01-year { font-size: 136px; }
+body.studio-dock .s01-main-title { font-size: 74px; }
+body.studio-dock .s01-rule { max-width: 100%; }
+
+/* S02 Rundown */
+body.studio-dock .ls-rundown-grid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: 24px;
+}
+body.studio-dock .ls-tl-row {
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+}
+body.studio-dock .ls-tl-row__name {
+  font-size: 24px;
+}
+
+/* S03 Giveaway */
+body.studio-dock .ls-giveaway-grid {
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 24px;
+}
+body.studio-dock .ls-qr-real img {
+  width: 248px;
+  height: 248px;
+}
+body.studio-dock .ls-entry-copy__main {
+  font-size: 27px;
+  white-space: nowrap;
+}
+body.studio-dock .ls-round-row {
+  grid-template-columns: 108px minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+/* S04 Recap Opening */
+body.studio-dock .r01-grid {
+  grid-template-columns: 500px minmax(0, 1fr);
+  gap: 28px;
+}
+body.studio-dock .r01-title {
+  font-size: 72px;
+}
+
+/* S05 Annual Views */
+body.studio-dock .s02-hero-num {
+  font-size: 118px;
+}
+
+/* S06 Production Volume */
+body.studio-dock .s03-body {
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* S08 Live Top 5 */
+body.studio-dock .s05-grid {
+  grid-template-columns: 540px minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* S09 Cumulative Views Top 3 */
+body.studio-dock .s06-grid {
+  gap: 24px;
+}
+body.studio-dock .s06-hero-card {
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+}
+body.studio-dock .s06-hero-thumb-wrap {
+  width: 280px;
+}
+body.studio-dock .s06-runner {
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 14px;
+}
+body.studio-dock .s06-runner__thumb {
+  width: 184px;
+}
+
+/* S10 Shorts Top 3 */
+body.studio-dock .s07-grid {
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 16px;
+}
+body.studio-dock .s07-posters {
+  gap: 12px;
+}
+body.studio-dock .s07-poster {
+  min-width: 0;
+}
+body.studio-dock .s07-poster__views {
+  font-size: 23px;
+}
+
+/* S11 Most Covered Games */
+body.studio-dock .s08-grid {
+  grid-template-columns: minmax(0, 1fr) 480px;
+  gap: 24px;
+}
+
+/* S12 Community & Longest */
+body.studio-dock .s09-marathon {
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 22px;
+}
+
+/* S13-S16 Quarterly Recaps */
+body.studio-dock .sq-grid {
+  grid-template-columns: 540px minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* S17 Guests */
+body.studio-dock .s14-grid {
+  gap: 16px;
+}
+body.studio-dock .s14-card {
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 14px;
+}
+body.studio-dock .s14-card__thumb {
+  width: 176px;
+}
+
+/* S19 Categories Overview */
+body.studio-dock .ls-cat-editorial {
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 24px;
+}
+body.studio-dock .ls-cat-row {
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 14px;
+}
+body.studio-dock .ls-cat-goty-stage__trophy {
+  width: 240px;
+}
+
+/* S21 Vote Turnout */
+body.studio-dock .ls-turnout-grid {
+  grid-template-columns: 430px minmax(0, 1fr);
+  gap: 28px;
+}
+body.studio-dock .ls-kpi-hero__num {
+  font-size: 112px;
+}
+
+/* Award Tension Slides (S23,27,31,35,39,43) */
+body.studio-dock .ls-tension-cue {
+  font-size: 68px;
+}
+body.studio-dock .ls-tension-strip {
+  gap: 12px;
+}
+body.studio-dock .ls-tension-card__name {
+  font-size: 16px;
+}
+
+/* Award Winner Slides (S24,28,32,36,40,44) */
+body.studio-dock .ls-winner-backdrop {
+  width: 1292px;
+  right: auto;
+}
+body.studio-dock .ls-winner-media {
+  width: 760px;
+  max-width: 100%;
+}
+body.studio-dock .ls-winner-slide.is-goty-finale .ls-winner-media {
+  width: 820px;
+  max-width: 100%;
+}
+body.studio-dock .ls-winner-media.is-member {
+  width: 340px;
+}
+body.studio-dock .ls-winner-name {
+  max-width: 1180px;
+  font-size: clamp(44px, 4.2vw, 72px);
+}
+
+/* Award Podium / Vote Share Slides (S25,29,33,37,41,45) */
+body.studio-dock .ls-podium-split {
+  grid-template-columns: 490px minmax(0, 1fr);
+  gap: 24px;
+}
+body.studio-dock .ls-runner-row {
+  grid-template-columns: 30px 136px minmax(0, 1fr) 120px;
+  gap: 14px;
+}
+body.studio-dock .ls-runner-row__thumb {
+  width: 136px;
+  height: 76px;
+}
+body.studio-dock .ls-runner-row__mid {
+  min-width: 0;
+}
+body.studio-dock .ls-runner-row__title {
+  font-size: 19px;
+}
+body.studio-dock .ls-runner-row__stat strong {
+  white-space: nowrap;
+  font-size: 26px;
+}
+body.studio-dock .ls-member-podium {
+  gap: 16px;
+}
+
+/* Roulette & QnA Embeds */
+body.studio-dock .ls-shared-embed-overlay {
+  width: auto;
+}
+
+/* 4. Right Overlay Slots ONLY: Large 16:9 CAM (608x342, 2.14x larger) + Compact 3-4 Line Chat (608x258) */
 .studio-cam-slot {
   position: absolute;
-  left: 1492px;
-  top: 20px;
-  width: 416px;
-  height: 234px;
-  border-radius: 10px;
-  background: rgba(6, 6, 9, 0.88);
-  border: 2px solid rgba(243, 213, 152, 0.56);
+  left: 1292px;
+  top: 232px;
+  width: 608px;
+  height: 342px;
+  border-radius: 12px;
+  background: rgba(6, 6, 9, 0.9);
+  border: 2px solid rgba(243, 213, 152, 0.62);
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
   overflow: hidden;
 }
 
 .stage[data-surface="cream"] .studio-cam-slot,
 .stage[data-surface="gold"] .studio-cam-slot {
-  border-color: rgba(20, 18, 14, 0.72);
+  border-color: rgba(20, 18, 14, 0.78);
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
 }
 
 .studio-chat-slot {
   position: absolute;
-  left: 1492px;
-  top: 270px;
-  width: 416px;
-  height: 790px;
-  border-radius: 10px;
-  background: rgba(7, 7, 10, 0.88);
-  border: 2px solid rgba(243, 213, 152, 0.46);
+  left: 1292px;
+  top: 590px;
+  width: 608px;
+  height: 258px;
+  border-radius: 12px;
+  background: rgba(7, 7, 10, 0.9);
+  border: 2px solid rgba(243, 213, 152, 0.5);
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
@@ -124,19 +324,19 @@ body.studio-dock .edge-hotzone--next {
 
 .stage[data-surface="cream"] .studio-chat-slot,
 .stage[data-surface="gold"] .studio-chat-slot {
-  border-color: rgba(20, 18, 14, 0.68);
+  border-color: rgba(20, 18, 14, 0.72);
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
 }
 
 .studio-chat-slot__head {
-  height: 40px;
-  padding: 0 16px;
+  height: 36px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   border-bottom: 1px solid rgba(243, 213, 152, 0.24);
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: #f6efe2;
   flex-shrink: 0;
@@ -158,16 +358,16 @@ body.studio-dock .edge-hotzone--next {
   gap: 6px;
   text-align: center;
   border: 2px dashed #e5b84b;
-  background: rgba(229, 184, 75, 0.14);
+  background: rgba(229, 184, 75, 0.16);
   color: #fff6de;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   padding: 12px;
 }
 
 .studio-guide-overlay small {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: #f3d598;
 }
