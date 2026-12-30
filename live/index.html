@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/live-show.css?v=e2393f0a" />
   <link rel="stylesheet" href="css/live-player.css?v=3e2ed4cd" />
   <link rel="stylesheet" href="css/live-editor.css?v=6c2042ca" />
+  <link rel="stylesheet" href="css/live-studio.css?v=ecd6dd42" />
 </head>
 <body>
   <main class="viewport">
@@ -58,6 +59,50 @@
       <div id="sharedRouletteOverlay" class="ls-shared-embed-overlay" aria-hidden="true"></div>
       <div id="cutShutter" class="cut-shutter" aria-hidden="true"><div class="cut-band"></div></div>
 
+      <div id="studioShell" class="studio-shell" aria-hidden="true">
+        <header class="studio-header">
+          <div class="studio-brand">
+            <img class="studio-brand__logo" src="../recap/assets/brand/logo.webp" alt="게임발굴단" />
+            <span class="studio-brand__title">2026 게임발굴단 GOTY</span>
+          </div>
+          <div class="studio-now">
+            <span id="studioActLabel" class="studio-now__act">오프닝</span>
+            <i class="studio-now__sep" aria-hidden="true"></i>
+            <span id="studioSlideLabel" class="studio-now__slide">오프닝</span>
+          </div>
+        </header>
+
+        <div class="studio-cam-slot">
+          <div class="studio-guide-overlay">
+            <span>CAM (16:9)</span>
+            <small>X=1472 · Y=20 · 432×243</small>
+          </div>
+        </div>
+
+        <div class="studio-chat-slot">
+          <div class="studio-chat-slot__head">
+            <span>채팅창</span>
+          </div>
+          <div class="studio-chat-slot__body">
+            <div class="studio-guide-overlay">
+              <span>채팅창 영역</span>
+              <small>X=1472 · Y=319 · 432×741</small>
+            </div>
+          </div>
+        </div>
+
+        <footer class="studio-rundown">
+          <span class="studio-rundown__tag">식순</span>
+          <div class="studio-rd-step" data-rd-step="1"><span class="studio-rd-step__num">1</span><span class="studio-rd-step__name">오프닝</span></div>
+          <div class="studio-rd-step" data-rd-step="2"><span class="studio-rd-step__num">2</span><span class="studio-rd-step__name">2026 리캡</span></div>
+          <div class="studio-rd-step" data-rd-step="3"><span class="studio-rd-step__num">3</span><span class="studio-rd-step__name">추첨 1차</span></div>
+          <div class="studio-rd-step" data-rd-step="4"><span class="studio-rd-step__num">4</span><span class="studio-rd-step__name">시상 전반</span></div>
+          <div class="studio-rd-step" data-rd-step="5"><span class="studio-rd-step__num">5</span><span class="studio-rd-step__name">시상 후반·GOTY</span></div>
+          <div class="studio-rd-step" data-rd-step="6"><span class="studio-rd-step__num">6</span><span class="studio-rd-step__name">추첨 2차</span></div>
+          <div class="studio-rd-step" data-rd-step="7"><span class="studio-rd-step__num">7</span><span class="studio-rd-step__name">문답·피날레</span></div>
+        </footer>
+      </div>
+
       <aside id="overviewDrawer" class="overview-drawer" aria-label="전체 슬라이드 개요 및 슬롯 현황" aria-hidden="true">
         <div class="overview-drawer__head">
           <div class="overview-drawer__title-group">
@@ -85,6 +130,6 @@
   <script src="js/live-lighting.js?v=9591aa59"></script>
   <script src="js/live-sfx.js?v=7e7ea83e"></script>
   <script src="js/live-remote.js?v=75b30d4c"></script>
-  <script src="js/live-app.js?v=ef6dce03"></script>
+  <script src="js/live-app.js?v=957b04cb"></script>
 </body>
 </html>

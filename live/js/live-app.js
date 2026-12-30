@@ -43,6 +43,12 @@
   if (isMirror || params.get('obs') === '1' || params.get('clean') === '1') {
     document.body.classList.add('obs-clean');
   }
+  if (!isMirror && params.get('studio') === '1') {
+    document.body.classList.add('studio-dock');
+    if (params.get('guide') === '1') {
+      document.body.classList.add('studio-guide');
+    }
+  }
   if (isMirror) {
     sfx.setMuted(true);
   }
@@ -290,8 +296,36 @@
     if (!slide) return;
 
     const nextSurface = slide.dataset.surface || 'obsidian';
+    const nextTheme = slide.classList.contains('slide--obsidian-bronze')
+      ? 'obsidian-bronze'
+      : slide.classList.contains('slide--gold')
+        ? 'gold'
+        : slide.classList.contains('slide--cream')
+          ? 'cream'
+          : 'obsidian';
+    if (stage.dataset.surface !== nextSurface) stage.dataset.surface = nextSurface;
+    if (stage.dataset.slideTheme !== nextTheme) stage.dataset.slideTheme = nextTheme;
     if (operatorChrome && operatorChrome.dataset.surface !== nextSurface) {
       operatorChrome.dataset.surface = nextSurface;
+    }
+    const sActEl = document.getElementById('studioActLabel');
+    const sSlideEl = document.getElementById('studioSlideLabel');
+    if (sActEl || sSlideEl) {
+      const actMeta = R.ACTS.find((a) => a.id === (slide.dataset.act || 'opening'));
+      const actTxt = actMeta ? actMeta.label : '';
+      const slideTxt = slide.getAttribute('aria-label') || '';
+      const sameLbl = actTxt && slideTxt === actTxt;
+      if (sActEl) sActEl.textContent = actTxt;
+      if (sSlideEl) { sSlideEl.textContent = sameLbl ? '' : slideTxt; sSlideEl.hidden = sameLbl; }
+      const sSep = document.querySelector('.studio-now__sep');
+      if (sSep) sSep.hidden = sameLbl || !actTxt || !slideTxt;
+      const num = nextIdx + 1;
+      const rdStep = num <= 3 ? 1 : num <= 18 ? 2 : num <= 20 ? 3 : num <= 33 ? 4 : num <= 45 ? 5 : num === 46 ? 6 : 7;
+      document.querySelectorAll('.studio-rd-step').forEach((el) => {
+        const st = Number(el.dataset.rdStep);
+        el.classList.toggle('is-active', st === rdStep);
+        el.classList.toggle('is-past', st < rdStep);
+      });
     }
     W.LiveLighting.setStageMood(slide.dataset.role || 'normal', slide);
     if (ribbonWrap) {
@@ -780,6 +814,8 @@
       rouletteRound: slide?.dataset.rouletteRound ? Number(slide.dataset.rouletteRound) : null,
       rouletteSpinning: rt.spinning,
       obsClean: document.body.classList.contains('obs-clean'),
+      studioDock: document.body.classList.contains('studio-dock'),
+      studioGuide: document.body.classList.contains('studio-guide'),
     };
   }
 
@@ -876,6 +912,13 @@
         }
         if (action === 'sfx') {
           setSfxMuted(Boolean(p.muted));
+          return;
+        }
+        if (action === 'studioGuide') {
+          if (document.body.classList.contains('studio-dock')) {
+            document.body.classList.toggle('studio-guide', Boolean(p.enabled));
+            pushRemoteState(false);
+          }
           return;
         }
         if (action === 'video') {

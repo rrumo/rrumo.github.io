@@ -63,6 +63,7 @@
   function stageUrlFor(room) {
     const u = new URL('../', W.location.href);
     u.searchParams.set('obs', '1');
+    u.searchParams.set('studio', '1');
     u.searchParams.set('room', room);
     return u.toString();
   }
@@ -280,6 +281,13 @@
     sfxBtn.textContent = st.sfxMuted ? '효과음 OFF' : '효과음 ON';
     sfxBtn.setAttribute('aria-pressed', String(!st.sfxMuted));
 
+    const guideBtn = $('guideToggleBtn');
+    if (guideBtn) {
+      guideBtn.hidden = !st.studioDock;
+      guideBtn.textContent = st.studioGuide ? '가이드 ON' : '배치 가이드';
+      guideBtn.setAttribute('aria-pressed', String(Boolean(st.studioGuide)));
+    }
+
     syncMirror(st.index);
     renderContextPanels();
     renderJumpList();
@@ -460,6 +468,11 @@
   $('sfxBtn').addEventListener('click', () => {
     if (!stageState) return;
     sendCmd('sfx', { muted: !stageState.sfxMuted });
+  });
+
+  $('guideToggleBtn')?.addEventListener('click', () => {
+    if (!stageState || !stageState.studioDock) return;
+    sendCmd('studioGuide', { enabled: !stageState.studioGuide });
   });
 
   $('lockBtn').addEventListener('click', () => {
