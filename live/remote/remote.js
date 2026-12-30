@@ -63,7 +63,6 @@
   function stageUrlFor(room) {
     const u = new URL('../', W.location.href);
     u.searchParams.set('obs', '1');
-    u.searchParams.set('studio', '1');
     u.searchParams.set('room', room);
     return u.toString();
   }

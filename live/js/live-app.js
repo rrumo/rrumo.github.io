@@ -43,7 +43,8 @@
   if (isMirror || params.get('obs') === '1' || params.get('clean') === '1') {
     document.body.classList.add('obs-clean');
   }
-  if (!isMirror && params.get('studio') === '1') {
+  // 기본 적용: ?full=1 이나 ?studio=0 이 아니면 /live/ 자체를 캠+채팅창 통합 전체화면으로 송출
+  if (!isMirror && params.get('full') !== '1' && params.get('studio') !== '0') {
     document.body.classList.add('studio-dock');
     if (params.get('guide') === '1') {
       document.body.classList.add('studio-guide');

@@ -1,5 +1,6 @@
-/* 발굴단 GOTY 2026 — OBS 통합 스튜디오 레이아웃 (?obs=1&studio=1)
-   1920x1080 풀배경 + 좌측 슬라이드(16, 135, 1440x810, scale 0.75) + 우측 16:9 캠(1472, 20, 432x243) + 채팅창(1472, 279, 432x781) */
+/* 발굴단 GOTY 2026 — 전체화면 슬라이드 + 우측 16:9 캠 & 채팅창 직결 통합 레이아웃
+   상단 헤더·하단 식순·테두리 박스 없음. /live/ 웹페이지 자체 기본 적용 (?full=1 일 때만 해제)
+   1920x1080 풀배경 + 좌측 슬라이드(8, 126, 1472x828) + 우측 캠(1492, 20, 416x234) + 채팅창(1492, 270, 416x790) */
 
 .studio-shell {
   display: none;
@@ -13,10 +14,10 @@ body.studio-dock .studio-shell {
   pointer-events: none;
 }
 
-/* 1. Full-canvas 1920x1080 slide-synced background themes */
+/* 1. 1920x1080 Fullscreen Slide-Synced Background */
 body.studio-dock .stage[data-slide-theme="obsidian"] {
   background:
-    radial-gradient(ellipse 64% 52% at 78% 14%, rgba(243, 213, 152, 0.105), transparent 66%),
+    radial-gradient(ellipse 64% 52% at 62% 14%, rgba(243, 213, 152, 0.105), transparent 66%),
     radial-gradient(ellipse 52% 46% at 14% 88%, rgba(229, 184, 75, 0.055), transparent 64%),
     linear-gradient(180deg, #09090d 0%, var(--obsidian) 46%, #050507 100%);
 }
@@ -24,13 +25,13 @@ body.studio-dock .stage[data-slide-theme="obsidian"] {
 body.studio-dock .stage[data-slide-theme="obsidian-bronze"] {
   background:
     radial-gradient(ellipse 68% 54% at 24% 14%, rgba(243, 213, 152, 0.135), transparent 64%),
-    radial-gradient(ellipse 56% 48% at 84% 86%, rgba(201, 152, 44, 0.08), transparent 64%),
+    radial-gradient(ellipse 56% 48% at 72% 86%, rgba(201, 152, 44, 0.08), transparent 64%),
     linear-gradient(180deg, #120e09 0%, var(--obsidian-bronze) 48%, #070503 100%);
 }
 
 body.studio-dock .stage[data-slide-theme="gold"] {
   background:
-    radial-gradient(ellipse 76% 56% at 86% 12%, rgba(255, 246, 212, 0.34), transparent 60%),
+    radial-gradient(ellipse 76% 56% at 72% 12%, rgba(255, 246, 212, 0.34), transparent 60%),
     radial-gradient(ellipse 54% 48% at 10% 92%, rgba(168, 118, 18, 0.16), transparent 64%),
     linear-gradient(165deg, #ecc259 0%, var(--gold-field) 52%, #d8a738 100%);
 }
@@ -38,254 +39,64 @@ body.studio-dock .stage[data-slide-theme="gold"] {
 body.studio-dock .stage[data-slide-theme="cream"] {
   background:
     radial-gradient(ellipse 68% 50% at 18% 12%, rgba(229, 184, 75, 0.115), transparent 60%),
-    radial-gradient(ellipse 56% 46% at 88% 90%, rgba(212, 188, 146, 0.2), transparent 62%),
+    radial-gradient(ellipse 56% 46% at 74% 90%, rgba(212, 188, 146, 0.2), transparent 62%),
     linear-gradient(180deg, #f8f4eb 0%, var(--cream-field) 55%, #ede6d8 100%);
 }
 
-/* 2. Left main 16:9 slide viewport: exact 1440x810 (0.75 scale) at (16, 135) */
+/* Seamless integration: slides share the 1920x1080 fullscreen background with zero box/border */
+body.studio-dock .slide--obsidian,
+body.studio-dock .slide--obsidian-bronze,
+body.studio-dock .slide--gold,
+body.studio-dock .slide--cream {
+  background: transparent;
+}
+
+/* 2. Left Maximized 16:9 Slide Area: 1472x828 (exact 16:9) at (8, 126), zero border/frame */
 body.studio-dock .slides-deck {
   position: absolute;
-  left: 16px;
-  top: 135px;
+  left: 8px;
+  top: 126px;
   right: auto;
   bottom: auto;
   width: 1920px;
   height: 1080px;
   transform-origin: top left;
-  transform: scale(0.75);
+  transform: scale(0.766667);
   overflow: hidden;
-  border-radius: 12px;
-  box-shadow: 0 0 0 1.5px rgba(243, 213, 152, 0.34), 0 0 0 3px rgba(0, 0, 0, 0.42);
-}
-
-body.studio-dock .stage[data-surface="cream"] .slides-deck,
-body.studio-dock .stage[data-surface="gold"] .slides-deck {
-  box-shadow: 0 0 0 1.5px rgba(18, 16, 12, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.38);
 }
 
 body.studio-dock .cut-shutter {
-  left: 16px;
-  top: 135px;
-  width: 1440px;
-  height: 810px;
+  left: 0;
+  top: 0;
+  width: 1484px;
+  height: 1080px;
   right: auto;
   bottom: auto;
-  border-radius: 12px;
 }
 
 body.studio-dock .edge-hotzone--prev {
-  left: 16px;
-  top: 135px;
-  height: 810px;
-  bottom: auto;
+  left: 0;
+  top: 68px;
+  bottom: 0;
 }
 
 body.studio-dock .edge-hotzone--next {
-  left: 1396px;
+  left: 1424px;
   right: auto;
-  top: 135px;
-  height: 810px;
-  bottom: auto;
+  top: 68px;
+  bottom: 0;
 }
 
-/* 3. Top Header over left stage: (16, 20, 1440x96) */
-.studio-header {
-  position: absolute;
-  left: 16px;
-  top: 20px;
-  width: 1440px;
-  height: 96px;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1.5px solid rgba(243, 213, 152, 0.24);
-  font-family: var(--font-ui);
-}
-
-.stage[data-surface="cream"] .studio-header,
-.stage[data-surface="gold"] .studio-header {
-  border-bottom-color: rgba(18, 16, 12, 0.22);
-}
-
-.studio-brand {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.studio-brand__logo {
-  height: 46px;
-  width: auto;
-  display: block;
-}
-
-.stage[data-surface="cream"] .studio-brand__logo,
-.stage[data-surface="gold"] .studio-brand__logo {
-  filter: brightness(0) saturate(100%);
-}
-
-.studio-brand__title {
-  font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #f6efe2;
-}
-
-.stage[data-surface="cream"] .studio-brand__title,
-.stage[data-surface="gold"] .studio-brand__title {
-  color: #14120e;
-}
-
-.studio-now {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.studio-now__act {
-  font-size: 20px;
-  font-weight: 700;
-  color: #e5b84b;
-  letter-spacing: -0.01em;
-}
-
-.stage[data-surface="cream"] .studio-now__act,
-.stage[data-surface="gold"] .studio-now__act {
-  color: #14120e;
-}
-
-.studio-now__sep {
-  width: 1.5px;
-  height: 18px;
-  background: rgba(243, 213, 152, 0.35);
-}
-
-.stage[data-surface="cream"] .studio-now__sep,
-.stage[data-surface="gold"] .studio-now__sep {
-  background: rgba(18, 16, 12, 0.28);
-}
-
-.studio-now__slide {
-  font-size: 20px;
-  font-weight: 600;
-  color: rgba(246, 239, 226, 0.86);
-  max-width: 520px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stage[data-surface="cream"] .studio-now__slide,
-.stage[data-surface="gold"] .studio-now__slide {
-  color: rgba(20, 18, 14, 0.82);
-}
-
-/* 4. Bottom Live Rundown Bar under left stage: (16, 964, 1440x96) */
-.studio-rundown {
-  position: absolute;
-  left: 16px;
-  top: 964px;
-  width: 1440px;
-  height: 96px;
-  padding: 0 20px;
-  display: grid;
-  grid-template-columns: auto repeat(7, minmax(0, 1fr));
-  align-items: center;
-  gap: 10px;
-  border-top: 1.5px solid rgba(243, 213, 152, 0.24);
-  font-family: var(--font-ui);
-}
-
-.stage[data-surface="cream"] .studio-rundown,
-.stage[data-surface="gold"] .studio-rundown {
-  border-top-color: rgba(18, 16, 12, 0.22);
-}
-
-.studio-rundown__tag {
-  font-size: 16px;
-  font-weight: 800;
-  color: #e5b84b;
-  padding-right: 10px;
-  white-space: nowrap;
-}
-
-.stage[data-surface="cream"] .studio-rundown__tag,
-.stage[data-surface="gold"] .studio-rundown__tag {
-  color: #14120e;
-}
-
-.studio-rd-step {
-  height: 54px;
-  padding: 0 12px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(244, 240, 232, 0.62);
-  font-size: 15.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.stage[data-surface="cream"] .studio-rd-step,
-.stage[data-surface="gold"] .studio-rd-step {
-  background: rgba(20, 18, 14, 0.06);
-  border-color: rgba(20, 18, 14, 0.16);
-  color: rgba(20, 18, 14, 0.62);
-}
-
-.studio-rd-step__num {
-  font-size: 13px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.72;
-  flex-shrink: 0;
-}
-
-.studio-rd-step__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.studio-rd-step.is-past {
-  opacity: 0.66;
-}
-
-.stage[data-surface="cream"] .studio-rd-step.is-past,
-.stage[data-surface="gold"] .studio-rd-step.is-past {
-  opacity: 0.72;
-  color: rgba(20, 18, 14, 0.78);
-}
-
-.studio-rd-step.is-active {
-  background: rgba(229, 184, 75, 0.22);
-  border-color: #e5b84b;
-  color: #fff6de;
-  font-weight: 700;
-}
-
-.stage[data-surface="cream"] .studio-rd-step.is-active,
-.stage[data-surface="gold"] .studio-rd-step.is-active {
-  background: #14120e;
-  border-color: #14120e;
-  color: #f6efe2;
-}
-
-/* 5. Right Integrated Dock: 16:9 CAM (1472, 20, 432x243) + CHAT (1472, 279, 432x781) */
+/* 3. Right Overlay Slots ONLY: 16:9 CAM (1492, 20, 416x234) + CHAT (1492, 270, 416x790) */
 .studio-cam-slot {
   position: absolute;
-  left: 1472px;
+  left: 1492px;
   top: 20px;
-  width: 432px;
-  height: 243px;
+  width: 416px;
+  height: 234px;
   border-radius: 10px;
   background: rgba(6, 6, 9, 0.88);
-  border: 2px solid rgba(243, 213, 152, 0.55);
+  border: 2px solid rgba(243, 213, 152, 0.56);
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
   overflow: hidden;
 }
@@ -298,13 +109,13 @@ body.studio-dock .edge-hotzone--next {
 
 .studio-chat-slot {
   position: absolute;
-  left: 1472px;
-  top: 279px;
-  width: 432px;
-  height: 781px;
+  left: 1492px;
+  top: 270px;
+  width: 416px;
+  height: 790px;
   border-radius: 10px;
   background: rgba(7, 7, 10, 0.88);
-  border: 2px solid rgba(243, 213, 152, 0.45);
+  border: 2px solid rgba(243, 213, 152, 0.46);
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
@@ -322,7 +133,6 @@ body.studio-dock .edge-hotzone--next {
   padding: 0 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   background: rgba(255, 255, 255, 0.04);
   border-bottom: 1px solid rgba(243, 213, 152, 0.24);
   font-family: var(--font-ui);
