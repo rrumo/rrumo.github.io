@@ -120,6 +120,11 @@ body.studio-dock .edge-hotzone--next {
   display: block;
 }
 
+.stage[data-surface="cream"] .studio-brand__logo,
+.stage[data-surface="gold"] .studio-brand__logo {
+  filter: brightness(0) saturate(100%);
+}
+
 .studio-brand__title {
   font-family: var(--font-display);
   font-size: 32px;
@@ -248,7 +253,13 @@ body.studio-dock .edge-hotzone--next {
 }
 
 .studio-rd-step.is-past {
-  opacity: 0.5;
+  opacity: 0.66;
+}
+
+.stage[data-surface="cream"] .studio-rd-step.is-past,
+.stage[data-surface="gold"] .studio-rd-step.is-past {
+  opacity: 0.72;
+  color: rgba(20, 18, 14, 0.78);
 }
 
 .studio-rd-step.is-active {
