@@ -936,3 +936,57 @@ body.is-embed .roulette-toast {
     animation: none;
   }
 }
+
+
+/* 1180px OBS Studio Embed Reflow (Zero prize clipping, clean 3+2 5-slot grid) */
+@media (max-width: 1240px) {
+  body.is-embed,
+  body.is-embed .stage-shell * {
+    word-break: keep-all;
+  }
+  body.is-embed .reel-cabinet {
+    width: 100%;
+  }
+  body.is-embed .reel-main {
+    font-size: 58px;
+  }
+  body.is-embed .winner-slots {
+    gap: 12px;
+  }
+  body.is-embed .winner-slots > * {
+    min-width: 0;
+  }
+  body.is-embed .winner-slots[data-cols="5"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  body.is-embed .winner-slots[data-cols="5"] .slot-card {
+    grid-column: span 2;
+  }
+  body.is-embed .winner-slots[data-cols="5"] .slot-card:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  body.is-embed .winner-slots[data-cols="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.is-embed .winner-slots .slot-card {
+    padding: 12px 16px;
+    min-height: 132px;
+  }
+  body.is-embed .winner-slots .slot-idx,
+  body.is-embed .pool-badge {
+    white-space: nowrap;
+  }
+  body.is-embed .winner-slots .slot-winner-name {
+    font-size: 25px;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  body.is-embed .winner-slots .slot-prize-sub {
+    font-size: 15.5px;
+    line-height: 1.32;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+}

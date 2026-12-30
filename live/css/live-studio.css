@@ -1,377 +1,671 @@
-/* 발굴단 GOTY 2026 — scale(1) 원본 크기 리플로우 + 우측 대형 16:9 캠(608x342) & 4줄 채팅창(608x258)
-   축소(scale) 0% · 헤더 0 · 식순 0 · 테두리 박스 0 · 50장 전부 1224x992 가용 영역에 직접 리플로우 */
+/* ==========================================================
+   BALGULDAN GOTY 2026 — 3-MODEL VERIFIED OBS STUDIO REFLOW
+   Stage   1920 × 1080 (No scale! 1:1 original sharpness)
+   Content X 36–1216 / Y 40–1044 (1180 × 1004 safe stage)
+   OBS Cam & Chat Safe Zone: X 1235–1920 (Zero box/border/bg)
+   ========================================================== */
 
 .studio-shell {
-  display: none;
+  display: none !important;
 }
 
-body.studio-dock .studio-shell {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 35;
-  pointer-events: none;
+body.studio-dock.editing-deck .viewport {
+  right: 0;
 }
 
-/* 1. Full 1920x1080 Slide (NO SCALE! Original 1:1 sharpness & size!) */
-body.studio-dock .slides-deck {
-  position: absolute;
-  inset: 0;
-  width: 1920px;
-  height: 1080px;
-  transform: none;
+body.studio-dock #textPanel {
+  inset: 40px auto 36px 36px;
 }
 
-body.studio-dock .slide {
-  width: 1920px;
-  height: 1080px;
-  padding: 46px 652px 42px 44px;
-}
+body.studio-dock #stage {
 
-body.studio-dock .slide-head {
-  gap: 18px;
-}
+  /* ─── 00. 공통 무대 (캠·채팅창 배경/박스 0개, 1920×1080 풀배경) ─── */
 
-body.studio-dock .slide-title {
-  font-size: clamp(44px, 3.8vw, 62px);
-}
+  .operator-chrome,
+  .bg-kinetic-ribbon,
+  .edge-hotzone,
+  .ls-winner-backdrop,
+  .ls-bumper-ghost {
+    display: none !important;
+  }
 
-body.studio-dock .edge-hotzone--next {
-  left: 1220px;
-  right: auto;
-}
+  .overview-drawer {
+    inset: 40px 704px 36px 36px;
+    padding: 24px;
+  }
 
-/* 2. Video Slides (7 slides: S22,26,30,34,38,42,50) — exact 16:9 1248x702 on left, never covered by cam */
-body.studio-dock .ls-bumper-slide {
-  padding: 0;
-}
+  .slide {
+    padding: 40px 704px 36px 36px;
+    transform: none !important;
+  }
 
-body.studio-dock .ls-bumper-slide .ls-video-full {
-  position: absolute;
-  left: 22px;
-  top: 189px;
-  width: 1248px;
-  height: 702px;
-  inset: auto;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1.5px rgba(243, 213, 152, 0.3);
-}
+  /* 풀배경과 조명은 1920×1080 유지, 슬라이드 본문은 X=1216 안전선 내부 고정 */
+  .slide > :not(#stageCanvas, #stageGrain) {
+    max-width: 1180px;
+    clip-path: inset(-26px -14px);
+  }
 
-body.studio-dock .ls-bumper-slide .ls-cat-bumper {
-  padding: 46px 652px 42px 44px;
-}
+  & * {
+    min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: normal;
+  }
 
-body.studio-dock .ls-bumper-slide .ls-bumper-ghost {
-  left: 0;
-  width: 1268px;
-}
+  .slot-odo {
+    margin-left: 0;
+  }
 
-/* 3. Direct Reflow of All Fixed-Width Grids into Left 1224px Stage (Original Typography Kept) */
-/* S01 Opening */
-body.studio-dock .s01-grid {
-  grid-template-columns: 430px minmax(0, 1fr);
-  gap: 32px;
-}
-body.studio-dock .s01-trophy-backdrop { width: 410px; height: 410px; }
-body.studio-dock .s01-trophy-pedestal { width: 290px; }
-body.studio-dock .s01-trophy-img { width: 400px; }
-body.studio-dock .s01-year { font-size: 136px; }
-body.studio-dock .s01-main-title { font-size: 74px; }
-body.studio-dock .s01-rule { max-width: 100%; }
+  /* 수평 이동 전환 중 캠/채팅 안전선 침범 차단 */
+  .slide :is(.k-pop, .k-card-fan, .k-slide-r, .k-slam, .k-word),
+  .ls-player-bar,
+  .ls-player-bar button {
+    transform: none !important;
+  }
 
-/* S02 Rundown */
-body.studio-dock .ls-rundown-grid {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-  gap: 24px;
-}
-body.studio-dock .ls-tl-row {
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 14px;
-}
-body.studio-dock .ls-tl-row__name {
-  font-size: 24px;
-}
+  .slide-head {
+    gap: 20px;
+    padding-bottom: 14px;
+  }
 
-/* S03 Giveaway */
-body.studio-dock .ls-giveaway-grid {
-  grid-template-columns: 440px minmax(0, 1fr);
-  gap: 24px;
-}
-body.studio-dock .ls-qr-real img {
-  width: 248px;
-  height: 248px;
-}
-body.studio-dock .ls-entry-copy__main {
-  font-size: 27px;
-  white-space: nowrap;
-}
-body.studio-dock .ls-round-row {
-  grid-template-columns: 108px minmax(0, 1fr) auto;
-  gap: 12px;
-}
+  .slide-title { font-size: 48px; }
+  .slide-head__big { font-size: 38px; }
+  .slide-sub { font-size: 21px; }
 
-/* S04 Recap Opening */
-body.studio-dock .r01-grid {
-  grid-template-columns: 500px minmax(0, 1fr);
-  gap: 28px;
-}
-body.studio-dock .r01-title {
-  font-size: 72px;
-}
+  /* 숫자, 단위, 날짜, URL, 득표율 줄바꿈 차단 */
+  :is(
+    .slot-odo, .slide-head__stat,
+    .s01-meta-strip, .s01-year, .r01-year, .r01-stat strong,
+    .ls-tl-row__time, .ls-entry-copy__main,
+    .ls-rounds-hero__num, .ls-round-row > *,
+    .s02-hero-num-row, .s02-yoy-block,
+    .s02-bar-row, .s02-bar-fill, .s02-stat__val,
+    .s03-giant-num, .s03-row__metrics, .s03-row__pct,
+    .s04-svg text, .s04-footnote__val,
+    .s05-hero-num, .s05-hero-meta,
+    .s05-item__rank, .s05-item__right,
+    .s06-rank-line, .s06-hero-views, .s06-runner__views,
+    .s07-hero-num, .s07-summary strong, .s07-poster__meta,
+    .s08-row__total, .s08-monitor__count,
+    .s09-metric__val-row, .s09-marathon__stamp strong,
+    .s09-ruler-row__time, .sq-event__date,
+    .s14-card__date, .s15-core-count, .s15-sub-count,
+    .ls-cat-row__num, .ls-cat-goty-stage__num,
+    .ls-kpi-hero__num, .ls-kpi-sub strong,
+    .ls-turnout-row__idx, .ls-turnout-row__val,
+    .ls-cat-bumper__meta, .ls-tension-kicker,
+    .ls-winner-kicker, .ls-goty-crest, .ls-pick,
+    .ls-podium-winner__top,
+    .ls-runner-row__rank, .ls-runner-row__stat,
+    .ls-mpod-rank, .ls-mpod-pct, .ls-mpod-votes,
+    .player-clock
+  ) {
+    white-space: nowrap;
+  }
 
-/* S05 Annual Views */
-body.studio-dock .s02-hero-num {
-  font-size: 118px;
-}
+  /* ─── S01. 오프닝 ─── */
 
-/* S06 Production Volume */
-body.studio-dock .s03-body {
-  grid-template-columns: 440px minmax(0, 1fr);
-  gap: 24px;
-}
+  .s01-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 500px auto;
+    align-content: center;
+    gap: 12px;
+  }
 
-/* S08 Live Top 5 */
-body.studio-dock .s05-grid {
-  grid-template-columns: 540px minmax(0, 1fr);
-  gap: 24px;
-}
+  .s01-trophy-stage { height: 500px; }
 
-/* S09 Cumulative Views Top 3 */
-body.studio-dock .s06-grid {
-  gap: 24px;
-}
-body.studio-dock .s06-hero-card {
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 16px;
-}
-body.studio-dock .s06-hero-thumb-wrap {
-  width: 280px;
-}
-body.studio-dock .s06-runner {
-  grid-template-columns: 184px minmax(0, 1fr);
-  gap: 14px;
-}
-body.studio-dock .s06-runner__thumb {
-  width: 184px;
-}
+  .s01-trophy-img,
+  .s01-trophy-backdrop {
+    width: 480px;
+    height: 480px;
+  }
 
-/* S10 Shorts Top 3 */
-body.studio-dock .s07-grid {
-  grid-template-columns: 310px minmax(0, 1fr);
-  gap: 16px;
-}
-body.studio-dock .s07-posters {
-  gap: 12px;
-}
-body.studio-dock .s07-poster {
-  min-width: 0;
-}
-body.studio-dock .s07-poster__views {
-  font-size: 23px;
-}
+  .s01-trophy-pedestal { bottom: 0; width: 320px; }
+  .s01-lockup { align-items: center; text-align: center; }
+  .s01-logo { height: 68px; margin-bottom: 12px; }
+  .s01-year { font-size: 128px; }
+  .s01-main-title { font-size: 80px; }
+  .s01-rule { margin: 22px 0 16px; }
+  .s01-meta-strip { font-size: 26px; }
 
-/* S11 Most Covered Games */
-body.studio-dock .s08-grid {
-  grid-template-columns: minmax(0, 1fr) 480px;
-  gap: 24px;
-}
+  /* ─── S02. 식순 ─── */
 
-/* S12 Community & Longest */
-body.studio-dock .s09-marathon {
-  grid-template-columns: 380px minmax(0, 1fr);
-  gap: 22px;
-}
+  .ls-rundown-grid {
+    grid-template-columns: 720px 1fr;
+    gap: 28px;
+  }
 
-/* S13-S16 Quarterly Recaps */
-body.studio-dock .sq-grid {
-  grid-template-columns: 540px minmax(0, 1fr);
-  gap: 24px;
-}
+  .ls-tl-row {
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    padding: 0 14px;
+  }
 
-/* S17 Guests */
-body.studio-dock .s14-grid {
-  gap: 16px;
-}
-body.studio-dock .s14-card {
-  grid-template-columns: 176px minmax(0, 1fr);
-  gap: 14px;
-}
-body.studio-dock .s14-card__thumb {
-  width: 176px;
-}
+  .ls-tl-row__name { font-size: 26px; }
+  .ls-rundown-aside { padding-left: 26px; }
 
-/* S19 Categories Overview */
-body.studio-dock .ls-cat-editorial {
-  grid-template-columns: minmax(0, 1fr) 390px;
-  gap: 24px;
-}
-body.studio-dock .ls-cat-row {
-  grid-template-columns: 68px minmax(0, 1fr);
-  gap: 14px;
-}
-body.studio-dock .ls-cat-goty-stage__trophy {
-  width: 240px;
-}
+  /* ─── S03. 럭키드로우 응모 ─── */
 
-/* S21 Vote Turnout */
-body.studio-dock .ls-turnout-grid {
-  grid-template-columns: 430px minmax(0, 1fr);
-  gap: 28px;
-}
-body.studio-dock .ls-kpi-hero__num {
-  font-size: 112px;
-}
+  .ls-giveaway-grid {
+    grid-template-columns: 496px 1fr;
+    gap: 28px;
+  }
 
-/* Award Tension Slides (S23,27,31,35,39,43) */
-body.studio-dock .ls-tension-cue {
-  font-size: 68px;
-}
-body.studio-dock .ls-tension-strip {
-  gap: 12px;
-}
-body.studio-dock .ls-tension-card__name {
-  font-size: 16px;
-}
+  .ls-entry-panel { padding: 28px; gap: 14px; }
+  .ls-entry-copy__main { font-size: 25px; }
 
-/* Award Winner Slides (S24,28,32,36,40,44) */
-body.studio-dock .ls-winner-backdrop {
-  width: 1292px;
-  right: auto;
-}
-body.studio-dock .ls-winner-media {
-  width: 760px;
-  max-width: 100%;
-}
-body.studio-dock .ls-winner-slide.is-goty-finale .ls-winner-media {
-  width: 820px;
-  max-width: 100%;
-}
-body.studio-dock .ls-winner-media.is-member {
-  width: 340px;
-}
-body.studio-dock .ls-winner-name {
-  max-width: 1180px;
-  font-size: clamp(44px, 4.2vw, 72px);
-}
+  .ls-round-row {
+    grid-template-columns: 160px 1fr auto;
+    gap: 12px;
+    padding: 10px 12px;
+  }
 
-/* Award Podium / Vote Share Slides (S25,29,33,37,41,45) */
-body.studio-dock .ls-podium-split {
-  grid-template-columns: 490px minmax(0, 1fr);
-  gap: 24px;
-}
-body.studio-dock .ls-runner-row {
-  grid-template-columns: 30px 136px minmax(0, 1fr) 120px;
-  gap: 14px;
-}
-body.studio-dock .ls-runner-row__thumb {
-  width: 136px;
-  height: 76px;
-}
-body.studio-dock .ls-runner-row__mid {
-  min-width: 0;
-}
-body.studio-dock .ls-runner-row__title {
-  font-size: 19px;
-}
-body.studio-dock .ls-runner-row__stat strong {
-  white-space: nowrap;
-  font-size: 26px;
-}
-body.studio-dock .ls-member-podium {
-  gap: 16px;
-}
+  .ls-round-row__code { font-size: 21px; }
+  .ls-rule-banner { padding: 18px 24px; gap: 18px; }
+  .ls-rule-banner__text { font-size: 23px; }
 
-/* Roulette & QnA Embeds */
-body.studio-dock .ls-shared-embed-overlay {
-  width: auto;
-}
+  /* ─── S04. 리캡 오프닝 ─── */
 
-/* 4. Right Overlay Slots ONLY: Large 16:9 CAM (608x342, 2.14x larger) + Compact 3-4 Line Chat (608x258) */
-.studio-cam-slot {
-  position: absolute;
-  left: 1292px;
-  top: 232px;
-  width: 608px;
-  height: 342px;
-  border-radius: 12px;
-  background: rgba(6, 6, 9, 0.9);
-  border: 2px solid rgba(243, 213, 152, 0.62);
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
-  overflow: hidden;
-}
+  .r01-grid {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 32px;
+  }
 
-.stage[data-surface="cream"] .studio-cam-slot,
-.stage[data-surface="gold"] .studio-cam-slot {
-  border-color: rgba(20, 18, 14, 0.78);
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
-}
+  .r01-lockup {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
 
-.studio-chat-slot {
-  position: absolute;
-  left: 1292px;
-  top: 590px;
-  width: 608px;
-  height: 258px;
-  border-radius: 12px;
-  background: rgba(7, 7, 10, 0.9);
-  border: 2px solid rgba(243, 213, 152, 0.5);
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
+  .r01-kicker,
+  .r01-rule,
+  .r01-stats {
+    grid-column: 1 / -1;
+  }
 
-.stage[data-surface="cream"] .studio-chat-slot,
-.stage[data-surface="gold"] .studio-chat-slot {
-  border-color: rgba(20, 18, 14, 0.72);
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
-}
+  .r01-kicker:empty,
+  .s05-hero-desc:empty {
+    display: none;
+  }
 
-.studio-chat-slot__head {
-  height: 36px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(243, 213, 152, 0.24);
-  font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 700;
-  color: #f6efe2;
-  flex-shrink: 0;
-}
+  .r01-year { font-size: 132px; }
+  .r01-title { font-size: 72px; margin: 0; }
 
-.studio-chat-slot__body {
-  flex: 1;
-  position: relative;
-}
+  .r01-stat {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 14px;
+  }
 
-/* Placement Guide Overlay (?guide=1 or Remote Toggle) */
-.studio-guide-overlay {
-  display: none;
-  position: absolute;
-  inset: 0;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 6px;
-  text-align: center;
-  border: 2px dashed #e5b84b;
-  background: rgba(229, 184, 75, 0.16);
-  color: #fff6de;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 18px;
-  font-weight: 700;
-  padding: 12px;
-}
+  .r01-stat strong { font-size: 38px; }
 
-.studio-guide-overlay small {
-  font-size: 15px;
-  font-weight: 500;
-  color: #f3d598;
-}
+  .r01-mosaic {
+    height: 448px;
+    grid-template: repeat(2, 1fr) / repeat(3, 1fr);
+    gap: 16px;
+  }
 
-body.studio-guide .studio-guide-overlay {
-  display: flex;
+  /* ─── S05. 연간 조회수 ─── */
+
+  .s02-top-grid { gap: 18px; }
+  .s02-odo { font-size: 118px; }
+  .s02-unit, .s02-yoy-pct { font-size: 58px; }
+  .s02-yoy-block { padding: 24px; }
+  .s02-ledger { gap: 16px; }
+  .s02-stat__val { font-size: 34px; }
+  .s02-stat__label { font-size: 19px; }
+
+  /* ─── S06. 제작 분량 ─── */
+
+  .s03-body {
+    grid-template-columns: 410px 1fr;
+    gap: 24px;
+  }
+
+  .s03-left {
+    padding-right: 20px;
+    justify-content: center;
+    gap: 52px;
+  }
+
+  .s03-giant-group { gap: 88px; }
+  .s03-giant-num { font-size: 92px; }
+  .s03-giant-num small, .s03-row__name { font-size: 30px; }
+  .s03-row__metrics { gap: 14px; flex: none; }
+  .s03-row__count { font-size: 24px; }
+  .s03-row__runtime { font-size: 32px; }
+
+  /* ─── S07. 월별 차트 ─── */
+
+  .s04-bar > text { font-size: 24px; }
+  .s04-callout text { font-size: 21px; }
+  .s04-footnote { gap: 16px; padding: 20px; }
+
+  /* ─── S08. 라이브 TOP 5 ─── */
+
+  .s05-grid {
+    grid-template-columns: 480px 1fr;
+    gap: 24px;
+  }
+
+  .s05-hero-panel { justify-content: center; gap: 12px; }
+  .s05-hero-title { font-size: 29px; }
+  .s05-hero-meta { font-size: 19px; }
+
+  .s05-item {
+    grid-template-columns: 28px 128px 1fr auto;
+    gap: 12px;
+    padding: 12px 8px;
+  }
+
+  .s05-item__thumb { width: 128px; height: 72px; }
+  .s05-item__title { font-size: 19px; text-wrap: balance; }
+  .s05-item__avg { font-size: 17px; }
+  .s05-item__peak { font-size: 28px; }
+
+  /* ─── S09. 본편·라이브 누적 TOP 3 ─── */
+
+  .s06-cols {
+    grid-template: 1fr 1fr / 1fr;
+    gap: 20px;
+  }
+
+  .s06-col {
+    display: grid;
+    grid-template: auto 1fr / repeat(3, 1fr);
+    gap: 12px 20px;
+  }
+
+  .s06-col-head {
+    grid-column: 1 / -1;
+    padding-bottom: 6px;
+  }
+
+  .s06-col-head h3 { font-size: 26px; }
+
+  .s06-runners { display: contents; }
+
+  .s06-hero-card,
+  .s06-runner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .s06-hero-thumb-wrap,
+  .s06-runner__thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .s06-hero-info,
+  .s06-runner__body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 12px;
+  }
+
+  .s06-hero-views,
+  .s06-runner__views {
+    font-size: 27px;
+    text-align: right;
+  }
+
+  .s06-hero-title,
+  .s06-runner__title {
+    grid-column: 1 / -1;
+    font-size: 20px;
+    text-wrap: balance;
+  }
+
+  /* ─── S10. 쇼츠 TOP 3 ─── */
+
+  .s07-grid {
+    grid-template: auto 1fr / 1fr;
+    gap: 20px;
+  }
+
+  .s07-left {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    align-items: center;
+    padding: 0;
+  }
+
+  .s07-left-top {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 18px;
+  }
+
+  .s07-hero-num { font-size: 68px; }
+  .s07-hero-lead { margin: 0; font-size: 21px; }
+
+  .s07-left .analogy-note {
+    grid-column: 1 / -1;
+    margin-top: 6px !important;
+  }
+
+  .s07-summary { padding: 0; border: 0; gap: 12px; }
+  .s07-summary strong { font-size: 33px; }
+
+  .s07-posters {
+    grid-template-columns: repeat(3, 319px);
+    justify-content: center;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .s07-poster__img {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+  }
+
+  .s07-poster__body { padding: 14px 10px; }
+  .s07-poster__rank { font-size: 16px; padding: 4px 6px; }
+  .s07-poster__views { font-size: 22px; }
+  .s07-poster__title { font-size: 20px; }
+
+  /* ─── S11. 가장 많이 다룬 게임 ─── */
+
+  .s08-grid {
+    grid-template-columns: 1fr 520px;
+    gap: 28px;
+  }
+
+  .s08-monitor { justify-content: center; }
+  .s08-monitor__body { flex: none; }
+  .s08-row__top { grid-template-columns: 62px 1fr auto; }
+
+  /* ─── S12. 커뮤니티·최장 영상 ─── */
+
+  .s09-metrics { gap: 18px; }
+  .s09-metric { padding-right: 12px; }
+  .s09-metric__val { font-size: 49px; }
+  .s09-metric__sub { font-size: 18px; }
+
+  .s09-marathon {
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .s09-ruler-row__time,
+  .s09-metric__delta,
+  .s05-item__right,
+  .s03-row__pct {
+    flex: none;
+  }
+
+  .s09-ruler-row__title { font-size: 20px; }
+
+  /* ─── S13~16. 분기 결산 ─── */
+
+  .sq-grid {
+    grid-template-columns: 560px 1fr;
+    gap: 26px;
+  }
+
+  .sq-collage { justify-content: center; gap: 24px; }
+
+  .sq-photo-cap {
+    white-space: normal;
+    overflow: visible;
+    text-wrap: balance;
+  }
+
+  .sq-event {
+    grid-template-columns: 126px 1fr;
+    gap: 14px;
+    padding: 10px 0;
+  }
+
+  .sq-event__date { font-size: 23px; }
+  .sq-event__text { font-size: 21px; }
+
+  /* ─── S17. 손님 6인 ─── */
+
+  .s14-grid {
+    grid-template: repeat(2, 1fr) / repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .s14-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .s14-card__thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    flex: none;
+  }
+
+  .s14-card__body {
+    gap: 6px;
+    min-height: 144px;
+    justify-content: flex-start;
+  }
+
+  .s14-card__body > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+
+  .s14-card__date { grid-area: 1 / 2; font-size: 17px; }
+  .s14-card__name { font-size: 27px; }
+  .s14-card__work { grid-column: 1 / -1; font-size: 19px; }
+  .s14-card__desc { font-size: 18px; }
+
+  /* ─── S18. 출연량 12인 ─── */
+
+  .s15-core-row { gap: 16px; }
+  .s15-core-frame { width: 164px; height: 164px; }
+  .s15-sub-row { gap: 20px; }
+  .s15-sub-name { font-size: 24px; overflow: visible; }
+
+  /* ─── S19. 6개 시상 부문 ─── */
+
+  .ls-cat-editorial {
+    grid-template: 1fr 224px / 1fr;
+    gap: 20px;
+  }
+
+  .ls-cat-row {
+    grid-template-columns: 80px 1fr;
+    gap: 16px;
+    padding: 8px;
+  }
+
+  .ls-cat-row__title { font-size: 31px; }
+
+  .ls-cat-goty-stage {
+    flex-direction: row;
+    justify-content: center;
+    gap: 36px;
+    padding: 12px;
+    text-align: left;
+  }
+
+  .ls-cat-goty-stage__trophy {
+    width: 192px;
+    height: 192px;
+  }
+
+  /* ─── S21. 투표 참여율 ─── */
+
+  .ls-turnout-grid {
+    grid-template: auto 1fr / 1fr;
+    gap: 20px;
+  }
+
+  .ls-turnout-kpis {
+    flex-direction: row;
+    align-items: center;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .ls-kpi-hero { gap: 4px; }
+  .ls-kpi-hero__num { font-size: 104px; }
+  .ls-kpi-pair { padding: 0; border: 0; gap: 60px; }
+
+  /* ─── S20·46·47·48·49. 룰렛 및 Q&A ─── */
+
+  .ls-embed-slide .slide-head {
+    height: 80px;
+    flex: none;
+  }
+
+  .ls-embed-slide .slide-head:has(.slide-sub:not(:empty)) {
+    height: 114px;
+  }
+
+  .ls-embed-stage { margin-top: 16px; }
+
+  .ls-shared-embed-overlay {
+    inset: 136px auto auto 36px !important;
+    width: 1180px !important;
+    height: 908px !important;
+  }
+
+  /* ─── S22·26·30·34·38·42·50. 영상 ─── */
+
+  .ls-video-full {
+    position: absolute;
+    inset: 214px auto auto 42px !important;
+    width: 1168px !important;
+    height: 657px !important;
+  }
+
+  .ls-video-el {
+    display: block;
+    object-fit: contain;
+  }
+
+  .ls-cat-bumper__title,
+  .ls-tension-cue {
+    font-size: 76px;
+  }
+
+  /* ─── S23·27·31·35·39·43. 수상 발표 직전 ─── */
+
+  .ls-tension-stage {
+    gap: 20px;
+    padding-bottom: 18px;
+  }
+
+  .ls-tension-strip {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 24px 20px;
+  }
+
+  .ls-tension-card {
+    grid-column: span 2;
+    gap: 8px;
+  }
+
+  /* 5후보의 두 번째 행 중앙 정렬 */
+  .ls-tension-strip.is-five .ls-tension-card:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  .ls-tension-card__name,
+  .ls-podium-winner__title,
+  .ls-runner-row__title {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+
+  .ls-tension-card__name { font-size: 22px; }
+
+  /* ─── S24·28·32·36·40·44. 수상 발표 ─── */
+
+  .ls-winner-media {
+    width: 880px;
+    height: 495px;
+  }
+
+  .is-goty-finale .ls-winner-media {
+    width: 960px;
+    height: 540px;
+  }
+
+  .ls-winner-media.is-member {
+    width: 380px;
+    height: 380px;
+  }
+
+  .ls-winner-media img {
+    animation: none !important;
+  }
+
+  .ls-winner-name {
+    font-size: 68px;
+    max-width: 100%;
+    text-wrap: balance;
+  }
+
+  .is-goty-finale .ls-winner-name {
+    font-size: 88px;
+  }
+
+  /* ─── S25·29·37·41·45. 득표율 (상단 1위 가로 카드 + 하단 전체 폭 순위표) ─── */
+
+  .ls-podium-split {
+    grid-template: 256px 1fr / 1fr;
+    gap: 18px;
+  }
+
+  .ls-podium-winner {
+    flex-direction: row;
+  }
+
+  .ls-podium-winner__media { width: 448px; height: 256px; flex: none; }
+
+  .ls-podium-winner__body {
+    padding: 16px 26px;
+    gap: 12px;
+  }
+
+  .ls-podium-winner__title { font-size: 30px; }
+
+  .ls-runner-row {
+    grid-template-columns: 44px 160px 1fr 148px;
+    gap: 20px;
+    padding: 6px;
+  }
+
+  .ls-runner-row__thumb {
+    width: 160px;
+    height: 90px;
+  }
+
+  .ls-runner-row__mid { gap: 8px; }
+
+  /* ─── S33. 멤버 포디움 ─── */
+
+  .ls-member-podium { gap: 20px; }
+
+  .ls-mpod-avatar {
+    width: 160px;
+    height: 160px;
+  }
+
+  .ls-mpod-head { height: 410px; }
 }

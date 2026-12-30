@@ -578,10 +578,11 @@
     /* R04 Clean Single-Encoding Column Chart (Zero overlapping curve or colliding labels) */
     const svg = document.getElementById('s04WaveSvg');
     if (svg) {
-      const Wd = 1760;
-      const Ht = 620;
-      const padL = 86;
-      const padR = 32;
+      const dock = document.body.classList.contains('studio-dock');
+      const Wd = dock ? 1180 : 1760;
+      const Ht = dock ? 680 : 620;
+      const padL = dock ? 76 : 86;
+      const padR = dock ? 12 : 32;
       const padT = 104;
       const padB = 64;
       const plotW = Wd - padL - padR;
@@ -589,7 +590,8 @@
       const baseY = padT + plotH;
       const maxV = 1550000;
       const stepX = plotW / 12;
-      const bw = 78;
+      const bw = dock ? 62 : 78;
+      svg.setAttribute('viewBox', `0 0 ${Wd} ${Ht}`);
 
       const pts = D.monthly.map((m, i) => ({
         x: padL + stepX * i + stepX * 0.5,

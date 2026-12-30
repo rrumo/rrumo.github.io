@@ -636,3 +636,36 @@ body.is-embed .brand-lockup {
     transform: none;
   }
 }
+
+
+/* 1180px OBS Studio Embed Reflow (Clean 5-cast standby & 23-question wrapping) */
+@media (max-width: 1240px) {
+  body.is-embed,
+  body.is-embed .stage-shell * {
+    word-break: keep-all;
+  }
+  body.is-embed :is(.stage-top, .standby-cast-grid, .standby-cast-card__avatar) > * {
+    min-width: 0;
+  }
+  body.is-embed :is(.stage-t-tab, .stat-pill, .icon-btn, .standby-cast-card__count) {
+    white-space: nowrap;
+  }
+  body.is-embed .stage-target-tabs {
+    flex-wrap: nowrap;
+  }
+  body.is-embed .stage-t-tab {
+    padding: 0 12px;
+  }
+  body.is-embed .standby-cast-grid {
+    gap: 14px;
+  }
+  body.is-embed .standby-cast-card {
+    padding-inline: 14px;
+  }
+  body.is-embed .stage-card {
+    width: 100%;
+  }
+  body.is-embed .stage-q-body.tier-xl { font-size: 50px; }
+  body.is-embed .stage-q-body.tier-lg { font-size: 38px; }
+  body.is-embed .stage-q-body.tier-md { font-size: 32px; }
+}
