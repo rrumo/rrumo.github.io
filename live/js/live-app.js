@@ -21,17 +21,30 @@
 
   const sfx = W.LiveSfx;
   const shutterEl = document.getElementById('cutShutter');
-  function toggleSfx() {
-    sfx.setMuted(!sfx.muted);
-    sfxToggleBtn.textContent = sfx.muted ? '효과음 OFF' : '효과음 ON';
-    sfxToggleBtn.setAttribute('aria-pressed', String(!sfx.muted));
+  const params = new URLSearchParams(W.location.search);
+  const isMirror = params.get('mirror') === '1';
+  let scheduleRemoteState = () => {};
+
+  function setSfxMuted(muted) {
+    const nextMuted = isMirror ? true : Boolean(muted);
+    sfx.setMuted(nextMuted);
+    if (sfxToggleBtn) {
+      sfxToggleBtn.textContent = sfx.muted ? '효과음 OFF' : '효과음 ON';
+      sfxToggleBtn.setAttribute('aria-pressed', String(!sfx.muted));
+    }
     // Unmuting a held roll is useful; a missed transient must never fire late.
     if (!sfx.muted && slides[currentIdx]?.dataset.sfx === 'roll') sfx.play('roll');
+    scheduleRemoteState();
+  }
+  function toggleSfx() {
+    setSfxMuted(!sfx.muted);
   }
 
-  const params = new URLSearchParams(W.location.search);
-  if (params.get('obs') === '1' || params.get('clean') === '1') {
+  if (isMirror || params.get('obs') === '1' || params.get('clean') === '1') {
     document.body.classList.add('obs-clean');
+  }
+  if (isMirror) {
+    sfx.setMuted(true);
   }
   const RM = Boolean(K && K.RM);
   let demoMode = params.get('demo') === '1';
@@ -142,17 +155,19 @@
     clearTimeout(idleWarmTimer);
     warmedSlides.clear();
     let rouletteWarmed = false;
-    slides.forEach((s) => {
-      if (!s.dataset.embedKind || typeof R.activateSlideEmbeds !== 'function') return;
-      if (s.dataset.embedKind === 'roulette') {
-        if (!rouletteWarmed) {
+    if (!isMirror) {
+      slides.forEach((s) => {
+        if (!s.dataset.embedKind || typeof R.activateSlideEmbeds !== 'function') return;
+        if (s.dataset.embedKind === 'roulette') {
+          if (!rouletteWarmed) {
+            R.activateSlideEmbeds(s, { prewarmOnly: true });
+            rouletteWarmed = true;
+          }
+        } else {
           R.activateSlideEmbeds(s, { prewarmOnly: true });
-          rouletteWarmed = true;
         }
-      } else {
-        R.activateSlideEmbeds(s, { prewarmOnly: true });
-      }
-    });
+      });
+    }
 
     warmAround(Math.max(0, currentIdx));
     let cursor = 0;
@@ -341,6 +356,7 @@
     updateChromeFast(nextIdx);
     if (!instant && nextSlide.dataset.sfx === 'roll') sfx.play('roll', token);
     W.GotyEditor.visit(nextIdx);
+    scheduleRemoteState();
 
     if (instant || RM || !prevSlide || prevSlide === nextSlide || !K || typeof K.runCutTransition !== 'function') {
       if (prevSlide && prevSlide !== nextSlide) {
@@ -352,8 +368,9 @@
       nextSlide.style.opacity = '';
       nextSlide.style.transform = '';
       requestAnimationFrame(() => nextSlide.classList.remove('no-cut-anim'));
-      if (typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
+      if (!isMirror && typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
       enterSlideContent(nextSlide);
+      scheduleRemoteState();
       return;
     }
 
@@ -379,7 +396,7 @@
             if (i !== prevIdx) s.classList.remove('is-entered');
           }
         });
-        if (typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
+        if (!isMirror && typeof R.activateSlideEmbeds === 'function') R.activateSlideEmbeds(nextSlide);
       },
       onEnterContent: () => {
         if (tier === 3) nextSlide.classList.add('is-entered');
@@ -667,6 +684,299 @@
   mountDeck(startSlide);
   if (params.get('edit') === '1' && !document.body.classList.contains('obs-clean')) W.GotyEditor.open();
 
+  /* 10. Mirror Mode Receiver & Real-Time Remote Stage Bridge */
+  let remoteChannel = null;
+  let remoteTimer = 0;
+  let lastVideoError = '';
+  let userActivated = Boolean(navigator.userActivation?.hasBeenActive);
+
+  function markUserActivated() {
+    if (!userActivated) {
+      userActivated = true;
+      scheduleRemoteState();
+    }
+  }
+  W.addEventListener('pointerdown', markUserActivated, { passive: true });
+  W.addEventListener('keydown', markUserActivated, { passive: true });
+
+  function getSlideType(slide) {
+    if (!slide) return 'normal';
+    if (slide.querySelector('video')) return 'video';
+    if (slide.dataset.embedKind === 'roulette') return 'roulette';
+    if (slide.dataset.embedKind === 'qna') return 'qna';
+    if (slide.dataset.role === 'tension') return 'tension';
+    if (slide.dataset.role === 'winner') return 'winner';
+    return 'normal';
+  }
+
+  function getSlidesMeta() {
+    const actLabels = Object.fromEntries(R.ACTS.map((a) => [a.id, a.label]));
+    return slides.map((s, idx) => ({
+      index: idx,
+      num: idx + 1,
+      label: s.getAttribute('aria-label') || `슬라이드 ${idx + 1}`,
+      act: s.dataset.act || 'opening',
+      actLabel: actLabels[s.dataset.act || 'opening'] || '',
+      time: s.dataset.time || '',
+      kind: getSlideType(s),
+      rouletteRound: s.dataset.rouletteRound ? Number(s.dataset.rouletteRound) : null,
+    }));
+  }
+
+  function getInteractiveState(slide) {
+    if (!slide) return { items: [], active: -1 };
+    const nodes = [...slide.querySelectorAll('[data-lidx],[data-fidx]')];
+    if (!nodes.length) return { items: [], active: -1 };
+    let active = -1;
+    const items = nodes.map((el, i) => {
+      if (el.classList.contains('is-active')) active = i;
+      const txt = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 32);
+      return { index: i, label: txt || `항목 ${i + 1}` };
+    });
+    return { items, active };
+  }
+
+  function getRouletteRuntime() {
+    const iframe = document.querySelector('#sharedRouletteOverlay iframe');
+    if (!iframe) return { spinning: false, activeRound: null };
+    try {
+      const app = iframe.contentWindow?.ROULETTE_APP;
+      const doc = iframe.contentDocument;
+      const activeTab = doc?.querySelector('.round-tab.active');
+      const activeRound = activeTab ? Number(activeTab.dataset.round || activeTab.getAttribute('data-round')) : null;
+      const spinning = Boolean(
+        app?.isSpinning?.() ||
+        doc?.body?.classList.contains('is-spinning') ||
+        doc?.querySelector('.is-spinning')
+      );
+      return { spinning, activeRound };
+    } catch (_) {
+      return { spinning: false, activeRound: null };
+    }
+  }
+
+  function getRemoteSnapshot() {
+    const slide = slides[currentIdx];
+    const vid = slide ? W.LiveVideoPlayer?.getStateForSlide(slide) : null;
+    const inter = getInteractiveState(slide);
+    const rt = slide?.dataset.embedKind === 'roulette' ? getRouletteRuntime() : { spinning: false, activeRound: null };
+    const actObj = R.ACTS.find((a) => a.id === (slide?.dataset.act || 'opening'));
+    return {
+      index: currentIdx,
+      count: slides.length,
+      label: slide?.getAttribute('aria-label') || '',
+      act: slide?.dataset.act || 'opening',
+      actLabel: actObj ? actObj.label : '',
+      time: slide?.dataset.time || '',
+      kind: getSlideType(slide),
+      sfxMuted: Boolean(sfx.muted),
+      userActivated: Boolean(userActivated || navigator.userActivation?.hasBeenActive),
+      hasVideo: Boolean(vid),
+      video: vid,
+      videoError: lastVideoError,
+      interactiveItems: inter.items,
+      interactiveActive: inter.active,
+      embedKind: slide?.dataset.embedKind || '',
+      rouletteRound: slide?.dataset.rouletteRound ? Number(slide.dataset.rouletteRound) : null,
+      rouletteSpinning: rt.spinning,
+      obsClean: document.body.classList.contains('obs-clean'),
+    };
+  }
+
+  function pushRemoteState(includeMeta = false) {
+    if (!remoteChannel || isMirror) return;
+    const payload = getRemoteSnapshot();
+    if (includeMeta) payload.slidesMeta = getSlidesMeta();
+    remoteChannel.send('state', payload);
+  }
+
+  scheduleRemoteState = function () {
+    if (!remoteChannel || isMirror) return;
+    clearTimeout(remoteTimer);
+    remoteTimer = W.setTimeout(() => pushRemoteState(false), 90);
+  };
+
+  function bindVideoRemoteEvents() {
+    deckEl.querySelectorAll('video.ls-video-el').forEach((v) => {
+      if (v.__remoteBound) return;
+      v.__remoteBound = true;
+      for (const ev of ['play', 'pause', 'ended', 'loadedmetadata']) {
+        v.addEventListener(ev, () => {
+          if (ev === 'play') lastVideoError = '';
+          scheduleRemoteState();
+        });
+      }
+    });
+  }
+  bindVideoRemoteEvents();
+
+  deckEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-lidx],[data-fidx]')) {
+      W.setTimeout(() => scheduleRemoteState(), 60);
+    }
+  });
+
+  function readRoomFromLocation() {
+    const qRoom = params.get('room');
+    if (qRoom) return W.LiveRemoteTransport?.sanitizeRoom(qRoom) || '';
+    const hashMatch = W.location.hash.match(/(?:^|[#&])room=([a-zA-Z0-9_-]+)/);
+    if (hashMatch) return W.LiveRemoteTransport?.sanitizeRoom(hashMatch[1]) || '';
+    return '';
+  }
+
+  function updateRemoteBtnUi(statusObj) {
+    const btn = document.getElementById('remoteBtn');
+    if (!btn) return;
+    if (!remoteChannel) {
+      btn.textContent = '리모컨';
+      btn.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    const open = statusObj ? statusObj.openCount : 0;
+    btn.textContent = open > 0 ? '리모컨 연결됨' : '리모컨 대기';
+    btn.setAttribute('aria-pressed', 'true');
+  }
+
+  function connectRemoteRoom(roomCode) {
+    if (isMirror || !W.LiveRemoteTransport) return null;
+    const clean = W.LiveRemoteTransport.sanitizeRoom(roomCode);
+    if (!clean) return null;
+    if (remoteChannel) {
+      if (remoteChannel.room === clean) return remoteChannel;
+      remoteChannel.destroy();
+    }
+    remoteChannel = W.LiveRemoteTransport.createChannel(clean, {
+      role: 'stage',
+      onStatus(st) {
+        updateRemoteBtnUi(st);
+        if (st.openCount > 0) pushRemoteState(true);
+      },
+      onMessage(msg) {
+        if (msg.type !== 'cmd') return;
+        const p = msg.payload || {};
+        const action = p.action;
+        if (action === 'hello' || action === 'sync') {
+          pushRemoteState(true);
+          return;
+        }
+        if (action === 'goto') {
+          const curSlide = slides[currentIdx];
+          if (curSlide?.dataset.embedKind === 'roulette' && getRouletteRuntime().spinning) {
+            remoteChannel?.send('ack', { ok: false, reason: 'roulette-spinning', cmdId: msg.id });
+            return;
+          }
+          lastVideoError = '';
+          const idx = Number(p.index);
+          if (Number.isInteger(idx)) goTo(idx);
+          return;
+        }
+        if (action === 'replay') {
+          replay();
+          return;
+        }
+        if (action === 'sfx') {
+          setSfxMuted(Boolean(p.muted));
+          return;
+        }
+        if (action === 'video') {
+          const slide = slides[currentIdx];
+          const op = p.op;
+          if (op === 'pause') {
+            W.LiveVideoPlayer?.pauseForSlide(slide);
+            lastVideoError = '';
+            pushRemoteState(false);
+          } else if (op === 'play' || op === 'restart') {
+            const fn = op === 'restart' ? W.LiveVideoPlayer?.restartForSlide : W.LiveVideoPlayer?.playForSlide;
+            Promise.resolve(fn ? fn(slide) : { ok: false, reason: 'no-video' }).then((res) => {
+              lastVideoError = res && !res.ok ? (res.reason || 'play-failed') : '';
+              pushRemoteState(false);
+            });
+          } else if (op === 'seek' && typeof p.seconds === 'number') {
+            W.LiveVideoPlayer?.seekForSlide(slide, p.seconds);
+            pushRemoteState(false);
+          }
+          return;
+        }
+        if (action === 'recapSelect') {
+          const slide = slides[currentIdx];
+          const nodes = slide ? [...slide.querySelectorAll('[data-lidx],[data-fidx]')] : [];
+          const btn = nodes[Number(p.itemIndex)];
+          if (btn) {
+            btn.click();
+            W.setTimeout(() => pushRemoteState(false), 60);
+          }
+          return;
+        }
+        if (action === 'rouletteSpin') {
+          const slide = slides[currentIdx];
+          if (!slide || slide.dataset.embedKind !== 'roulette') return;
+          const slideRound = Number(slide.dataset.rouletteRound) || 1;
+          if (p.round && Number(p.round) !== slideRound) return;
+          const iframe = document.querySelector('#sharedRouletteOverlay iframe');
+          try {
+            const app = iframe?.contentWindow?.ROULETTE_APP;
+            if (app && typeof app.handleSpinOne === 'function') {
+              app.switchRound?.(slideRound);
+              app.handleSpinOne();
+              W.setTimeout(() => pushRemoteState(false), 180);
+            }
+          } catch (_) {}
+          return;
+        }
+        if (action === 'qnaDraw') {
+          const slide = slides[currentIdx];
+          if (!slide || slide.dataset.embedKind !== 'qna') return;
+          const iframe = slide.querySelector('iframe');
+          try {
+            iframe?.contentDocument?.getElementById('drawBtn')?.click();
+          } catch (_) {}
+        }
+      },
+    });
+    updateRemoteBtnUi();
+    return remoteChannel;
+  }
+
+  if (isMirror) {
+    W.addEventListener('message', (e) => {
+      if (e.origin !== W.location.origin) return;
+      const d = e.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'mirror-goto' && Number.isInteger(d.index)) {
+        goTo(d.index, { instant: true });
+      } else if (d.type === 'mirror-recap-select' && Number.isInteger(d.itemIndex)) {
+        const nodes = slides[currentIdx] ? [...slides[currentIdx].querySelectorAll('[data-lidx],[data-fidx]')] : [];
+        nodes[d.itemIndex]?.click();
+      }
+    });
+  } else {
+    const initialRoom = readRoomFromLocation();
+    if (initialRoom) connectRemoteRoom(initialRoom);
+
+    document.getElementById('remoteBtn')?.addEventListener('click', async () => {
+      const room = remoteChannel?.room || W.LiveRemoteTransport.generateRoomCode();
+      if (!remoteChannel) {
+        connectRemoteRoom(room);
+        const u = new URL(W.location.href);
+        u.searchParams.set('room', room);
+        W.history.replaceState(null, '', u.toString());
+      }
+      const remoteUrl = new URL('remote/', W.location.href);
+      remoteUrl.searchParams.set('room', room);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(remoteUrl.toString());
+        copied = true;
+      } catch (_) {}
+      W.prompt(
+        copied
+          ? '서피스 리모컨 링크를 클립보드에 복사했어. 서피스 브라우저에 붙여넣어 열어줘.'
+          : '아래 링크를 서피스 브라우저에 열어줘.',
+        remoteUrl.toString()
+      );
+    });
+  }
+
   W.LiveOBS = {
     goTo,
     next,
@@ -676,8 +986,12 @@
     toggleDemo,
     toggleOverview,
     toggleFullscreen,
+    setSfxMuted,
     getIndex: () => currentIdx,
     getCount: () => slides.length,
+    getRemoteSnapshot,
+    getSlidesMeta,
+    connectRemoteRoom,
   };
   W.__DECK__ = { goTo: (i) => settleAll(i) };
 })(window);

@@ -207,7 +207,52 @@
       video.addEventListener(ev, refresh);
     }
 
-    const ctrl = { video, panel, refresh, reveal, hide, togglePlay, toggleMute, finishDrag };
+    const ctrl = {
+      video,
+      panel,
+      refresh,
+      reveal,
+      hide,
+      togglePlay,
+      toggleMute,
+      finishDrag,
+      play() {
+        if (!isActive()) return Promise.resolve({ ok: false, reason: 'inactive' });
+        if (video.ended) video.currentTime = 0;
+        const p = video.play();
+        if (p && typeof p.then === 'function') {
+          return p.then(
+            () => { refresh(); reveal(); return { ok: true }; },
+            (err) => { refresh(); return { ok: false, reason: err?.name || 'play-failed', message: err?.message || '' }; }
+          );
+        }
+        refresh();
+        reveal();
+        return Promise.resolve({ ok: true });
+      },
+      pause() {
+        video.pause();
+        refresh();
+        return { ok: true };
+      },
+      restart() {
+        video.currentTime = 0;
+        return this.play();
+      },
+      seekTo(seconds) {
+        seek(seconds);
+        return { ok: true };
+      },
+      getState() {
+        return {
+          paused: Boolean(video.paused),
+          ended: Boolean(video.ended),
+          muted: Boolean(video.muted),
+          currentTime: Number.isFinite(video.currentTime) ? Number(video.currentTime.toFixed(2)) : 0,
+          duration: Number.isFinite(video.duration) && video.duration > 0 ? Number(video.duration.toFixed(2)) : 0,
+        };
+      },
+    };
     controllers.set(frame, ctrl);
     refresh();
     return ctrl;
@@ -239,14 +284,56 @@
     });
   }
 
-  function togglePlayForSlide(slide) {
+  function getCtrl(slide) {
     const frame = slide?.querySelector('.ls-video-full');
-    if (!frame) return false;
-    const ctrl = controllers.get(frame) || mountOne(frame);
+    if (!frame) return null;
+    return controllers.get(frame) || mountOne(frame);
+  }
+
+  function togglePlayForSlide(slide) {
+    const ctrl = getCtrl(slide);
     if (!ctrl) return false;
     ctrl.togglePlay();
     return true;
   }
 
-  W.LiveVideoPlayer = { mountAll, onSlideChange, togglePlayForSlide };
+  function playForSlide(slide) {
+    const ctrl = getCtrl(slide);
+    if (!ctrl) return Promise.resolve({ ok: false, reason: 'no-video' });
+    return ctrl.play();
+  }
+
+  function pauseForSlide(slide) {
+    const ctrl = getCtrl(slide);
+    if (!ctrl) return { ok: false, reason: 'no-video' };
+    return ctrl.pause();
+  }
+
+  function restartForSlide(slide) {
+    const ctrl = getCtrl(slide);
+    if (!ctrl) return Promise.resolve({ ok: false, reason: 'no-video' });
+    return ctrl.restart();
+  }
+
+  function seekForSlide(slide, sec) {
+    const ctrl = getCtrl(slide);
+    if (!ctrl) return { ok: false, reason: 'no-video' };
+    return ctrl.seekTo(sec);
+  }
+
+  function getStateForSlide(slide) {
+    const ctrl = getCtrl(slide);
+    return ctrl ? ctrl.getState() : null;
+  }
+
+  W.LiveVideoPlayer = {
+    mountAll,
+    onSlideChange,
+    togglePlayForSlide,
+    playForSlide,
+    pauseForSlide,
+    restartForSlide,
+    seekForSlide,
+    getStateForSlide,
+  };
 })(window);

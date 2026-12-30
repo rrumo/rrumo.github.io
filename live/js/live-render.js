@@ -85,8 +85,8 @@
     const rows = [
       { n: '1', name: '오프닝 · 럭키드로우 안내', tone: 'base' },
       { n: '2', name: '2026 게임발굴단 리캡', tone: 'base' },
-      { n: '3', name: '시상식 전반 3부문 (영상 · 리플레이 · 멤버)', tone: 'base' },
-      { n: '4', name: '럭키드로우 1차', tone: 'draw' },
+      { n: '3', name: '럭키드로우 1차', tone: 'draw' },
+      { n: '4', name: '시상식 전반 3부문 (영상 · 리플레이 · 멤버)', tone: 'base' },
       { n: '5', name: '시상식 후반 3부문 & 2026 고티', tone: 'climax' },
       { n: '6', name: '럭키드로우 2차', tone: 'draw' },
       { n: '7', name: '시청자 문답 · 럭키드로우 3차 · 피날레', tone: 'base' },
@@ -170,7 +170,7 @@
     const gw = slots.giveaway;
     const hasFormUrl = Boolean(gw.formShortUrl && gw.formShortUrl.trim());
     const hasQrImg = Boolean(gw.qrImageSrc && gw.qrImageSrc.trim());
-    const r1 = (gw.rounds && gw.rounds[1]) || { time: '21:20', slots: 5 };
+    const r1 = (gw.rounds && gw.rounds[1]) || { time: '20:46', slots: 5 };
     const r2 = (gw.rounds && gw.rounds[2]) || { time: '22:05', slots: 5 };
     const r3 = (gw.rounds && gw.rounds[3]) || { time: '22:18', slots: 4 };
     const r4 = (gw.rounds && gw.rounds[4]) || { time: '22:30', slots: 1 };
@@ -277,7 +277,26 @@
         </div>
       </section>`);
 
-    /* S20: 사전 투표 참여율 (무박스 에디토리얼 KPI + 6부문 클린 가로 바) */
+    function renderRouletteSlide(roundNum, actId) {
+      const rInfo = (slots.giveaway && slots.giveaway.rounds && slots.giveaway.rounds[roundNum]) || {
+        time: '20:46',
+        slots: roundNum === 4 ? 1 : roundNum === 3 ? 4 : 5,
+      };
+      const isFinale = roundNum === 4;
+      const slideTitle = isFinale ? '럭키드로우 FINAL' : `럭키드로우 ROUND ${roundNum}`;
+      const statRight = isFinale ? 'GTA6 듀얼센스 · 1명' : `${rInfo.slots}명 추첨`;
+
+      html.push(`
+        <section class="slide ${isFinale ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-embed-slide" data-act="${actId}" data-time="${esc(rInfo.time)}" data-embed-kind="roulette" data-roulette-round="${roundNum}" data-surface="obsidian" data-cut="slash-gold" data-ribbon="" aria-label="${esc(slideTitle)}">
+          ${renderHeader(K, slideTitle, '', statRight)}
+          <div class="ls-embed-stage k-pop" style="--d:110ms" data-roulette-box="${roundNum}"></div>
+        </section>`);
+    }
+
+    /* S20: 럭키드로우 ROUND 1 (S19 부문 소개 직후 · S21 투표 참여율 직전) */
+    renderRouletteSlide(1, 'awards-1');
+
+    /* S21: 사전 투표 참여율 (무박스 에디토리얼 KPI + 6부문 클린 가로 바) */
     const vo = slots.voteOverview;
     const hasVoterCount = typeof vo.totalVoters === 'number' && vo.totalVoters > 0;
     const hasQaCount = typeof vo.totalQuestions === 'number' && vo.totalQuestions >= 0;
@@ -310,7 +329,7 @@
       .join('');
 
     html.push(`
-      <section class="slide slide--obsidian-bronze" data-act="awards-1" data-time="20:46" data-slot="${hasVoterCount ? 'ready' : 'tbd'}" data-surface="obsidian" data-cut="shutter-vertical" data-ribbon="" aria-label="사전 투표 참여율">
+      <section class="slide slide--obsidian-bronze" data-act="awards-1" data-time="20:51" data-slot="${hasVoterCount ? 'ready' : 'tbd'}" data-surface="obsidian" data-cut="shutter-vertical" data-ribbon="" aria-label="사전 투표 참여율">
         ${renderHeader(K, '사전 투표 참여율', vo.votePeriod || '')}
         <div class="ls-turnout-grid">
           <div class="ls-turnout-kpis k-pop" style="--d:120ms">
@@ -611,27 +630,10 @@
         </section>`);
     }
 
-    function renderRouletteSlide(roundNum, actId) {
-      const rInfo = (slots.giveaway && slots.giveaway.rounds && slots.giveaway.rounds[roundNum]) || {
-        time: '21:20',
-        slots: roundNum === 4 ? 1 : roundNum === 3 ? 4 : 5,
-      };
-      const isFinale = roundNum === 4;
-      const slideTitle = isFinale ? '럭키드로우 FINAL' : `럭키드로우 ROUND ${roundNum}`;
-      const statRight = isFinale ? 'GTA6 듀얼센스 · 1명' : `${rInfo.slots}명 추첨`;
-
-      html.push(`
-        <section class="slide ${isFinale ? 'slide--obsidian-bronze' : 'slide--obsidian'} ls-embed-slide" data-act="${actId}" data-time="${esc(rInfo.time)}" data-embed-kind="roulette" data-roulette-round="${roundNum}" data-surface="obsidian" data-cut="slash-gold" data-ribbon="" aria-label="${esc(slideTitle)}">
-          ${renderHeader(K, slideTitle, '', statRight)}
-          <div class="ls-embed-stage k-pop" style="--d:110ms" data-roulette-box="${roundNum}"></div>
-        </section>`);
-    }
-
-    /* 전반 3부문 (01·02·03) + 럭키드로우 ROUND 1 */
-    if (categories[0]) renderCategoryStage(categories[0], 'awards-1', '20:48', 'obsidian');
-    if (categories[1]) renderCategoryStage(categories[1], 'awards-1', '20:58', 'cream');
-    if (categories[2]) renderCategoryStage(categories[2], 'awards-1', '21:08', 'obsidian');
-    renderRouletteSlide(1, 'awards-1');
+    /* 전반 3부문 (01·02·03) */
+    if (categories[0]) renderCategoryStage(categories[0], 'awards-1', '20:52', 'obsidian');
+    if (categories[1]) renderCategoryStage(categories[1], 'awards-1', '21:02', 'cream');
+    if (categories[2]) renderCategoryStage(categories[2], 'awards-1', '21:12', 'obsidian');
 
     /* ==================== ACT 4: 후반 3부문 (04·05·06 GOTY) + 럭키드로우 ROUND 2 ==================== */
     if (categories[3]) renderCategoryStage(categories[3], 'awards-2', '21:25', 'bronze');

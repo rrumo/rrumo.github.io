@@ -116,7 +116,7 @@
       qrImageSrc: 'assets/qr-luckydraw.png',
       survivalRule: '호명 직후 60초 이내 유튜브 실시간 채팅 인증 필수 (미응답 시 즉시 재추첨)',
       rounds: {
-        1: { time: '21:20', slots: 5, label: 'ROUND 1' },
+        1: { time: '20:46', slots: 5, label: 'ROUND 1' },
         2: { time: '22:05', slots: 5, label: 'ROUND 2' },
         3: { time: '22:18', slots: 4, label: 'ROUND 3' },
         4: { time: '22:25', slots: 1, label: 'FINAL', isGrandFinale: true },
