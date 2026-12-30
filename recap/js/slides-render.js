@@ -164,7 +164,7 @@
                 <div class="s02-bar-fill s02-bar-fill--2025" style="--d:290ms">
                   <span>${fmt(D.heroViews.views2025)}회</span>
                 </div>
-                <span class="s02-bar-outside-meta">동일 360일 기준</span>
+                <span class="s02-bar-outside-meta">동일 361일 기준</span>
               </div>
             </div>
           </div>
@@ -547,8 +547,8 @@
       .join('');
 
     html.push(`
-      <section class="slide slide--obsidian"${actAttr} data-time="20:43" data-surface="obsidian" data-cut="iris-frame" data-ribbon="BALGULDAN FAMILY 2026" aria-label="리캡 · 함께 만든 12인 패밀리 월">
-        ${renderHead('함께 만든 2026 게임발굴단', `올 한 해 ${D.volume.totalWithMemberCount}편의 방송을 함께 채운 12인`)}
+      <section class="slide slide--obsidian"${actAttr} data-time="20:43" data-surface="obsidian" data-cut="iris-frame" data-ribbon="BALGULDAN FAMILY 2026" aria-label="리캡 · 함께 만든 10인 패밀리 월">
+        ${renderHead('함께 만든 2026 게임발굴단', `올 한 해 ${D.volume.totalWithMemberCount}편의 방송을 함께 채운 10인`)}
         <div class="s15-stage">
           <div class="s15-core-row">${coreTiles}</div>
           <div class="s15-divider" aria-hidden="true"></div>

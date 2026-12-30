@@ -55,13 +55,6 @@ body.studio-dock #stage {
     margin-left: 0;
   }
 
-  /* 수평 이동 전환 중 캠/채팅 안전선 침범 차단 */
-  .slide :is(.k-pop, .k-card-fan, .k-slide-r, .k-slam, .k-word),
-  .ls-player-bar,
-  .ls-player-bar button {
-    transform: none !important;
-  }
-
   .slide-head {
     gap: 20px;
     padding-bottom: 14px;
@@ -406,30 +399,6 @@ body.studio-dock #stage {
 
   .s09-ruler-row__title { font-size: 20px; }
 
-  /* ─── S13~16. 분기 결산 ─── */
-
-  .sq-grid {
-    grid-template-columns: 560px 1fr;
-    gap: 26px;
-  }
-
-  .sq-collage { justify-content: center; gap: 24px; }
-
-  .sq-photo-cap {
-    white-space: normal;
-    overflow: visible;
-    text-wrap: balance;
-  }
-
-  .sq-event {
-    grid-template-columns: 126px 1fr;
-    gap: 14px;
-    padding: 10px 0;
-  }
-
-  .sq-event__date { font-size: 23px; }
-  .sq-event__text { font-size: 21px; }
-
   /* ─── S17. 손님 6인 ─── */
 
   .s14-grid {
@@ -470,13 +439,6 @@ body.studio-dock #stage {
   .s14-card__name { font-size: 27px; }
   .s14-card__work { grid-column: 1 / -1; font-size: 19px; }
   .s14-card__desc { font-size: 18px; }
-
-  /* ─── S18. 출연량 12인 ─── */
-
-  .s15-core-row { gap: 16px; }
-  .s15-core-frame { width: 164px; height: 164px; }
-  .s15-sub-row { gap: 20px; }
-  .s15-sub-name { font-size: 24px; overflow: visible; }
 
   /* ─── S19. 6개 시상 부문 ─── */
 
@@ -611,10 +573,6 @@ body.studio-dock #stage {
     height: 380px;
   }
 
-  .ls-winner-media img {
-    animation: none !important;
-  }
-
   .ls-winner-name {
     font-size: 68px;
     max-width: 100%;
@@ -668,4 +626,194 @@ body.studio-dock #stage {
   }
 
   .ls-mpod-head { height: 410px; }
+
+  /* ─── PRO MOTION: 60fps GPU Choreography (가로 이동은 음수 X만 사용, X=1234 절대 보호) ─── */
+  .slide:not(.is-entered) :is(.k-pop, .k-word, .k-card-fan, .k-slide-r, .k-slam,
+    .k-rule-draw, .ls-rank-bar > i, .ls-turnout-row__bar > i, .ls-mpod-bar,
+    .s02-bar-fill, .s03-row__meter > i, .s05-item__bar > i, .s08-row__fill,
+    .s09-ruler-row__bar > i, .s04-col-rect, .s04-val-lbl, .s04-callout) {
+    transition: none !important;
+  }
+  .slide:not(.is-entered) {
+    .k-word { transform: translate3d(0, .28em, 0); }
+    .k-pop { transform: translate3d(0, 16px, 0); }
+    .k-slide-r { transform: translate3d(-14px, 0, 0); }
+    .k-slam { transform: translate3d(0, -22px, 0); }
+    .k-card-fan { transform: translate3d(0, 34px, 0); transform-origin: 50% 100%; }
+    .k-card-fan:first-child { transform: translate3d(0, 34px, 0) rotate(-2deg); }
+    .k-card-fan:last-child { transform: translate3d(0, 34px, 0) rotate(2deg); }
+  }
+  .slide.is-entered {
+    .k-word { transition: transform .62s cubic-bezier(.16,1,.3,1) var(--d,0ms), opacity .3s linear var(--d,0ms); }
+    :is(.k-pop, .k-slide-r) { transition: transform .6s cubic-bezier(.22,1,.36,1) var(--d,0ms), opacity .34s linear var(--d,0ms); }
+    .k-slam { transition: transform .5s cubic-bezier(.19,1,.22,1) var(--d,0ms), opacity .2s linear var(--d,0ms); }
+    .k-card-fan { transition: transform .78s cubic-bezier(.16,1,.3,1) var(--d,0ms), opacity .34s linear var(--d,0ms); }
+  }
+
+  /* 골드 와이프: 1234px에서 완전히 투명 */
+  .cut-shutter {
+    -webkit-mask-image: linear-gradient(90deg, #000 0 1060px, transparent 1234px);
+    mask-image: linear-gradient(90deg, #000 0 1060px, transparent 1234px);
+  }
+  .cut-band {
+    background: linear-gradient(90deg, transparent, rgba(243,213,152,.06) 30%,
+      rgba(255,236,190,.24) 50%, rgba(243,213,152,.06) 70%, transparent);
+  }
+  /* 룰렛 iframe 부드러운 전환 */
+  .ls-shared-embed-overlay { transition: opacity .28s linear; }
+  &.is-cutting .ls-shared-embed-overlay { opacity: 0; }
+
+  /* 수상작: 액자 안에서만 시네마틱 줌 + 골드 쉰 */
+  html:not(.reduced-motion) & .slide.is-active.is-entered .ls-winner-media:not(.is-member) img {
+    animation: liveWinnerSettle 2.8s cubic-bezier(.16,1,.3,1) both;
+  }
+  html:not(.reduced-motion) & .slide.is-active.is-entered .ls-winner-sheen {
+    animation: liveSheen 6.5s cubic-bezier(.4,0,.2,1) 1.25s infinite;
+  }
+  .ls-winner-sheen {
+    background: linear-gradient(112deg, transparent 38%, rgba(243,213,152,.14) 45%,
+      rgba(255,246,220,.36) 50%, rgba(243,213,152,.14) 55%, transparent 62%);
+  }
+  .ls-winner-media { border-width: 2px; }
+  .ls-winner-slide .k-word { transition-delay: calc(var(--d, 0ms) + 320ms); }
+  .ls-winner-slide .k-pop { transition-delay: calc(var(--d, 0ms) + 420ms); }
+
+  /* 트로피 부유 + 발표 직전 후보 순차 조명 */
+  html:not(.reduced-motion) & .slide.is-active.is-entered .ls-cat-goty-stage__trophy {
+    animation: liveFloat 6s ease-in-out .9s infinite;
+  }
+  html:not(.reduced-motion) & .slide.is-active.is-entered .ls-tension-card__media {
+    animation: liveSpot 2.4s linear infinite;
+    animation-delay: calc(.9s + var(--spot, 0) * .4s);
+  }
+  html:not(.reduced-motion) & .slide.is-active.is-entered .is-five .ls-tension-card__media {
+    animation-duration: 2s;
+  }
+  .ls-tension-card:nth-child(2) { --spot: 1; }
+  .ls-tension-card:nth-child(3) { --spot: 2; }
+  .ls-tension-card:nth-child(4) { --spot: 3; }
+  .ls-tension-card:nth-child(5) { --spot: 4; }
+  .ls-tension-card:nth-child(6) { --spot: 5; }
+
+  /* ─── S13~16. 분기 결산 (큰 사진 1 + 작은 사진 2 상단, 하단 전폭 대형 연표 29~30px) ─── */
+  .sq-grid {
+    margin-top: 18px;
+    grid-template: 486px minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 16px;
+  }
+  .sq-collage {
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / 780px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .sq-hero-photo { grid-row: 1 / -1; min-height: 0; }
+  .sq-sub-photos { display: contents; }
+  .sq-sub-photo { min-height: 0; }
+  :is(.sq-hero-photo, .sq-sub-photo) img { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+  .sq-photo-cap {
+    display: block; min-height: 0; padding: 8px 14px; border-top: 0;
+    font-size: 22px; line-height: 1.28;
+    white-space: normal; overflow: visible; text-wrap: balance;
+  }
+  .sq-sub-photo .sq-photo-cap { padding: 7px 12px; font-size: 19px; line-height: 1.26; }
+  .sq-event { grid-template-columns: 174px 1fr; gap: 18px; padding: 6px 4px; }
+  .sq-event__date { font-size: 29px; }
+  .sq-event__text { font-size: 28px; line-height: 1.3; }
+
+  /* ─── S18. 출연량 10인 (코어 3+3 + 스페셜 4 대칭, 정혁진까지) ─── */
+  .s15-stage { margin-top: 22px; justify-content: center; }
+  .s15-core-row { grid-template-columns: repeat(3, 1fr); gap: 22px 20px; }
+  .s15-core-item {
+    display: grid; grid-template-columns: auto auto;
+    justify-content: center; align-items: baseline; gap: 12px 12px;
+  }
+  .s15-core-frame { grid-column: 1 / -1; justify-self: center; width: 230px; height: 230px; }
+  .s15-core-name { justify-self: end; font-size: 33px; line-height: 1.2; }
+  .s15-core-count { justify-self: start; min-width: 0; padding: 0; border: 0; font-size: 29px; line-height: 1.2; }
+  .s15-divider { margin: 22px 0; }
+  .s15-sub-row { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .s15-sub-item { flex-direction: column; gap: 12px; padding: 0; background: none; align-items: center; }
+  .s15-sub-frame { width: 158px; height: 158px; }
+  .s15-sub-meta { flex-direction: row; align-items: baseline; gap: 10px; justify-content: center; }
+  .s15-sub-name { font-size: 26px; line-height: 1.2; overflow: visible; }
+  .s15-sub-count { font-size: 24px; line-height: 1.2; }
+
+  /* ─── 전 장 타이포·밀도 폴리싱 ─── */
+  /* S02 */
+  .ls-tl-row__name { font-size: 30px; }
+  .ls-part-block p { font-size: 22px; }
+  /* S03 */
+  .ls-qr-real img { width: 410px; height: 410px; }
+  .ls-entry-copy__main { font-size: 29px; }
+  .ls-round-row__code { font-size: 26px; }
+  .ls-round-row__time { font-size: 25px; }
+  .ls-rule-banner__text { font-size: 27px; }
+  /* S04 */
+  .r01-grid { gap: 36px; }
+  .r01-year { font-size: 156px; }
+  .r01-title { font-size: 82px; }
+  .r01-mosaic { height: auto; grid-template: 320px 156px / repeat(4, 1fr); }
+  .r01-mosaic__tile:nth-child(-n+2) { grid-column: span 2; }
+  /* S05 */
+  .s02-compare { gap: 22px; }
+  .s02-bar-track { height: 122px; }
+  .s02-bar-fill { font-size: 40px; }
+  .s02-stat__val { font-size: 37px; }
+  .s02-stat__label { font-size: 21px; }
+  /* S06 */
+  .s03-giant-num { font-size: 98px; }
+  .s03-row__name { font-size: 34px; }
+  .s03-row__count { font-size: 26px; }
+  .s03-row__runtime { font-size: 38px; }
+  .s03-row__meter { height: 24px; }
+  /* S08 */
+  .s05-hero-title { font-size: 31px; }
+  .s05-hero-meta { font-size: 20px; }
+  .s05-item__title { font-size: 20px; }
+  .s05-item__avg { font-size: 19px; }
+  /* S09 */
+  :is(.s06-hero-views, .s06-runner__views) { font-size: 29px; }
+  :is(.s06-hero-title, .s06-runner__title) { font-size: 22px; }
+  /* S10 */
+  .s07-poster__rank { font-size: 18px; }
+  .s07-poster__views { font-size: 25px; }
+  .s07-poster__title { font-size: 22px; }
+  /* S11 */
+  .s08-grid { grid-template-columns: 560px 592px; }
+  .s08-row__name { font-size: 30px; }
+  .s08-row__total { font-size: 33px; }
+  .s08-row__track { height: 14px; }
+  .s08-monitor__count { font-size: 82px; }
+  .s08-monitor__desc { font-size: 23px; }
+  :is(.s08-monitor__name, .s08-monitor__desc):empty { display: none; }
+  /* S12 */
+  .s09-metric__sub { font-size: 20px; }
+  .s09-ruler-list { gap: 32px; }
+  .s09-ruler-row__time { font-size: 29px; }
+  .s09-ruler-row__bar { height: 18px; }
+  /* S17 */
+  .s14-grid { grid-template-rows: auto auto; align-content: space-evenly; }
+  .s14-card__body { min-height: 84px; }
+  .s14-card__name { font-size: 32px; }
+  .s14-card__date { font-size: 20px; }
+  .s14-card__work { font-size: 21px; }
+  /* S19 */
+  .ls-cat-row__title { font-size: 35px; }
+  .ls-cat-row__desc { font-size: 23px; }
+  /* 발표 직전 */
+  .ls-tension-card__name { font-size: 24px; }
+  .ls-tension-card.is-member .ls-tension-card__media { max-width: 240px; }
+  /* 득표율 */
+  .ls-podium-winner__media { width: 446px; height: 251px; }
+  .ls-podium-winner__title { font-size: 33px; }
+  .ls-runner-row { grid-template-columns: 44px 186px 1fr 156px; }
+  .ls-runner-row__thumb { width: 186px; height: 105px; }
+  .ls-runner-row__title { font-size: 25px; }
+  .ls-runner-row__stat strong { font-size: 36px; }
+  .ls-runner-row__stat span { font-size: 21px; }
 }
+
+@keyframes liveWinnerSettle { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes liveSheen { 0% { transform: translateX(-100%); } 22%, 100% { transform: translateX(100%); } }
+@keyframes liveFloat { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-6px,0); } }
+@keyframes liveSpot { 0%, 34%, 100% { opacity: .52; } 12% { opacity: 1; } }

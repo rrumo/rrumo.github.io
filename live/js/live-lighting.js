@@ -39,10 +39,11 @@
       precision highp float;
       varying vec2 point;
       uniform vec3 rig;
+      uniform vec2 stageBeam;
       uniform vec4 disc[10];
       void main() {
         float y = point.y;
-        float dx = (abs(point.x - 960.) - 307.2 - rig.x * y) / (57. + .24 * y);
+        float dx = (abs(point.x - stageBeam.x) - stageBeam.y - rig.x * y) / (57. + .24 * y);
         float light = rig.y * exp(-2.7 * dx * dx) * (1. - smoothstep(0., 1150., y));
         for (int i = 0; i < 10; ++i) {
           vec2 d = (point - disc[i].xy) / disc[i].z;
@@ -60,12 +61,15 @@
     gl.enableVertexAttribArray(attr);
     gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
     const rig = gl.getUniformLocation(program, 'rig');
+    const stageBeam = gl.getUniformLocation(program, 'stageBeam');
     const lights = gl.getUniformLocation(program, 'disc[0]');
     canvas.addEventListener('webglcontextlost', fallback, { once: true });
     canvas.dataset.renderer = 'webgl';
     return (slope, peak, dim) => {
+      const dock = document.body.classList.contains('studio-dock');
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3f(rig, slope, peak, dim);
+      gl.uniform2f(stageBeam, dock ? 626.0 : 960.0, dock ? 225.0 : 307.2);
       gl.uniform4fv(lights, points);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
@@ -104,10 +108,13 @@
       ctx.clearRect(0, 0, 1920, 1080);
       ctx.globalAlpha = dim;
       ctx.fillRect(0, 0, 1920, 1080);
+      const dock = document.body.classList.contains('studio-dock');
+      const cx = dock ? 626.0 : 960.0;
+      const spread = dock ? 225.0 : 307.2;
       for (const sign of [-1, 1]) {
         ctx.save();
         ctx.globalAlpha = peak;
-        ctx.transform(1, 0, slope * sign, 1, 960 + sign * 307.2, 0);
+        ctx.transform(1, 0, slope * sign, 1, cx + sign * spread, 0);
         ctx.drawImage(beam, -480, 0, 960, 1080);
         ctx.restore();
       }

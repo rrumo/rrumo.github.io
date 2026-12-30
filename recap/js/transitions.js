@@ -131,26 +131,54 @@
     const after = (promise, fn) => promise.then(() => {
       if (token === cutGeneration) fn();
     }, () => {});
+    const vertical = mode === 'curtain-up' || mode === 'shutter-vertical';
+    // Keep background steady and exit only content on left-safe vector (never positive X into OBS cam).
+    const leave = (ms) => {
+      const end = dir < 0 ? 'translate3d(0, 10px, 0)'
+        : vertical ? 'translate3d(0, -12px, 0)' : 'translate3d(-14px, 0, 0)';
+      [...from.children]
+        .filter((el) => el.id !== 'stageCanvas' && el.id !== 'stageGrain')
+        .forEach((el) => animate(el, [
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          { opacity: 0, transform: end },
+        ], ms, 'cubic-bezier(0.4, 0, 1, 1)').catch(() => {}));
+    };
+    const enterAt = (ms) => {
+      pendingSwapTimer = window.setTimeout(() => {
+        pendingSwapTimer = 0;
+        if (token === cutGeneration) onEnterContent?.();
+      }, ms);
+    };
+
     if (tier === 3) {
       from.classList.remove('is-exiting');
-      const hold = shutterEl
-        ? animate(shutterEl, { backgroundColor: ['#030304', '#030304'] }, 280)
-        : animate(to, { opacity: [0, 0] }, 280);
+      const hold = animate(to, { opacity: [0, 0] }, 280);
       after(hold, () => {
         activeAnims.pop().cancel();
+        const s = to.getBoundingClientRect();
+        const m = (to.querySelector('.ls-winner-media') || to).getBoundingClientRect();
+        const k = s.width / 1920 || 1;
+        const t = (m.top - s.top) / k, r = (s.right - m.right) / k;
+        const b = (s.bottom - m.bottom) / k, l = (m.left - m.left + (m.left - s.left)) / k;
+        const hw = m.width / k / 2, hh = m.height / k / 2 - 1;
+        const inset = (...v) => `inset(${v.map((n) => `${n.toFixed(1)}px`).join(' ')})`;
+        // Center spark -> horizontal golden slit -> winner frame -> full broadcast stage
         const reveal = animate(to, [
-          { clipPath: 'inset(8% 8% 8% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)' },
-        ], 900, 'cubic-bezier(0.16, 1, 0.3, 1)');
+          { clipPath: inset(t + hh, r + hw, b + hh, l + hw), easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+          { clipPath: inset(t + hh, r, b + hh, l), offset: 0.2, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+          { clipPath: inset(t, r, b, l), offset: 0.52, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          { clipPath: inset(0, 0, 0, 0) },
+        ], 1100);
         onClimaxBeat?.();
         onEnterContent?.();
         after(reveal, finish);
       });
       return;
     }
+
     if (tier === 2) {
       const ease = 'cubic-bezier(0.65, 0, 0.35, 1)';
-      animate(from, { opacity: [1, 0] }, 420, 'ease-in-out').catch(() => {});
-      // At 16:9 a -14deg skew offsets each edge by 7.01% of stage width.
+      leave(360);
       const band = shutterEl?.querySelector('.cut-band');
       if (band) animate(band, [
         { transform: 'translateX(0) skewX(-14deg)' },
@@ -160,23 +188,16 @@
         { clipPath: 'polygon(0 0, -15% 0, -29.1% 100%, 0 100%)' },
         { clipPath: 'polygon(0 0, 129.1% 0, 115% 100%, 0 100%)' },
       ], 900, ease);
-      onEnterContent?.();
+      enterAt(240);
       after(wipe, finish);
       return;
     }
-    const vertical = mode === 'curtain-up' || mode === 'shutter-vertical';
-    const shift = (px) => vertical ? `translateY(${px * dir}px)` : `translateX(${px * dir}px)`;
-    animate(from, [
-      { opacity: 1, transform: shift(0) }, { opacity: 0, transform: shift(-8) },
-    ], 300, 'ease-in-out').catch(() => {});
+
+    leave(200);
     const fade = animate(to, [
-      { opacity: 0, transform: shift(8) }, { opacity: 0, transform: shift(8), offset: 0.35 },
-      { opacity: 1, transform: shift(0) },
-    ], 520, 'ease-in-out');
-    pendingSwapTimer = window.setTimeout(() => {
-      pendingSwapTimer = 0;
-      if (token === cutGeneration) onEnterContent?.();
-    }, 200);
+      { opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 },
+    ], 480, 'ease-out');
+    enterAt(140);
     after(fade, finish);
   }
 

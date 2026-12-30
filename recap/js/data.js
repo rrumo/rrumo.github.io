@@ -394,7 +394,7 @@ window.RECAP_2026 = {
 
   castCredits: {
     note: '설명란 출연진 표기 127편 집계 기준',
-    warmClosing: '2026년 291편의 밤을 함께 채운 12인의 게임발굴단 · 함께해 주신 모든 분께 감사드립니다',
+    warmClosing: '2026년 291편의 밤을 함께 채운 10인의 게임발굴단 · 함께해 주신 모든 분께 감사드립니다',
     members: [
       { name: '루모', count: '86편', avatar: 'assets/members/rumo.png', core: true },
       { name: '노피디', count: '71편', avatar: 'assets/members/nopd.png', core: true },
@@ -406,8 +406,6 @@ window.RECAP_2026 = {
       { name: '유정군', count: '7편', avatar: 'assets/members/yujeonggun.png' },
       { name: '클라크', count: '3편', avatar: 'assets/members/clark.png' },
       { name: '정혁진', count: '3편', avatar: 'assets/members/jeonghyeokjin.png' },
-      { name: 'White_Ezio', count: '함께함', pixelIcon: 'ezio' },
-      { name: '깡토', count: '함께함', pixelIcon: 'kkangto' },
     ],
   },
 };
